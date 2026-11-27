@@ -50,6 +50,11 @@
   function ingebed() { return !!window.YG_ROUTE_HOUDER; }
   function pagina() { return !!window.YG_ROUTE_PAGINA; }
   var balk = null, dagEl = null, gekozen = null, opties = false, deelNu = null, geslimd = false;
+  var ordenen = false;   // de routedienst rekent nu een slimme volgorde uit
+  function ordenKnop(klasse, icoon, tekst) {
+    return '<button type="button" class="' + klasse + '" data-actie="kortste"' + (ordenen ? ' disabled' : '') + '>' +
+      (ordenen ? esc(t('rt.ordering')) : (icoon || '') + esc(tekst)) + '</button>';
+  }
   var beelden = {};   // verkoop-id → { foto, sfeer } (uit de kaartlijst)
   // Op de routeplanner staan velden ook buiten het paneel (balk, dagregel).
   function vind(sel) { return (pagina() ? document : paneel).querySelector(sel); }
@@ -369,8 +374,11 @@
     if (rij.length < 2) { slimmeVolgorde(); return; }
     var start = actief.start || lees('yg-plek');
     if (!start || typeof start.lat !== 'number') start = rij[0];
-    var knop = paneel && vind('[data-actie="kortste"]');
-    if (knop) { knop.disabled = true; knop.textContent = t('rt.ordering'); }
+    // De bezig-stand hoort bij de tekening: de routeplanner tekent alleen opnieuw als
+    // de HTML verandert (zetHtml), dus een losse DOM-aanpassing bleef daar staan.
+    if (ordenen) return;
+    ordenen = true;
+    tekenPaneel();
     routedienst({
       actie: 'optimaliseer', vervoer: actief.vervoer, start: lngLat(start), eind: eindPunt() ? lngLat(eindPunt()) : null,
       vertrek: (tijdNaarMin(actief.vertrek) || 540) * 60,
@@ -385,10 +393,11 @@
       var past = j.niet.map(function (id) { return per[id]; }).filter(Boolean);
       stops.splice.apply(stops, [0, stops.length].concat(nieuw, past, rest));
       geslimd = true;
+      ordenen = false;
       bewaar();
       meld(past.length ? t('rt.orderedNot', { n: past.length }) : t('rt.orderedRoad'));
       if (past.length) { var p = paneel && paneel.querySelector('.yg-rt-som'); if (p) p.insertAdjacentHTML('afterend', '<p class="yg-routepaneel__let" role="status">' + esc(t('rt.orderedNot', { n: past.length })) + '</p>'); }
-    }).catch(function () { slimmeVolgorde(); });
+    }).catch(function () { ordenen = false; slimmeVolgorde(); });
   }
 
   // Omrijtijd voor de suggesties: één afstandstabel voor route + kandidaten.
@@ -983,7 +992,7 @@
       (gebied ? '<span class="yg-meta">' + esc(t('rt.sumApprox')) + '</span>' : '') + '</p>';
     else html += '<p class="yg-meta yg-rt-som">' + esc(t('rt.sum', { n: stops.length, km: Math.round(totaalKm()) })) +
       (reisBezig ? ' ' + esc(t('rt.roadLoading')) : reis && reis.fout ? ' ' + esc(t('rt.roadFail')) : '') + '</p>';
-    if (stops.length > 2) html += '<button type="button" class="yg-btn yg-btn--ghost" data-actie="kortste">' + esc(t('rt.order')) + '</button>';
+    if (stops.length > 2) html += ordenKnop('yg-btn yg-btn--ghost', '', t('rt.order'));
     if (gebied) html += '<p class="yg-routepaneel__let">' + esc(t(ingebed() ? 'rt.approxApp' : 'rt.approx')) + '</p>';
     html += suggestieHtml();
 
@@ -1110,7 +1119,7 @@
       (n ? '<span class="yg-rp-badge">' + esc(t('rt.stopsN', { n: n })) + '</span>' : '') + '</div>' +
       '<button type="button" class="yg-btn yg-btn--ghost yg-rp-mijn" data-actie="mijn">' + esc(t('rt.myRoutes')) + (routes.length > 1 ? ' (' + routes.length + ')' : '') + '</button></div>';
     if (n > 2) html += '<div class="yg-rp-kop__rij"><p class="yg-meta">' + esc(t('rp.dragHint')) + '</p>' +
-      '<button type="button" class="yg-btn yg-rp-slim" data-actie="kortste">' + ICOON.slim + esc(t('rp.optimize')) + '</button></div>';
+      ordenKnop('yg-btn yg-rp-slim', ICOON.slim, t('rp.optimize')) + '</div>';
     else if (n > 1) html += '<p class="yg-meta yg-rp-kop__rij">' + esc(t('rp.dragHint')) + '</p>';
     if (grens && n < GRATIS) grens = false;
     if (grens) html += '<div class="yg-rt-grens" role="status"><p>' + esc(t('rt.limit')) + '</p><div class="yg-rt-grens__btns">' +
