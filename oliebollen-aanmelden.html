@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oliebollenkraam aanmelden | YardiGo</title>
+<meta name="description" content="Zet je oliebollenkraam gratis op de YardiGo-kaart, of vul de openingstijden van je kraam aan.">
+<link rel="canonical" href="https://www.yardigo.nl/oliebollen/aanmelden">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.yardigo.nl/oliebollen/aanmelden">
+<meta property="og:title" content="Heb je een oliebollenkraam? Zet hem gratis op de kaart">
+<meta property="og:description" content="Duizenden mensen zoeken in december de oliebollenkraam bij hen in de buurt. Meld je kraam gratis aan op YardiGo, met je plek en openingstijden.">
+<meta property="og:image" content="https://www.yardigo.nl/og-image.png">
+<meta property="og:site_name" content="YardiGo">
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3A6B4A">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<!-- site.js telt het bezoek mee (telBezoek) en vertaalt de kop. -->
+<script src="/site/site.js" defer></script>
+<style>
+  .ob-wrap { max-width: 620px; margin: 0 auto; padding: 28px 16px 64px; }
+  .ob-wrap h1 { font-size: clamp(26px, 5vw, 34px); margin: 0 0 8px; }
+  .ob-lede { color: var(--yg-ink-soft, #55625A); margin: 0 0 22px; }
+  .ob-card { background: #FFFFFF; border: 1.5px solid #E3E8E0; border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+  .ob-veld { display: block; margin: 0 0 14px; }
+  .ob-veld span { display: block; font-size: 14px; font-weight: 600; margin: 0 0 5px; }
+  .ob-veld small { font-weight: 400; color: #525C56; }
+  .ob-veld input, .ob-veld textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; background: #FFFFFF; color: inherit; }
+  .ob-veld input:focus-visible, .ob-veld textarea:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
+  .ob-rij { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .ob-rij { grid-template-columns: 1fr; } }
+  .ob-melding { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin: 0 0 18px; }
+  .ob-melding--ok { background: #EAF5EE; color: #1F4A2D; }
+  .ob-melding--fout { background: #FBEEEE; color: #7A2222; }
+  .ob-klein { font-size: 13px; color: #525C56; }
+  .ob-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .ob-voordelen { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; }
+  .ob-voordelen li { display: flex; gap: 10px; align-items: flex-start; }
+  .ob-voordelen li::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 5px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #FFF6E6 0 9%, #F4D9A0 10% 20%, #C98A3A 48%, #8E5520 100%); }
+  .ob-card h2 { font-size: 18px; margin: 0 0 6px; }
+  .ob-zoek { display: flex; gap: 8px; margin: 10px 0 0; }
+  .ob-zoek input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; }
+  .ob-zoek input:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
+  .ob-treffers { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .ob-treffers li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px solid #E3E8E0; border-radius: 10px; }
+  .ob-treffers strong { display: block; }
+  .ob-treffers button { flex: none; }
+</style>
+</head>
+<body>
+<header class="yg-header">
+  <div class="yg-wrap yg-header__bar">
+    <a class="yg-logo" href="/" aria-label="YardiGo, naar de startpagina">
+      <img src="/site/logo.svg" alt="" width="22" height="28">
+      <span>Yard<span class="yg-i">i</span><span class="yg-go">Go</span></span>
+    </a>
+    <div class="yg-header__end">
+      <nav class="yg-nav" aria-label="Hoofdmenu">
+        <a href="/oliebollen/">Oliebollenkramen</a>
+        <a href="/kaart?laag=oliebollen">Kaart</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="ob-wrap">
+  <h1 id="kop">Je oliebollenkraam op de kaart</h1>
+  <p class="ob-lede" id="lede">Gratis. Bezoekers zien waar je staat, in welke periode en wanneer je open bent, en zetten je kraam meteen in hun route. We kijken je aanmelding na en zetten hem meestal binnen een dag op de kaart.</p>
+
+  <ul class="ob-voordelen" id="voordelen">
+    <li><span><strong>Gratis</strong>, zonder account en zonder reclame.</span></li>
+    <li><span>Je kraam staat op de kaart en op de pagina van je plaats, zoals <a href="/oliebollen/">yardigo.nl/oliebollen</a>.</span></li>
+    <li><span>Bezoekers zien je plek, periode en openingstijden en zetten je kraam in hun route.</span></li>
+    <li><span>Iets veranderd? Vul het hier opnieuw in, dan passen wij het aan.</span></li>
+  </ul>
+
+  <section class="ob-card" id="zoekblok" aria-labelledby="zoekkop">
+    <h2 id="zoekkop">Staat je kraam er al?</h2>
+    <p class="ob-klein" style="margin:0">Veel kramen staan al op de kaart via de vergunning van de gemeente, maar vaak zonder naam en openingstijden. Zoek je plaats en vul je kraam aan.</p>
+    <form class="ob-zoek" id="zoek" role="search">
+      <label class="yg-sr" for="zoekplaats">Plaats</label>
+      <input id="zoekplaats" placeholder="Plaats, bijvoorbeeld Zoetermeer" autocomplete="address-level2">
+      <button class="yg-btn yg-btn--outline" type="submit">Zoek</button>
+    </form>
+    <ul class="ob-treffers" id="treffers" aria-live="polite"></ul>
+  </section>
+
+  <div id="bekend" class="ob-card" hidden></div>
+  <p id="melding" class="ob-melding" role="status" hidden></p>
+
+  <form id="form" class="ob-card" novalidate>
+    <label class="ob-veld"><span>Naam van je kraam <small>(bijvoorbeeld "Rauwerda's Oliebollen")</small></span><input id="naam" maxlength="80" autocomplete="organization"></label>
+    <div class="ob-rij">
+      <label class="ob-veld"><span>Plaats *</span><input id="plaats" maxlength="60" required autocomplete="address-level2"></label>
+      <label class="ob-veld"><span>Straat of plein</span><input id="adres" maxlength="120" placeholder="Marktplein 1" autocomplete="street-address"></label>
+    </div>
+    <label class="ob-veld"><span>Waar precies? <small>(zodat bezoekers je vinden)</small></span><input id="locatie" maxlength="120" placeholder="bij de Jumbo, naast de ingang"></label>
+    <div class="ob-rij">
+      <label class="ob-veld"><span>Eerste dag</span><input id="van" type="date"></label>
+      <label class="ob-veld"><span>Laatste dag</span><input id="tot" type="date"></label>
+    </div>
+    <label class="ob-veld"><span>Openingstijden</span><input id="tijden" maxlength="160" placeholder="ma-za 9:00-18:00, 31 dec 8:00-16:00"></label>
+    <label class="ob-veld"><span>Alleen op bepaalde dagen? <small>(anders leeg laten)</small></span><input id="dagen" maxlength="120" placeholder="alleen vrijdag en zaterdag"></label>
+    <label class="ob-veld"><span>Website of Facebook-pagina</span><input id="website" type="url" maxlength="200" placeholder="https://"></label>
+    <label class="ob-veld"><span>Je e-mailadres * <small>(alleen voor vragen over je aanmelding, komt niet op de site)</small></span><input id="email" type="email" maxlength="120" required autocomplete="email"></label>
+    <label class="ob-veld"><span>Nog iets wat we moeten weten?</span><textarea id="opmerking" rows="3" maxlength="500"></textarea></label>
+    <label class="ob-hp" aria-hidden="true">Laat leeg <input id="hp" tabindex="-1" autocomplete="off"></label>
+    <button class="yg-btn yg-btn--primary" type="submit" id="verstuur" style="width:100%">Aanmelden</button>
+    <p class="ob-klein" style="margin:12px 0 0">Je gegevens gebruiken we alleen voor de kaart en om contact op te nemen over je aanmelding. Je e-mailadres en eventuele opmerking komen niet op de site.</p>
+  </form>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var URL_ = 'https://fwehqudhwzcnkcuypuqw.supabase.co/rest/v1/rpc/';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
+  var H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function melding(t, ok) { var m = $('melding'); m.textContent = t; m.className = 'ob-melding ob-melding--' + (ok ? 'ok' : 'fout'); m.hidden = false; m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+  // Aanvulling op een kraam die al op de kaart staat (?k=<id>).
+  var kraamId = parseInt(new URLSearchParams(location.search).get('k'), 10) || null;
+  var alle = null;
+  function kramen() {
+    if (alle) return Promise.resolve(alle);
+    return fetch(URL_ + 'get_oliebollen_publiek', { method: 'POST', headers: H, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (r) { alle = r || []; return alle; });
+  }
+  function norm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
+  function periode(k) {
+    if (k.dagen) return k.dagen;
+    var f = function (d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+    return k.datum_van && k.datum_van === k.datum_tot ? 'op ' + f(k.datum_van) : (k.datum_tot ? 't/m ' + f(k.datum_tot) : '');
+  }
+
+  // "Staat je kraam er al?": zoek op plaats of gemeente, kies je kraam.
+  $('zoek').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = norm($('zoekplaats').value);
+    var ul = $('treffers');
+    if (q.length < 2) { ul.innerHTML = ''; return; }
+    ul.innerHTML = '<li>Even zoeken…</li>';
+    kramen().then(function (rij) {
+      var raak = rij.filter(function (k) { return norm(k.plaats).indexOf(q) > -1 || norm(k.gemeente).indexOf(q) > -1; }).slice(0, 25);
+      if (!raak.length) { ul.innerHTML = '<li>Geen kraam gevonden in "' + esc($('zoekplaats').value) + '". Meld je kraam hieronder aan.</li>'; $('plaats').value = $('zoekplaats').value; return; }
+      ul.innerHTML = raak.map(function (k) {
+        return '<li><span><strong>' + esc(k.naam || 'Oliebollenkraam') + '</strong>' + esc([k.locatie || k.adres, k.plaats].filter(Boolean).join(', ')) +
+          (periode(k) ? ' · ' + esc(periode(k)) : '') + (k.tijden ? '<br><span class="ob-klein">Open: ' + esc(k.tijden) + '</span>' : '') + '</span>' +
+          '<a class="yg-btn yg-btn--primary" href="?k=' + k.id + '">Mijn kraam</a></li>';
+      }).join('') + '<li class="ob-klein">Staat je kraam er niet bij? Meld hem hieronder aan.</li>';
+    }).catch(function () { ul.innerHTML = '<li>Zoeken lukte niet. Meld je kraam hieronder aan.</li>'; });
+  });
+
+  if (kraamId) {
+    kramen()
+      .then(function (rij) {
+        var k = (rij || []).filter(function (x) { return x.id === kraamId; })[0];
+        if (!k) { kraamId = null; return; }
+        $('kop').textContent = 'Vul je kraam aan';
+        $('lede').textContent = 'Deze kraam staat al op de kaart. Vul aan wat ontbreekt, zoals de naam of je openingstijden. We kijken het na en passen de kaart aan.';
+        $('bekend').innerHTML = '<strong>' + esc(k.naam || 'Oliebollenkraam') + '</strong><br>' + esc([k.locatie || k.adres, k.plaats].filter(Boolean).join(', ')) +
+          (k.datum_tot ? '<br><span class="ob-klein">Periode volgens de vergunning: ' + esc(k.datum_van || '?') + ' t/m ' + esc(k.datum_tot) + '</span>' : '');
+        $('bekend').hidden = false; $('zoekblok').hidden = true; $('voordelen').hidden = true;
+        $('plaats').value = k.plaats || ''; $('adres').value = k.adres || ''; $('locatie').value = k.locatie || '';
+        if (k.naam) $('naam').value = k.naam;
+        if (k.datum_van) $('van').value = k.datum_van;
+        if (k.datum_tot) $('tot').value = k.datum_tot;
+        if (k.tijden) $('tijden').value = k.tijden;
+        $('verstuur').textContent = 'Aanvulling versturen';
+      }).catch(function () { kraamId = null; });
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('hp').value) return;   // bot
+    if (!$('plaats').value.trim()) { $('plaats').focus(); return melding('Vul de plaats in.', false); }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) { $('email').focus(); return melding('Vul een geldig e-mailadres in.', false); }
+    var knop = $('verstuur'); knop.disabled = true;
+    fetch(URL_ + 'oliebollen_aanmelden', { method: 'POST', headers: H, body: JSON.stringify({
+      p_naam: $('naam').value, p_plaats: $('plaats').value, p_locatie: $('locatie').value, p_adres: $('adres').value,
+      p_datum_van: $('van').value || null, p_datum_tot: $('tot').value || null, p_dagen: $('dagen').value, p_tijden: $('tijden').value,
+      p_website: $('website').value, p_email: $('email').value, p_opmerking: $('opmerking').value, p_kraam_id: kraamId
+    }) }).then(function (r) { return r.json(); }).then(function (j) {
+      knop.disabled = false;
+      if (!j || !j.ok) return melding('Dat lukte niet: ' + ((j && (j.fout || j.message)) || 'onbekende fout') + '.', false);
+      $('form').hidden = true;
+      melding('Dank je! We kijken je aanmelding na en zetten hem meestal binnen een dag op de kaart.', true);
+    }).catch(function () { knop.disabled = false; melding('Geen verbinding. Probeer het nog eens.', false); });
+  });
+})();
+</script>
+</body>
+</html>
