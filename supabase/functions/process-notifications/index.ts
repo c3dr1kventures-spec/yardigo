@@ -151,7 +151,7 @@ async function pushToUser(
 }
 
 async function runNearby(supabase: ReturnType<typeof createClient>, baseUrl: string, timing: 'direct' | 'dagelijks') {
-  const sinceMinutes = timing === 'direct' ? 20 : 60 * 26 // dagelijkse job draait 1x/24u, marge van 2u
+  const sinceMinutes = timing === 'direct' ? 30 : 60 * 26 // dagelijkse job draait 1x/24u, marge van 2u
   const since = new Date(Date.now() - sinceMinutes * 60000).toISOString()
 
   const { data: listings } = await supabase
@@ -217,7 +217,7 @@ async function runNearby(supabase: ReturnType<typeof createClient>, baseUrl: str
 }
 
 async function runCategoryAlerts(supabase: ReturnType<typeof createClient>, baseUrl: string, freq: 'direct' | 'dagelijks' | 'wekelijks') {
-  const sinceMinutes = freq === 'direct' ? 20 : freq === 'dagelijks' ? 60 * 26 : 60 * 24 * 8
+  const sinceMinutes = freq === 'direct' ? 30 : freq === 'dagelijks' ? 60 * 26 : 60 * 24 * 8
   const since = new Date(Date.now() - sinceMinutes * 60000).toISOString()
 
   const { data: listings } = await supabase
@@ -301,8 +301,8 @@ async function runFavorites(supabase: ReturnType<typeof createClient>, baseUrl: 
     const minutesUntil = (start.getTime() - now.getTime()) / 60000
     const pref = prefs.find((p) => p.user_id === fav.user_id)
     if (!pref) continue
-    // Cron draait elke ~10 min: venster = [advance-10, advance] zodat elke sale precies 1x matcht
-    if (minutesUntil > pref.favorites_advance_min || minutesUntil < pref.favorites_advance_min - 10) continue
+    // Cron draait elke 20 min (sinds 29 nov 2026, Disk IO): venster = [advance-20, advance]; notification_log voorkomt dubbel
+    if (minutesUntil > pref.favorites_advance_min || minutesUntil < pref.favorites_advance_min - 20) continue
 
     const { data: already } = await supabase
       .from('notification_log').select('id')
