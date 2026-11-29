@@ -82,6 +82,25 @@
 <!-- QR-code generator voor de organisator-promotiepakketten -->
 <!-- qrcode 1.4.4: de laatste versie met een browserbestand (1.5.3 had er geen: gaf 404) -->
 <script src="vendor/qrcode.min.js"></script>
+<!-- Dagplanner van de website (site/route.js) in de route-tab. site.js levert
+     alleen de teksten (YG_APP), kaart.js de verkopen/winkels en plaatsen zoeken.
+     route-app.css komt uit site.css via scripts/route-app-css.js. -->
+<link rel="stylesheet" href="site/route-app.css">
+<script>
+  window.YG_APP = { taal: function () { return (typeof currentLang !== 'undefined' && currentLang) || 'nl'; } };
+  window.YG_ROUTE_HOUDER = '#yg-route-houder';
+  window.YG_ROUTE_BASIS = 'https://yardigo.nl';
+  window.YG_ROUTE_TOON = function () { if (typeof toonRouteTab === 'function') toonRouteTab(); };
+  // Een route plannen kan alleen met een account (verkopen, winkels en suggesties).
+  window.YG_ROUTE_POORT = function () {
+    if (typeof isGuest === 'undefined' || !isGuest) return true;
+    if (typeof guestGate === 'function') guestGate('route');
+    return false;
+  };
+</script>
+<script src="site/site.js" defer></script>
+<script src="site/kaart.js" defer></script>
+<script src="site/route.js" defer></script>
 <style>
 :root {
   --terra:#E07B39; --terra-dark:#C5612A;
@@ -1264,6 +1283,31 @@ body.dark .ctag.tag-more,body.dark .pop-tag.tag-more{background:#2A2418 !importa
 
 /* ── ROUTE ── */
 .route-wrap{padding:14px;}
+/* Dagplanner (site/route.js) vast in de route-tab: geen zwevend paneel. */
+#view-route{--yg-font:'Poppins',sans-serif;}
+#view-route .yg-routepaneel--ingebed{position:static;width:auto;max-height:none;overflow:visible;padding:4px 2px 24px;border-radius:0;box-shadow:none;background:transparent;font-family:var(--yg-font);color:var(--yg-ink);z-index:auto;}
+#view-route .yg-routepaneel--ingebed .yg-routepaneel__dicht,#view-route .yg-routepaneel--ingebed .yg-routepaneel__greep{display:none;}
+#view-route .yg-routepaneel--ingebed .yg-routepaneel__kop h2{font-size:19px;font-weight:800;}
+#view-route .yg-btn{font-family:var(--yg-font);}
+@media (max-width:599px){#view-route .yg-routepaneel--ingebed{max-height:none;padding-top:4px;}}
+/* Kringloopwinkels op de kaart */
+.yg-winkelknop{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 12px;border:1.5px solid var(--border);border-radius:999px;background:white;color:var(--text);font:600 12px/1.2 'Poppins',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;}
+.yg-winkelknop[aria-pressed="true"]{border-color:#8A5A2B;background:#F1E6D3;color:#6B4520;}
+.yg-winkelknop__mark{width:11px;height:11px;border-radius:3px;background:#8A5A2B;border:1.5px solid white;box-shadow:0 0 0 1px #8A5A2B;}
+body.dark .yg-winkelknop{background:var(--bg2);}
+.yg-kraamknop[aria-pressed="true"]{border-color:#B07A2E;background:#F6E3C4;color:#6B3F12;}
+.yg-kraamknop__mark{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#FFF6E6 0 12%,#C98A3A 50%,#8E5520 100%);border:1.5px solid white;box-shadow:0 0 0 1px #8E5520;}
+.yg-kraamgroep{display:grid;place-items:center;}
+.yg-kraamgroep span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#C98A3A;color:white;font:700 12px/1 'Poppins',sans-serif;border:2px solid white;box-shadow:0 1px 5px rgba(0,0,0,.3);}
+.yg-winkelgroep{display:grid;place-items:center;}
+.yg-winkelgroep span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#8A5A2B;color:white;font:700 12px/1 'Poppins',sans-serif;border:2px solid white;box-shadow:0 1px 5px rgba(0,0,0,.3);}
+.yg-winkelpopup .leaflet-popup-content{margin:14px 16px !important;width:228px !important;max-width:calc(100vw - 72px) !important;font-family:'Poppins',sans-serif;--yg-font:'Poppins',sans-serif;}
+.yg-winkelpopup h3{margin:8px 0 4px;font-size:15px;font-weight:700;}
+.yg-winkelpopup p{margin:0;font-size:13px;line-height:1.45;}
+.yg-winkelpopup .yg-btns{display:flex;gap:8px;margin-top:10px;}
+.yg-winkelpopup .yg-btn{flex:1;min-height:40px;padding:8px 10px;font-size:13px;}
+.yg-winkelpopup a.yg-btn--outline{color:var(--yg-forest);}
+body.dark #view-route{--yg-paper:var(--bg2);--yg-ink:var(--text);--yg-muted:var(--muted);--yg-line:var(--border);--yg-line-strong:var(--border);--yg-tint:var(--bg);--yg-land:var(--bg);}
 .route-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
 .rstat{background:white;border-radius:10px;padding:12px 8px;text-align:center;border:1.5px solid var(--border);}
 .rstat-num{font-size:20px;font-weight:800;color:var(--terra);}
@@ -2280,17 +2324,7 @@ body.dark .bv-addr-row:active { background: var(--bg); }
 
 <div class="view" id="view-route">
   <div class="route-wrap">
-    <div class="route-stats" id="routeStats" style="display:none">
-      <div class="rstat"><div class="rstat-num" id="stopCount">0</div><div class="rstat-lbl" data-i18n="route.stops">Stops</div></div>
-      <div class="rstat"><div class="rstat-num" id="distKm">0</div><div class="rstat-lbl" data-i18n="route.distance">Afstand</div></div>
-      <div class="rstat"><div class="rstat-num" id="timeMin">0</div><div class="rstat-lbl" data-i18n="route.duration">Rijtijd</div></div>
-    </div>
-    <div class="route-actions">
-      <button class="route-btn primary" onclick="openNavSheet()" data-i18n="route.navigate">🧭 Navigeren</button>
-      <button class="route-btn forest" onclick="optimizeAndSaveRoute()" data-i18n="route.optimize">✨ Optimaliseer</button>
-      <button class="route-btn ghost icon-only" onclick="clearRoute()" title="Route wissen">🗑️</button>
-    </div>
-    <div id="routeList"></div>
+    <div id="yg-route-houder"></div>
     <div id="routeEmpty">
     <div class="empty-state">
       <div class="empty-icon">🧭</div>
@@ -3233,48 +3267,6 @@ body.dark .bv-addr-row:active { background: var(--bg); }
         style="width:100%;padding:14px;border-radius:12px;border:none;background:var(--muted);color:white;font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;cursor:not-allowed;margin-bottom:8px;transition:background .2s" data-i18n="review.save_btn">✓ Review opslaan</button>
       <button onclick="closeReviewSheet()"
         style="width:100%;padding:10px;border-radius:12px;border:none;background:none;color:var(--muted);font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer" data-i18n="review.skip_btn">Overslaan</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════ NAVIGATIE SHEET ═══════════ -->
-<div class="overlay" id="nav-overlay" onclick="closeNavSheet()">
-  <div class="sheet" id="nav-sheet" onclick="event.stopPropagation()">
-    <div class="sheet-handle"></div>
-    <div style="padding:20px 20px max(28px,env(safe-area-inset-bottom,28px))">
-      <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:20px">
-        <img src="cedrik-ob-s3.png" alt="Cedrik" style="width:72px;flex-shrink:0;filter:drop-shadow(0 3px 6px rgba(44,36,22,.12))">
-        <div style="background:var(--bg2);border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--text)" data-i18n="nav.sheet.cedrik">Super! Kies je vervoermiddel en navigatie-app, dan zet ik alles voor je klaar! 🗺️</div>
-      </div>
-      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px" data-i18n="nav.sheet.transport">Vervoermiddel</div>
-      <div class="nav-transport-row">
-        <button class="nav-transport-pill" id="tp-auto" onclick="setTransport('auto',this)">🚗<br>Auto</button>
-        <button class="nav-transport-pill" id="tp-fiets" onclick="setTransport('fiets',this)">🚲<br>Fiets</button>
-        <button class="nav-transport-pill" id="tp-lopen" onclick="setTransport('lopen',this)">🚶<br>Lopen</button>
-      </div>
-      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px" data-i18n="nav.sheet.choose_app">Navigatie-app</div>
-      <div class="nav-app-grid">
-        <button class="nav-app-btn" onclick="startNavWithApp('google')">
-          <span style="font-size:24px">🗺️</span>
-          <div style="text-align:left"><div style="font-size:14px;font-weight:700">Google Maps</div><div style="font-size:11px;color:var(--muted)" data-i18n="nav.app.google.sub">Altijd beschikbaar</div></div>
-          <span style="margin-left:auto;color:var(--muted);font-size:16px">›</span>
-        </button>
-        <button class="nav-app-btn" id="nav-apple-btn" onclick="startNavWithApp('apple')" style="display:none">
-          <span style="font-size:24px">🍎</span>
-          <div style="text-align:left"><div style="font-size:14px;font-weight:700">Apple Maps</div><div style="font-size:11px;color:var(--muted)" data-i18n="nav.app.apple.sub">iPhone &amp; iPad</div></div>
-          <span style="margin-left:auto;color:var(--muted);font-size:16px">›</span>
-        </button>
-        <button class="nav-app-btn" onclick="startNavWithApp('waze')">
-          <span style="font-size:24px">🚦</span>
-          <div style="text-align:left"><div style="font-size:14px;font-weight:700">Waze</div><div style="font-size:11px;color:var(--muted)" data-i18n="nav.app.waze.sub">Met live verkeer</div></div>
-          <span style="margin-left:auto;color:var(--muted);font-size:16px">›</span>
-        </button>
-      </div>
-      <!-- Waze neemt via een link maar één bestemming: bij meer stops kies je hier de volgende. -->
-      <div id="nav-waze-stops" style="display:none;margin-top:12px">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px" data-i18n="nav.waze.each">Waze neemt één stop per keer. Kies je volgende stop:</div>
-        <div id="nav-waze-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-      </div>
     </div>
   </div>
 </div>
@@ -4361,6 +4353,18 @@ let sbClient = null;
 try {
   sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   window.sbClient = sbClient; // Debug-hook voor console-diagnostics
+  // Dagplanner: na inloggen de routes uit het account erbij halen (zelfde tabel als yardigo.nl/kaart).
+  // Via /app#route (de website vraagt bij stop 4 om in te loggen): daarna meteen de route-tab.
+  sbClient.auth.onAuthStateChange(function(ev, sessie) {
+    if (ev !== 'SIGNED_IN' && ev !== 'INITIAL_SESSION') return;
+    setTimeout(function() {
+      if (window.YGRoute) YGRoute.account();
+      if (sessie && location.hash === '#route' && typeof toonRouteTab === 'function') {
+        try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+        setTimeout(toonRouteTab, 400);
+      }
+    }, 0);
+  });
 } catch(e) {
   console.warn('Supabase client kon niet worden aangemaakt, fallback naar demo-data:', e);
 }
@@ -8171,6 +8175,10 @@ var LANG_FLAGS = { nl: '🇳🇱', en: '🇬🇧', de: '🇩🇪', fr: '🇫🇷
 async function trackPageView() {
   try {
     if (!window.sbClient) return;
+    // Eigen apparaten (gemarkeerd via /admin of ?intern=1) tellen niet mee
+    var im = /[?&]intern=([01])\b/.exec(location.search || '');
+    if (im) { if (im[1] === '1') localStorage.setItem('yg-intern', '1'); else localStorage.removeItem('yg-intern'); }
+    if (localStorage.getItem('yg-intern') === '1') return;
     var path = (location.pathname || '/') + (location.hash || '');
     var sid = localStorage.getItem('yg-sid');
     if (!sid) {
@@ -8682,9 +8690,9 @@ let sales = [
 
 let map, markers = [], routeLine = null;
 let favorites = new Set(JSON.parse(localStorage.getItem('yg-favorites') || '[]'));
-let routeSet = new Set(JSON.parse(localStorage.getItem('yg-route') || '[]'));
-let routeOrder = JSON.parse(localStorage.getItem('yg-route-order') || '[]');
-let transportMode = localStorage.getItem('yg-transport') || 'auto';
+// Route: de dagplanner (site/route.js, window.YGRoute) houdt de stops bij.
+// routeSet.has() blijft bestaan voor de knoppen op kaartjes, popup en detail.
+const routeSet = { has: function(id) { return !!(window.YGRoute && YGRoute.heeft(String(id))); } };
 let goingSet = new Set(JSON.parse(localStorage.getItem('yg-going') || '[]'));
 let activeFilters = new Set();
 let activeDateFilter = 'all';
@@ -10144,6 +10152,10 @@ function initMap() {
     // Tegelbron staat centraal in YG_TILES (zie YG_CARTO_KEY bovenin).
     ygTileLayer().addTo(map);
     renderMarkers();
+    // Dagplanner: genummerde stops en de route op de kaart; kringloopwinkels aan/uit.
+    if (window.YGRoute) YGRoute.opKaart(map);
+    winkelKnop();
+    kraamKnop();
 
 
     // Foto swipe in kaartpopup
@@ -10157,6 +10169,127 @@ function initMap() {
     console.log('Leaflet init failed, using fallback:', e);
     activateFallbackMap();
   }
+}
+
+// ── Kringloopwinkels (OpenStreetMap, via YGKaart.winkels zoals yardigo.nl/kaart) ──
+// Standaard uit; aan = bruine vierkante pins, gegroepeerd tot zoom 13. De popup
+// komt van de website (winkelPopupHtml) met de knop '+ Route' voor de dagplanner.
+var _winkelLaag = null, _winkelsAan = false;
+function winkelKnop() {
+  if (!map || !window.YGKaart || !L.Control) return;
+  var C = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd: function() {
+      var b = L.DomUtil.create('button', 'yg-winkelknop');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<span class="yg-winkelknop__mark" aria-hidden="true"></span><span class="yg-winkelknop__tekst"></span>';
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, 'click', function() { winkelsAan(!_winkelsAan); });
+      return b;
+    }
+  });
+  new C().addTo(map);
+  winkelKnopTekst();
+  var bewaard = false;
+  try { bewaard = localStorage.getItem('yg-app-winkels') === '1'; } catch (e) {}
+  if (bewaard) winkelsAan(true);
+}
+function winkelKnopTekst(n) {
+  var b = document.querySelector('.yg-winkelknop');
+  if (!b) return;
+  b.setAttribute('aria-pressed', String(_winkelsAan));
+  b.querySelector('.yg-winkelknop__tekst').textContent = _winkelsAan
+    ? YG.t('nav.thrift') + (n ? ' (' + n + ')' : '')
+    : YG.t('map.shopsOn');
+}
+function winkelsAan(aan) {
+  _winkelsAan = aan;
+  try { localStorage.setItem('yg-app-winkels', aan ? '1' : '0'); } catch (e) {}
+  if (_winkelLaag) { map.removeLayer(_winkelLaag); _winkelLaag = null; }
+  winkelKnopTekst();
+  if (!aan) return;
+  YGKaart.winkels().then(function(lijst) {
+    if (!_winkelsAan || _winkelLaag) return;
+    _winkelLaag = L.markerClusterGroup ? L.markerClusterGroup({
+      disableClusteringAtZoom: 13, maxClusterRadius: 50, chunkedLoading: true, showCoverageOnHover: false,
+      iconCreateFunction: function(c) {
+        return L.divIcon({ className: 'yg-winkelgroep', html: '<span>' + c.getChildCount() + '</span>', iconSize: [34, 34] });
+      }
+    }) : L.layerGroup();
+    lijst.forEach(function(w) {
+      L.marker([w.lat, w.lng], {
+        icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-shop"></span>', iconSize: [0, 0] }),
+        title: w.naam || '', zIndexOffset: -100
+      }).bindPopup(function() { return YGKaart.winkelPopupHtml(w); }, { className: 'yg-winkelpopup', minWidth: 230, maxWidth: 260, autoPanPaddingTopLeft: [16, 64], autoPanPaddingBottomRight: [16, 16] }).addTo(_winkelLaag);
+    });
+    _winkelLaag.addTo(map);
+    winkelKnopTekst(lijst.length);
+  }).catch(function() {
+    _winkelsAan = false; winkelKnopTekst();
+    toast(i18n('toast.shops_failed', 'Kringloopwinkels laden lukt nu niet'));
+  });
+}
+
+// ── Oliebollenkramen (seizoen, Gemeenteblad + aanmeldingen, via YGKaart.kramen) ──
+// Zoals de startpagina van yardigo.nl: standaard aan, met een knop om ze uit te
+// zetten (keuze onthouden). Buiten het seizoen is de lijst leeg en komt er geen knop.
+var _kraamLaag = null, _kramenAan = false, _kramen = null;
+function kraamKnop() {
+  if (!map || !window.YGKaart || !YGKaart.kramen || !L.Control) return;
+  YGKaart.kramen().then(function(lijst) {
+    _kramen = (lijst || []).filter(function(k) { return typeof k.lat === 'number' && typeof k.lng === 'number'; });
+    if (!_kramen.length) return;
+    var C = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function() {
+        var b = L.DomUtil.create('button', 'yg-winkelknop yg-kraamknop');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', 'false');
+        b.title = YG.t('ob.hint');
+        b.innerHTML = '<span class="yg-kraamknop__mark" aria-hidden="true"></span><span class="yg-kraamknop__tekst"></span>';
+        L.DomEvent.disableClickPropagation(b);
+        L.DomEvent.on(b, 'click', function() { kramenAan(!_kramenAan); });
+        return b;
+      }
+    });
+    new C().addTo(map);
+    var uit = false;
+    try { uit = localStorage.getItem('yg-app-kramen') === '0'; } catch (e) {}
+    kramenAan(!uit, true);
+  }).catch(function(e) { console.log('Oliebollen laden mislukt:', e); });
+}
+function kraamKnopTekst() {
+  var b = document.querySelector('.yg-kraamknop');
+  if (!b) return;
+  b.setAttribute('aria-pressed', String(_kramenAan));
+  b.querySelector('.yg-kraamknop__tekst').textContent = (_kramenAan ? '' : '+ ') + YG.t('ob.chip') +
+    (_kramenAan && _kramen ? ' (' + _kramen.length + ')' : '');
+}
+// De popup komt van de website; links naar yardigo.nl moeten in de app absoluut
+// zijn en in de browser openen (aanmelden/aanvullen is een webpagina).
+function kraamPopupApp(k) {
+  return YGKaart.kraamPopupHtml(k).replace(/href="\/([^"]*)"/g, 'href="https://yardigo.nl/$1" target="_blank" rel="noopener"');
+}
+function kramenAan(aan, start) {
+  _kramenAan = aan;
+  if (!start) { try { localStorage.setItem('yg-app-kramen', aan ? '1' : '0'); } catch (e) {} }
+  if (_kraamLaag) { map.removeLayer(_kraamLaag); _kraamLaag = null; }
+  kraamKnopTekst();
+  if (!aan || !_kramen) return;
+  _kraamLaag = L.markerClusterGroup ? L.markerClusterGroup({
+    disableClusteringAtZoom: 12, maxClusterRadius: 45, chunkedLoading: true, showCoverageOnHover: false,
+    iconCreateFunction: function(c) {
+      return L.divIcon({ className: 'yg-kraamgroep', html: '<span>' + c.getChildCount() + '</span>', iconSize: [30, 30] });
+    }
+  }) : L.layerGroup();
+  _kramen.forEach(function(k) {
+    L.marker([k.lat, k.lng], {
+      icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-oliebol"></span>', iconSize: [0, 0] }),
+      title: YGKaart.kraamTitel(k), zIndexOffset: -50
+    }).bindPopup(function() { return kraamPopupApp(k); }, { className: 'yg-winkelpopup', minWidth: 230, maxWidth: 260, autoPanPaddingTopLeft: [16, 64], autoPanPaddingBottomRight: [16, 16] }).addTo(_kraamLaag);
+  });
+  _kraamLaag.addTo(map);
 }
 
 // Pin per soort: kleur = soort (markt groen, rommelroute oranje, oprit amber),
@@ -11394,16 +11527,7 @@ function toggleRouteCard(id) {
   if (isGuest) { guestGate('route'); return; }
   var s = sales.find(function(x) { return String(x.id) === String(id); });
   if (!s) return;
-  if (routeSet.has(s.id)) {
-    routeSet.delete(s.id);
-    routeOrder = routeOrder.filter(function(x) { return String(x) !== String(s.id); });
-    saveRoute(); updateRouteView(); renderList();
-    toast(i18n('toast.removed_from_route', '🗑️ Verwijderd uit route'));
-  } else {
-    routeSet.add(s.id);
-    saveRoute(); updateRouteView(); renderList();
-    toast(i18n('toast.added_to_route', '📍 Toegevoegd aan route!'));
-  }
+  routeWissel(s);
 }
 function updateFavProfile() {
   var list = document.getElementById('fav-list'), empty = document.getElementById('fav-empty');
@@ -11427,213 +11551,73 @@ function dist(a, b) {
   var x = Math.sin(df/2)**2 + Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;
   return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
 }
-function optimizeRoute(arr) {
-  if (arr.length <= 1) return arr;
-  var result = [arr.splice(0, 1)[0]];
-  while (arr.length) {
-    var last = result[result.length - 1], bestIdx = 0, bestD = Infinity;
-    arr.forEach(function(s, i) { var d = dist(last, s); if (d < bestD) { bestD = d; bestIdx = i; } });
-    result.push(arr.splice(bestIdx, 1)[0]);
+// Verkoop uit de app → stop voor de dagplanner. Garagesales en rommelroutes
+// met een echt adres krijgen exact: true; in een deellink gaat dan alleen het gebied mee.
+function saleNaarStop(s) {
+  var van = s.date || '', tot = s.date_end || van, dagen = [];
+  for (var d = van; d && d <= tot && dagen.length < 14; d = YGKaart.plus(d, 1)) dagen.push(d);
+  if (!dagen.length && van) dagen = [van];
+  var stop = YGKaart.stopVan({
+    id: String(s.id), titel: s.title || '', soort: saleKind(s), lat: s.lat, lng: s.lng,
+    plaats: (s.city || (s.address || '').split(',').slice(-1)[0] || '').trim(),
+    van: van, tot: tot, begin: s.from ? s.from + ':00' : null, eind: s.till ? s.till + ':00' : null,
+    benadering: !!s.location_approx, dagen: dagen
+  });
+  if (!s.location_approx && s.address && /\d/.test(s.address)) stop.exact = true;
+  return stop;
+}
+function routeWissel(s) {
+  if (!window.YGRoute || !window.YGKaart) { toast(i18n('toast.route_loading', 'Routeplanner laadt nog, probeer het zo opnieuw')); return null; }
+  var stop = saleNaarStop(s), was = YGRoute.heeft(stop.id);
+  var aan = YGRoute.wissel(stop);
+  if (aan === was) return was;   // niets veranderd (bijv. eerst inloggen)
+  toast(aan ? i18n('toast.added_to_route', '📍 Toegevoegd aan route!') : i18n('toast.removed_from_route', '🗑️ Verwijderd uit route'));
+  return aan;
+}
+function toonRouteTab() {
+  var routeNavBtn = document.getElementById('bni-route');
+  if (routeNavBtn) {
+    document.querySelectorAll('.bni').forEach(function(b) { b.classList.remove('active'); });
+    routeNavBtn.classList.add('active');
   }
-  return result;
+  sv('route', document.querySelectorAll('.tab')[2]);
 }
-function saveRoute() {
-  localStorage.setItem('yg-route', JSON.stringify(Array.from(routeSet)));
-  localStorage.setItem('yg-route-order', JSON.stringify(routeOrder));
-}
-function getOrderedRouteStops() {
-  var inRoute = sales.filter(function(s) { return routeSet.has(s.id); });
-  if (!routeOrder.length) return inRoute;
-  var ordered = [];
-  routeOrder.forEach(function(id) {
-    var s = inRoute.find(function(x) { return String(x.id) === String(id); });
-    if (s) ordered.push(s);
+// Stops uit de app bijwerken met de verkopen zoals ze nu zijn (bijv. het echte
+// adres zodra dat zichtbaar wordt). Winkels en verkopen die er niet meer zijn blijven staan.
+function routeStopsBijwerken() {
+  if (!window.YGRoute || !window.YGKaart || !YGRoute.werkBij) return;
+  YGRoute.stops().forEach(function(st) {
+    if (st.soort === 'winkel') return;
+    var s = sales.find(function(x) { return String(x.id) === st.id; });
+    if (s) YGRoute.werkBij(saleNaarStop(s));
   });
-  inRoute.forEach(function(s) {
-    if (!ordered.find(function(x) { return x.id === s.id; })) ordered.push(s);
-  });
-  return ordered;
 }
 function updateRouteView() {
-  var ordered = getOrderedRouteStops();
-  var list = document.getElementById('routeList'), empty = document.getElementById('routeEmpty'), stats = document.getElementById('routeStats');
-  if (!list) return;
-  if (!ordered.length) { list.innerHTML = ''; if (empty) empty.style.display = 'block'; if (stats) stats.style.display = 'none'; return; }
-  if (empty) empty.style.display = 'none'; if (stats) stats.style.display = 'grid';
-  // Afstand en tijd zonder gesloten adressen (live-status).
-  var _open = ordered.filter(function(s) { return !saleGesloten(s); });
-  var totalDist = 0;
-  for (var i = 1; i < _open.length; i++) totalDist += dist(_open[i-1], _open[i]);
-  var speeds = { auto: 40, fiets: 15, lopen: 5 };
-  var speed = speeds[transportMode] || 40;
-  var sc = document.getElementById('stopCount'), dk = document.getElementById('distKm'), tm = document.getElementById('timeMin');
-  if (sc) sc.textContent = ordered.length;
-  if (dk) dk.textContent = totalDist.toFixed(1) + ' km';
-  if (tm) tm.textContent = Math.round(totalDist / speed * 60) + ' min';
-  var colors = { particulier:'#F2A830', buurt:'#E07B39', evenement:'#3A6B4A' };
-  list.innerHTML = ordered.map(function(s, i) {
-    var _cityFallback = (s.city || (s.address || '').split(',').slice(-1)[0] || '').trim();
-    var _addrLine;
-    if (s.address_hidden && !isGuest && s.address_reveal_mode === 'day_before') {
-      var _cd = formatCountdownDetail(s.address_visible_at);
-      _addrLine = '📍 ' + escapeHtml(_cityFallback) + ' · 🔒 ' + (_cd ? 'adres over ' + escapeHtml(_cd) : 'adres 24u vooraf');
-    } else if (s.address) {
-      _addrLine = '📍 ' + escapeHtml(s.address);
-    } else {
-      _addrLine = '📍 ' + escapeHtml(_cityFallback) + ' (adres zichtbaar na inloggen)';
-    }
-    var sid = escapeHtml(String(s.id));
-    var _dicht = saleGesloten(s);
-    return '<div class="route-stop-card"' + (_dicht ? ' style="opacity:.5"' : '') + '>'
-      + '<div class="route-stop-num" style="background:' + (_dicht ? '#9A9086' : colors[s.type]) + '">' + (i+1) + '</div>'
-      + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(s.title) + '</div>'
-      + '<div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + _addrLine + '</div>'
-      + liveRegelHtml(s) + '</div>'
-      + '<div class="route-order-btns">'
-      + '<button class="route-order-btn" onclick="moveRouteStop(\'' + sid + '\',-1)" ' + (i === 0 ? 'disabled' : '') + '>▲</button>'
-      + '<button class="route-order-btn" onclick="moveRouteStop(\'' + sid + '\',1)" ' + (i === ordered.length - 1 ? 'disabled' : '') + '>▼</button>'
-      + '</div>'
-      + '<button onclick="removeFromRoute(\'' + sid + '\')" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);padding:4px;flex-shrink:0">✕</button>'
-      + '</div>';
-  }).join('');
+  routeOudeOverzetten();
+  routeStopsBijwerken();
+  var leeg = !(window.YGRoute && YGRoute.aantal());
+  var empty = document.getElementById('routeEmpty');
+  if (empty) empty.style.display = leeg ? 'block' : 'none';
 }
-function clearRoute() {
-  routeSet.clear(); routeOrder = []; saveRoute(); updateRouteView();
-  toast(i18n('toast.route_cleared', '🗑️ Route gewist'));
+// De planner meldt elke wijziging (ook weghalen in het paneel zelf).
+var _routeHerteken = null;
+document.addEventListener('yg-route-wijzig', function() {
+  updateRouteView(); updateDetailRouteBtn();
+  clearTimeout(_routeHerteken);
+  _routeHerteken = setTimeout(function() { if (typeof renderList === 'function') renderList(); }, 150);
+});
+// Eenmalig: de oude app-route (yg-route) naar de planner overzetten zodra de verkopen er zijn.
+function routeOudeOverzetten() {
+  var oud;
+  try { oud = JSON.parse(localStorage.getItem('yg-route') || 'null'); } catch (e) { oud = null; }
+  if (!Array.isArray(oud) || !window.YGRoute || !window.YGKaart || !sales.length) return;
+  var volgorde = [];
+  try { volgorde = JSON.parse(localStorage.getItem('yg-route-order') || '[]'); } catch (e) {}
+  var ids = volgorde.concat(oud.map(String)).filter(function(id, i, a) { return a.indexOf(id) === i && oud.map(String).indexOf(id) > -1; });
+  var lijst = ids.map(function(id) { return sales.find(function(x) { return String(x.id) === id; }); }).filter(Boolean);
+  if (lijst.length && !YGRoute.aantal()) YGRoute.nieuw(lijst.map(saleNaarStop), '');
+  try { localStorage.removeItem('yg-route'); localStorage.removeItem('yg-route-order'); } catch (e) {}
 }
-function removeFromRoute(id) {
-  routeSet.delete(id);
-  routeOrder = routeOrder.filter(function(x) { return String(x) !== String(id); });
-  saveRoute(); updateRouteView(); updateDetailRouteBtn();
-}
-function moveRouteStop(id, dir) {
-  var ordered = getOrderedRouteStops();
-  if (!routeOrder.length) routeOrder = ordered.map(function(s) { return String(s.id); });
-  var idx = routeOrder.indexOf(String(id));
-  if (idx === -1) return;
-  var newIdx = idx + dir;
-  if (newIdx < 0 || newIdx >= routeOrder.length) return;
-  var tmp = routeOrder[idx]; routeOrder[idx] = routeOrder[newIdx]; routeOrder[newIdx] = tmp;
-  saveRoute(); updateRouteView();
-}
-function optimizeAndSaveRoute() {
-  var inRoute = sales.filter(function(s) { return routeSet.has(s.id); });
-  if (!inRoute.length) { toast(i18n('toast.add_sales_first', 'Voeg eerst verkopen toe')); return; }
-  // Gesloten adressen (live-status) slaan we over: achteraan, buiten de route.
-  var dicht = inRoute.filter(saleGesloten);
-  var opt = optimizeRoute(inRoute.filter(function(s) { return !saleGesloten(s); }));
-  routeOrder = opt.concat(dicht).map(function(s) { return String(s.id); });
-  saveRoute(); updateRouteView();
-  toast(dicht.length ? i18n('live.route_overgeslagen', '✨ Route geoptimaliseerd, {n} gesloten adres(sen) overgeslagen').replace('{n}', dicht.length)
-                     : i18n('toast.route_optimized', '✨ Route geoptimaliseerd!'));
-}
-
-// ── Auto-route: plan route op basis van GPS-locatie ──
-function autoRouteFromLocation() {
-  if (isGuest) { guestGate('route'); return; }
-  if (!navigator.geolocation) { toast(i18n('toast.location_unavailable_emoji', '📍 Locatie niet beschikbaar')); return; }
-  toast(i18n('toast.fetching_location', '📍 Locatie ophalen…'));
-  navigator.geolocation.getCurrentPosition(function(pos) {
-    var userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    var visible = sales.filter(function(s) { return saleMatchesFilters(s) && !saleGesloten(s); });
-    if (!visible.length) { toast(i18n('toast.no_sales_found', 'Geen verkopen gevonden')); return; }
-    var sorted = visible.slice().sort(function(a, b) { return dist(userPos, a) - dist(userPos, b); });
-    routeSet.clear();
-    sorted.slice(0, 8).forEach(function(s) { routeSet.add(s.id); });
-    var opt = optimizeRoute(sorted.slice(0, 8));
-    routeOrder = opt.map(function(s) { return String(s.id); });
-    saveRoute(); updateRouteView();
-    var routeTab = document.querySelectorAll('.tab')[2];
-    var routeNavBtn = document.getElementById('bni-route');
-    if (routeNavBtn) {
-      document.querySelectorAll('.bni').forEach(function(b) { b.classList.remove('active'); });
-      routeNavBtn.classList.add('active');
-    }
-    sv('route', routeTab);
-    toast(i18n('toast.route_planned', '✅ Route gepland met {count} stops!').replace('{count}', Math.min(sorted.length, 8)));
-  }, function() {
-    toast(i18n('toast.location_denied', '❌ Locatie geweigerd. Zet locatie aan in je instellingen.'));
-  }, { timeout: 8000 });
-}
-
-// ── Navigatie sheet ──
-function openNavSheet() {
-  var ordered = getOrderedRouteStops();
-  if (!ordered.length) { toast(i18n('toast.add_sales_first', 'Voeg eerst verkopen toe')); return; }
-  var overlay = document.getElementById('nav-overlay'), sheet = document.getElementById('nav-sheet');
-  if (!overlay || !sheet) return;
-  // Transport pill sync
-  ['auto','fiets','lopen'].forEach(function(m) {
-    var el = document.getElementById('tp-' + m);
-    if (el) el.classList.toggle('active', m === transportMode);
-  });
-  var wazeStops = document.getElementById('nav-waze-stops');
-  if (wazeStops) wazeStops.style.display = 'none';
-  // Apple Maps: toon alleen op iOS/macOS
-  var appleBtn = document.getElementById('nav-apple-btn');
-  if (appleBtn) appleBtn.style.display = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? 'flex' : 'none';
-  overlay.classList.add('open');
-}
-function closeNavSheet() {
-  var overlay = document.getElementById('nav-overlay');
-  if (overlay) overlay.classList.remove('open');
-}
-function setTransport(mode, el) {
-  transportMode = mode;
-  localStorage.setItem('yg-transport', mode);
-  document.querySelectorAll('.nav-transport-pill').forEach(function(p) { p.classList.remove('active'); });
-  if (el) el.classList.add('active');
-  updateRouteView();
-}
-function startNavWithApp(app) {
-  var ordered = getOrderedRouteStops();
-  if (!ordered.length) return;
-  var travelModes = { auto: 'driving', fiets: 'bicycling', lopen: 'walking' };
-  var wazeTypes = { auto: 'car', fiets: 'walk', lopen: 'walk' };
-  var tMode = travelModes[transportMode] || 'driving';
-  var country = ygCountryName();
-  // Met huisnummer het adres; anders (gast, of adres nog verborgen) staat er
-  // alleen een plaats en is "<plaats>, Nederland" fout bij Belgische verkopen:
-  // dan de coördinaten.
-  var punt = function(s) { return s.address && /\d/.test(s.address) ? encodeURIComponent(s.address + ', ' + country) : s.lat + ',' + s.lng; };
-  var addrs = ordered.map(punt);
-  var url;
-  if (app === 'google') {
-    url = 'https://www.google.com/maps/dir/' + addrs.join('/') + '?travelmode=' + tMode;
-  } else if (app === 'apple') {
-    // Apple's 'unified Maps URL' (iOS 18.4 / macOS 15.4): alle stops als waypoint.
-    // Het oude maps://?daddr= nam alleen de laatste stop mee.
-    var appleModes = { auto: 'driving', fiets: 'cycling', lopen: 'walking' };
-    url = 'https://maps.apple.com/directions?destination=' + punt(ordered[ordered.length - 1]) +
-      ordered.slice(0, -1).map(function(s) { return '&waypoint=' + punt(s); }).join('') +
-      '&mode=' + (appleModes[transportMode] || 'driving');
-  } else if (app === 'waze') {
-    // Waze neemt één bestemming per link: bij meer stops kies je de volgende.
-    if (ordered.length > 1) { toonWazeStops(ordered); return; }
-    url = wazeUrl(ordered[0]);
-  }
-  closeNavSheet();
-  if (url) window.open(url);
-}
-function wazeUrl(s) { return 'https://waze.com/ul?ll=' + s.lat + '%2C' + s.lng + '&navigate=yes&zoom=17'; }
-function toonWazeStops(ordered) {
-  var lijst = document.getElementById('nav-waze-list');
-  if (!lijst) return;
-  lijst.innerHTML = '';
-  ordered.forEach(function(s, i) {
-    var b = document.createElement('button');
-    b.className = 'nav-transport-pill';
-    b.style.flex = '0 0 auto';
-    b.style.minWidth = '48px';
-    b.textContent = String(i + 1);
-    b.setAttribute('aria-label', 'Waze: ' + (s.title || ''));
-    b.title = s.title || '';
-    b.onclick = function() { closeNavSheet(); window.open(wazeUrl(s)); };
-    lijst.appendChild(b);
-  });
-  document.getElementById('nav-waze-stops').style.display = 'block';
-}
-function startNavigation() { openNavSheet(); }
 
 // ══════════════════════════════════════════════════
 // VIEW SWITCHING
@@ -12184,17 +12168,9 @@ function detailFav() {
 function detailRoute() {
   var s = sales.find(function(x) { return x.id === detailSaleId; });
   if (!s) return;
-  if (routeSet.has(s.id)) {
-    routeSet.delete(s.id);
-    routeOrder = routeOrder.filter(function(x) { return String(x) !== String(s.id); });
-    saveRoute(); updateDetailRouteBtn();
-    toast(i18n('toast.removed_from_route', '🗑️ Verwijderd uit route'));
-  } else {
-    routeSet.add(s.id);
-    saveRoute(); updateDetailRouteBtn();
-    closeDetail(); sv('route', document.querySelectorAll('.tab')[2]);
-    toast(i18n('toast.added_to_route', '📍 Toegevoegd aan route!'));
-  }
+  var aan = routeWissel(s);
+  updateDetailRouteBtn();
+  if (aan) { closeDetail(); toonRouteTab(); }
 }
 function updateDetailRouteBtn() {
   if (!detailSaleId) return;
@@ -14480,10 +14456,36 @@ function inferBulkColumnTypes(rows) {
       var d = Object.keys(distinct).length;
       if (n >= 4 && d <= Math.max(2, Math.floor(n / 3))) types.push('city');
       else types.push('label');
+    } else if (hasDigitN / n < 0.5) {
+      // Vooral namen, een enkele met een cijfer ("nr. 20"): label
+      types.push('label');
     } else {
       // Cijfers maar geen postcode/email/huisnr → waarschijnlijk volledig adres
       types.push('address');
     }
+  }
+
+  // Meer dan één adreskolom (bv. "nr. 16 ; Kerklaan 16 ; 9741 AB" of een naamkolom
+  // met huisnummers erin): de kolom met straatnaam + nummer is het adres, de rest
+  // wordt het label. Anders won de eerste kolom en kwam "nr. 16" in het adresveld.
+  var adresKols = [];
+  for (var a = 0; a < types.length; a++) if (types[a] === 'address') adresKols.push(a);
+  if (adresKols.length > 1) {
+    var straatNrRe = /[A-Za-zÀ-ÿ'’-]{3,}\.?\s+\d+/;
+    var beste = adresKols[0], besteScore = -1;
+    adresKols.forEach(function(col) {
+      var score = 0;
+      for (var r2 = 0; r2 < rows.length; r2++) {
+        if (straatNrRe.test(String(rows[r2][col] || ''))) score++;
+      }
+      if (score > besteScore) { beste = col; besteScore = score; }
+    });
+    var heeftLabel = types.indexOf('label') >= 0;
+    adresKols.forEach(function(col) {
+      if (col === beste) return;
+      types[col] = heeftLabel ? null : 'label';
+      heeftLabel = true;
+    });
   }
   return types;
 }
@@ -14578,9 +14580,16 @@ function parseBulkAdresText(text) {
   // Smart pad: bouw rij voor rij op basis van kolomtypes
   var rows = [];
   var skipped = 0;
+  var off = lines.length - rowSplits.length;   // 1 als de eerste regel een header was
   for (var j = 0; j < rowSplits.length; j++) {
     var row = buildBulkRowFromTypes(rowSplits[j], types);
-    if (!row) continue;
+    if (!row) {
+      // Regel in een ander formaat dan de rest (bv. alleen "Kerklaan 14, 9741 AB"
+      // tussen regels met een naam): lees hem los, dan valt hij niet weg.
+      var los = parseBulkAdresLine(lines[j + off]);
+      if (los) rows.push({ label: los.label || '', addr: los.addr, pc: los.pc, email: '' });
+      continue;
+    }
     if (row._skip) { skipped++; continue; }
     rows.push(row);
   }
