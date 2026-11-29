@@ -32,7 +32,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { autoCheck, publishPending } from '../_shared/publish.ts';
 import { bepaalSubtype, SUBTYPES } from '../_shared/subtypes.ts';
-import { borgPlek, norm, toetsPlek, veiligeGeocode } from '../_shared/locatie.ts';
+import { borgPlek, norm, ors, toetsPlek, veiligeGeocode } from '../_shared/locatie.ts';
 import { zoekAffiche } from '../_shared/affiche.ts';
 
 const CORS_HEADERS = {
@@ -157,7 +157,10 @@ async function locatie(sb: any, d: Item): Promise<{ lat: number; lng: number } |
   const cc = (d.country || 'NL').toLowerCase();
   for (const q of [[d.venue, d.street, d.city], [d.venue, d.city], [d.street, d.city]]) {
     if (q.filter(Boolean).length < 2) continue;
-    const g = await photonExact(sb, q.filter(Boolean).join(', '), cc, d.city);
+    const vraag = q.filter(Boolean).join(', ');
+    const o = await ors(vraag, cc.toUpperCase());
+    if (o && (await toetsPlek(sb, o, d.city)).status === 'ok') return o;
+    const g = await photonExact(sb, vraag, cc, d.city);
     if (g) return g;
   }
   return null;

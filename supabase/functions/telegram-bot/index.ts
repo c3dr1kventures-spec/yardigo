@@ -305,8 +305,32 @@ function fotoIds(m: any): string[] {
 }
 
 // Land voor de plekzoeker: wat de AI las, anders een Duitse affiche = Duitsland.
-function landVan(e: { land?: string | null; taal?: string | null } | null | undefined): string | null {
-  return e?.land || (e?.taal === 'de' ? 'DE' : null);
+// Verzamelsites zetten het land in de plaatsnaam: "Sint-Truiden (BE)".
+function landVan(e: { land?: string | null; taal?: string | null; city?: string | null } | null | undefined): string | null {
+  const uitPlaats = String(e?.city || '').match(/\((NL|BE|DE|LU|FR)\)\s*$/i)?.[1]?.toUpperCase();
+  return e?.land || uitPlaats || (e?.taal === 'de' ? 'DE' : null);
+}
+
+// Wachtrij zonder pin opnieuw laten zoeken (na een betere plekzoeker).
+// droog = alleen tellen en tonen wat er gevonden zou worden.
+async function herlocatie(sb: any, droog: boolean, max = 25) {
+  const vandaag = new Date().toISOString().slice(0, 10);
+  const r = await sb.from('pending_events').select(PENDING_COLS).in('status', ['nieuw', 'tip'])
+    .is('latitude', null).gte('date_start', vandaag).order('date_start').limit(max);
+  if (r.error) return { error: r.error.message };
+  const gevonden: any[] = [], niet: any[] = [];
+  for (const p of r.data || []) {
+    const g = await zoekPlek(sb, p.address, p.city, landVan(p), p.postcode);
+    if (!g) { niet.push({ id: p.id, city: p.city, address: p.address }); continue; }
+    gevonden.push({ id: p.id, city: p.city, address: p.address, lat: +g.lat.toFixed(5), lng: +g.lng.toFixed(5), geschat: g.geschat });
+    if (droog) continue;
+    const u = await sb.from('pending_events').update({ latitude: g.lat, longitude: g.lng, plek_geschat: g.geschat })
+      .eq('id', p.id).is('latitude', null).select(PENDING_COLS).single();
+    if (u.error || !u.data) continue;
+    const past = !(u.data.auto_check?.redenen || []).includes('past niet bij YardiGo');
+    await sb.from('pending_events').update({ auto_check: autoCheck(u.data, past) }).eq('id', p.id);
+  }
+  return { bekeken: (r.data || []).length, gevonden, niet };
 }
 
 // Facebook-link → openbare preview (zoals Telegram/WhatsApp die ook tonen).
@@ -1305,7 +1329,7 @@ serve(async (req: Request) => {
       if (t.onverstuurd > n) await send(chat, `Nog ${t.onverstuurd - n} — stuur /meer voor de volgende.`);
       return json({ ok: true, verstuurd: n });
     }
-    if (action === 'report' || action === 'watchdog' || action === 'sample' || action === 'locaties') {
+    if (action === 'report' || action === 'watchdog' || action === 'sample' || action === 'locaties' || action === 'herlocatie') {
       const chat = await cfg(sb, 'telegram_admin_chat');
       if (!chat) return json({ ok: false, error: 'geen gekoppelde chat' });
       if (action === 'report') {
@@ -1314,6 +1338,7 @@ serve(async (req: Request) => {
       }
       if (action === 'watchdog') return json({ ...(await bewaker(sb, chat)), bronnen: await bronVoorstellen(sb, chat), bezoekers: await bezoekersBewaker(sb, chat) });
       if (action === 'locaties') return json({ ok: true, ...(await locatieControle(sb, chat, url.searchParams.has('droog'))) });
+      if (action === 'herlocatie') return json({ ok: true, ...(await herlocatie(sb, url.searchParams.has('droog'))) });
       return json({ ok: true, verstuurd: await steekproef(sb, chat) });
     }
     return json({ error: 'onbekende action' }, 400);

@@ -106,6 +106,46 @@ export async function photon(q: string, land?: string | null): Promise<Plek | nu
   } catch { return null; }
 }
 
+// OpenRouteService-geocoder (Pelias op OpenStreetMap + adresregisters). Werkt
+// wél vanaf de Supabase-edge (Photon geeft daar time-outs, Nominatim 403) en
+// kent ook gebouwen, pleinen en kerken ("Overdekte Veemarkt", "Grote Kerk").
+// Gebruikt de sleutel van de routeplanner (ORS_API_KEY; 1000 zoekvragen/dag).
+// Een treffer op plaatsniveau is geen exacte plek en telt niet.
+const ORS_GROF = new Set(['locality', 'localadmin', 'county', 'macrocounty', 'region', 'macroregion', 'country', 'borough', 'coarse']);
+export async function ors(q: string, land?: string | null): Promise<Plek | null> {
+  const key = Deno.env.get('ORS_API_KEY');
+  if (!key) return null;
+  try {
+    const landen = (land ? [land] : ['NL', 'BE', 'DE', 'LU']).map(l => l.toUpperCase());
+    const url = 'https://api.openrouteservice.org/geocode/search?size=5&layers=venue,address,street,neighbourhood&boundary.country=' +
+      landen.join(',') + '&text=' + encodeURIComponent(q.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim());
+    const r = await fetch(url, { headers: { Authorization: key, Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) { console.log('ors', r.status); return null; }
+    for (const f of (await r.json())?.features || []) {
+      if (ORS_GROF.has(f?.properties?.layer)) continue;
+      const c = f?.geometry?.coordinates;
+      if (Array.isArray(c) && c.length >= 2) return { lng: c[0], lat: c[1] };
+    }
+  } catch (e) { console.log('ors', (e as Error).message); }
+  return null;
+}
+
+// Omschrijvingen als "bij de grote kerk", "naast de Jumbo", "Centrum Nieuwlande"
+// of "Overdekte Veemarkt, Speelhoflaan, 3800 Sint-Truiden" → extra zoekvragen:
+// zonder voorzetsels, en elk deel los (het gebouw, de straat).
+export function adresVarianten(adres: string | null, plaats: string | null): string[] {
+  if (!adres) return [];
+  const pl = norm(plaats);
+  const schoon = adres
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/^\s*(?:bij|naast|tegenover|achter|voor|op|aan|in|rond(?:om)?|nabij|vlakbij|langs)\s+(?:de|het|'t)?\s*/i, '')
+    .replace(/\b(?:centrum|center|zentrum|centre)\b/gi, ' ')
+    .replace(/\s+/g, ' ').trim();
+  const delen = schoon.split(/\s*[,;/–-]\s+|\s*,\s*/).map(d => d.trim())
+    .filter(d => d.length > 2 && norm(d) !== pl && !/^\d{4}(\s?[a-z]{2})?$/i.test(d));
+  return [...new Set([adres.trim(), schoon, ...delen].filter(v => v && norm(v) !== pl && v.length > 2))].slice(0, 5);
+}
+
 // Een plek zoeken voor een affiche of bericht, met het land dat de AI las.
 // PDOK kent alleen NL en Geopunt alleen Vlaanderen; beide geven bij een
 // Duitse plaats toch iets terug ("Hamm" wordt het Belgische Hamme), dus per
@@ -118,11 +158,19 @@ export async function zoekPlek(sb: any, adres: string | null, plaats: string | n
   const pc = postcode && !`${adres ?? ''} ${plaats ?? ''}`.replace(/\s/g, '').includes(postcode.replace(/\s/g, '')) ? postcode : null;
   const plaatsQ = [pc, plaats].filter(Boolean).join(' ');
   const diensten: Array<(q: string) => Promise<Plek | null>> =
-    land === 'NL' ? [pdok, q => photon(q, 'NL')]
-    : land === 'BE' ? [vlaanderen, q => photon(q, 'BE')]
-    : land ? [q => photon(q, land)]
-    : [pdok, vlaanderen, q => photon(q)];
-  const vragen = [...new Set([[adres, plaatsQ].filter(Boolean).join(', '), plaatsQ].filter(Boolean))];
+    // Photon alleen als vangnet zonder ORS-sleutel: vanaf de edge geeft het
+    // time-outs (8 s per vraag), dat maakte de bot traag en vond niets.
+    land === 'NL' ? [pdok, q => ors(q, 'NL')]
+    : land === 'BE' ? [vlaanderen, q => ors(q, 'BE')]
+    : land ? [q => ors(q, land)]
+    : [pdok, vlaanderen, q => ors(q)];
+  if (!Deno.env.get('ORS_API_KEY')) diensten.push(q => photon(q, land));
+  // Eerst het adres zoals het er staat, dan opgeschoonde delen ("bij de grote
+  // kerk" → "grote kerk"; "Zaal X, Straat 1" → elk deel), pas daarna de plaats.
+  const vragen = [...new Set([
+    ...adresVarianten(adres, plaats).map(a => [a, plaatsQ].filter(Boolean).join(', ')),
+    plaatsQ,
+  ].filter(Boolean))];
   for (const q of vragen) {
     const alleenPlaats = q === plaatsQ;
     for (const dienst of diensten) {
@@ -143,7 +191,7 @@ export async function zoekPlek(sb: any, adres: string | null, plaats: string | n
 export async function veiligeGeocode(sb: any, adres: string | null, plaats: string | null): Promise<(Plek & { bij_benadering: boolean }) | null> {
   if (!plaats) return null;
   if (adres && norm(adres) !== norm(plaats)) {
-    for (const zoek of [pdok, vlaanderen, photon]) {
+    for (const zoek of [pdok, vlaanderen, (q: string) => ors(q)]) {
       const a = await zoek(`${adres}, ${plaats}`);
       if (a && (await toetsPlek(sb, a, plaats)).status === 'ok') return { ...a, bij_benadering: false };
     }
