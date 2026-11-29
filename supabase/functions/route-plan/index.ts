@@ -24,7 +24,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
-const ORS = 'https://api.openrouteservice.org';
+// api.openrouteservice.org is sinds 24 nov 2026 weg (410); alles via api.heigit.org.
+// Zelfde sleutel. /optimization (VROOM) heet daar /vroom/v0.
+const ORS = 'https://api.heigit.org/openrouteservice';
+const VROOM = 'https://api.heigit.org/vroom/v0';
 const PROFIEL: Record<string, string> = { auto: 'driving-car', fiets: 'cycling-regular', lopen: 'foot-walking' };
 const MAX_PUNTEN = 27;          // 25 stops + start + eind
 const CACHE_DAGEN = 7;
@@ -75,7 +78,7 @@ async function inCache(sleutel: string, antwoord: unknown) {
 }
 
 async function ors(pad: string, body: unknown): Promise<any> {
-  const r = await fetch(ORS + pad, {
+  const r = await fetch(pad === '/optimization' ? VROOM : ORS + pad, {
     method: 'POST',
     headers: { Authorization: Deno.env.get('ORS_API_KEY') ?? '', 'Content-Type': 'application/json', Accept: 'application/json, application/geo+json' },
     body: JSON.stringify(body),

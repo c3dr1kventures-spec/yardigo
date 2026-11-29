@@ -106,7 +106,7 @@ export async function photon(q: string, land?: string | null): Promise<Plek | nu
   } catch { return null; }
 }
 
-// OpenRouteService-geocoder (Pelias op OpenStreetMap + adresregisters). Werkt
+// OpenRouteService-geocoder (api.heigit.org/pelias sinds 24 nov 2026; Pelias op OpenStreetMap + adresregisters). Werkt
 // wél vanaf de Supabase-edge (Photon geeft daar time-outs, Nominatim 403) en
 // kent ook gebouwen, pleinen en kerken ("Overdekte Veemarkt", "Grote Kerk").
 // Gebruikt de sleutel van de routeplanner (ORS_API_KEY; 1000 zoekvragen/dag).
@@ -117,18 +117,24 @@ export async function ors(q: string, land?: string | null): Promise<Plek | null>
   if (!key) return null;
   try {
     const landen = (land ? [land] : ['NL', 'BE', 'DE', 'LU']).map(l => l.toUpperCase());
-    const url = 'https://api.openrouteservice.org/geocode/search?size=5&layers=venue,address,street,neighbourhood&boundary.country=' +
+    const url = 'https://api.heigit.org/pelias/v1/search?size=5&layers=venue,address,street&boundary.country=' +
       landen.join(',') + '&text=' + encodeURIComponent(q.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim());
     const r = await fetch(url, { headers: { Authorization: key, Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
     if (!r.ok) { console.log('ors', r.status); return null; }
     for (const f of (await r.json())?.features || []) {
-      if (ORS_GROF.has(f?.properties?.layer)) continue;
+      const pr = f?.properties || {};
+      // 'fallback' = Pelias vond het niet en gokt (vaak het plaatscentrum).
+      // 'fallback' = deel van de vraag niet gevonden; een gebouw (venue) is dan
+      // meestal nog goed ("Flanders Expo, hal 3"), een straat/adres vaak een gok.
+      if (ORS_GROF.has(pr.layer) || (pr.match_type === 'fallback' && pr.layer !== 'venue')) continue;
       const c = f?.geometry?.coordinates;
       if (Array.isArray(c) && c.length >= 2) return { lng: c[0], lat: c[1] };
     }
   } catch (e) { console.log('ors', (e as Error).message); }
   return null;
 }
+
+const orsIn = (land: string | null) => Object.assign((q: string) => ors(q, land), { ors: true });
 
 // Omschrijvingen als "bij de grote kerk", "naast de Jumbo", "Centrum Nieuwlande"
 // of "Overdekte Veemarkt, Speelhoflaan, 3800 Sint-Truiden" → extra zoekvragen:
@@ -142,7 +148,10 @@ export function adresVarianten(adres: string | null, plaats: string | null): str
     .replace(/\b(?:centrum|center|zentrum|centre)\b/gi, ' ')
     .replace(/\s+/g, ' ').trim();
   const delen = schoon.split(/\s*[,;/–-]\s+|\s*,\s*/).map(d => d.trim())
-    .filter(d => d.length > 2 && norm(d) !== pl && !/^\d{4}(\s?[a-z]{2})?$/i.test(d));
+    .filter(d => d.length > 2 && norm(d) !== pl && !/^\d{4}(\s?[a-z]{2})?$/i.test(d))
+    // "hal 3 + 5", "zaal 2", "ingang via de poort": zegt niets over de plek en
+    // levert als losse vraag een straat "Hal" elders op.
+    .filter(d => !/^(?:hal|zaal|ingang|via|poort|verdieping|etage|lokaal|stand|nr\.?|nummer|refter)\b/i.test(d) && /\p{L}{3,}/u.test(d));
   return [...new Set([adres.trim(), schoon, ...delen].filter(v => v && norm(v) !== pl && v.length > 2))].slice(0, 5);
 }
 
@@ -160,10 +169,10 @@ export async function zoekPlek(sb: any, adres: string | null, plaats: string | n
   const diensten: Array<(q: string) => Promise<Plek | null>> =
     // Photon alleen als vangnet zonder ORS-sleutel: vanaf de edge geeft het
     // time-outs (8 s per vraag), dat maakte de bot traag en vond niets.
-    land === 'NL' ? [pdok, q => ors(q, 'NL')]
-    : land === 'BE' ? [vlaanderen, q => ors(q, 'BE')]
-    : land ? [q => ors(q, land)]
-    : [pdok, vlaanderen, q => ors(q)];
+    land === 'NL' ? [pdok, orsIn('NL')]
+    : land === 'BE' ? [vlaanderen, orsIn('BE')]
+    : land ? [orsIn(land)]
+    : [pdok, vlaanderen, orsIn(null)];
   if (!Deno.env.get('ORS_API_KEY')) diensten.push(q => photon(q, land));
   // Eerst het adres zoals het er staat, dan opgeschoonde delen ("bij de grote
   // kerk" → "grote kerk"; "Zaal X, Straat 1" → elk deel), pas daarna de plaats.
@@ -173,12 +182,16 @@ export async function zoekPlek(sb: any, adres: string | null, plaats: string | n
   ].filter(Boolean))];
   for (const q of vragen) {
     const alleenPlaats = q === plaatsQ;
-    for (const dienst of diensten) {
+    // Alleen een plaatsnaam: ORS geeft dan een willekeurige straat, dus alleen PDOK/Geopunt.
+    for (const dienst of alleenPlaats ? diensten.filter(d => d === pdok || d === vlaanderen) : diensten) {
       const p = await dienst(q);
       if (!p) continue;
       if (!plaats) return { ...p, geschat: false };
       const t = await toetsPlek(sb, p, plaats);
       if (t.status === 'afwijkend') continue;
+      // ORS kent ook gelijknamige straten aan de rand van grote gemeenten
+      // (Bernauer Straße in Tegel i.p.v. Mitte): alleen dicht bij de kern.
+      if ((dienst as any).ors && t.km != null && t.km > 8) continue;
       return { ...p, geschat: alleenPlaats && !pc && t.kandidaten > 1 && !t.eenduidig };
     }
   }
