@@ -41,6 +41,14 @@ export interface PendingLike {
   is_private_seller: boolean | null;
   poster_url?: string | null;
   raw_ai_response?: any;
+  lead_source_url?: string | null;
+}
+
+// Afgelast/verplaatst in titel of tekst: nooit automatisch live.
+const AFGELAST = /(geannuleerd|afgelast|gaat niet door|verplaatst|abgesagt|f[äa]llt aus|annul[ée])/i;
+
+function heeftContactweg(p: PendingLike): boolean {
+  return !!(p.organizer_url || p.contact_phone || p.contact_email);
 }
 
 export interface AutoCheck {
@@ -59,7 +67,11 @@ export function autoCheck(p: PendingLike, pastBijYardigo: boolean): AutoCheck {
   if (!p.event_subtype || p.event_subtype === 'overig') redenen.push('type onduidelijk');
   if (p.is_private_seller === true)                     redenen.push('particuliere verkoop');
   if (p.is_private_seller == null)                      redenen.push('onbekend of particulier');
-  if (!p.organizer_url && !p.contact_phone && !p.contact_email) redenen.push('geen contactweg');
+  if (AFGELAST.test(`${p.title || ''} ${p.description || ''}`)) redenen.push('mogelijk afgelast');
+  // Zonder contactweg mag het alleen als het van een verzamelsite komt (lead):
+  // daar werd 89% van goedgekeurd (okt–nov 2026). publishPending doet dan
+  // nog een extra plaats- en dubbel-controle voordat het automatisch live gaat.
+  if (!heeftContactweg(p) && !p.lead_source_url) redenen.push('geen contactweg');
   return { ok: redenen.length === 0, redenen, checked_at: new Date().toISOString() };
 }
 
@@ -78,6 +90,27 @@ export async function curatorId(sb: any): Promise<string | null> {
 export async function publishPending(sb: any, p: PendingLike, reviewer: string | null, autoInfo: AutoCheck | null): Promise<string> {
   const curator = await curatorId(sb);
   if (!curator) throw new Error('geen admin-profiel gevonden als curator');
+
+  // Automatisch zonder contactweg (alleen lead van een verzamelsite): eerst
+  // zeker weten dat de plaats bekend is en het event nog niet live staat.
+  if (!reviewer && autoInfo && !heeftContactweg(p)) {
+    const extra: string[] = [];
+    if (p.latitude == null || p.longitude == null) extra.push('geen coördinaten');
+    else {
+      const t = await toetsPlek(sb, { lat: p.latitude, lng: p.longitude }, p.city);
+      if (t.status !== 'ok') extra.push(t.status === 'afwijkend' ? 'pin ligt niet in de plaats' : 'plaats onbekend (buiten NL/BE/DE?)');
+      const d = await sb.from('listings').select('id', { count: 'exact', head: true })
+        .eq('date_start', p.date_start).in('status', ['active', 'published'])
+        .gte('latitude', p.latitude - 0.009).lte('latitude', p.latitude + 0.009)
+        .gte('longitude', p.longitude - 0.014).lte('longitude', p.longitude + 0.014);
+      if (d.count) extra.push('mogelijk dubbel met live listing');
+    }
+    if (extra.length) {
+      const check = { ok: false, redenen: [...autoInfo.redenen, ...extra], checked_at: new Date().toISOString() };
+      if (p.id) await sb.from('pending_events').update({ auto_check: check }).eq('id', p.id);
+      throw new Error('niet automatisch: ' + extra.join(', '));
+    }
+  }
 
   // Ligt de pin in de opgegeven plaats? Anders eerst veilig herstellen.
   let lat = p.latitude, lng = p.longitude;

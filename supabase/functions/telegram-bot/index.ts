@@ -333,6 +333,29 @@ async function herlocatie(sb: any, droog: boolean, max = 25) {
   return { bekeken: (r.data || []).length, gevonden, niet };
 }
 
+// Wachtrij opnieuw keuren met de huidige regels; wat nu door de autoCheck
+// komt gaat automatisch live (met de extra controles van publishPending).
+async function herkeur(sb: any, droog: boolean, max = 100) {
+  const vandaag = new Date().toISOString().slice(0, 10);
+  const r = await sb.from('pending_events').select(PENDING_COLS).eq('status', 'nieuw')
+    .gte('date_start', vandaag).order('date_start').limit(max);
+  if (r.error) return { error: r.error.message };
+  const live: any[] = [], blijft: any[] = [];
+  for (const p of r.data || []) {
+    const oud: string[] = p.auto_check?.redenen || [];
+    const check = autoCheck(p, !oud.includes('past niet bij YardiGo'));
+    for (const k of ['bron spreekt zichzelf tegen', 'mogelijk dubbel met live listing']) {
+      if (oud.includes(k)) { check.ok = false; check.redenen.push(k); }
+    }
+    const kort = { id: p.id, titel: p.title, plaats: p.city, datum: p.date_start };
+    if (!check.ok) { blijft.push({ ...kort, redenen: check.redenen }); if (!droog) await sb.from('pending_events').update({ auto_check: check }).eq('id', p.id); continue; }
+    if (droog) { live.push(kort); continue; }
+    try { live.push({ ...kort, listing: await publishPending(sb, p, null, check) }); }
+    catch (e) { blijft.push({ ...kort, redenen: [(e as Error).message] }); }
+  }
+  return { bekeken: (r.data || []).length, live, blijft };
+}
+
 // Facebook-link → openbare preview (zoals Telegram/WhatsApp die ook tonen).
 // Werkt voor openbare posts en pagina's; besloten groepen geven niets terug.
 function decodeHtml(s: string): string {
@@ -1329,7 +1352,7 @@ serve(async (req: Request) => {
       if (t.onverstuurd > n) await send(chat, `Nog ${t.onverstuurd - n} — stuur /meer voor de volgende.`);
       return json({ ok: true, verstuurd: n });
     }
-    if (action === 'report' || action === 'watchdog' || action === 'sample' || action === 'locaties' || action === 'herlocatie') {
+    if (action === 'report' || action === 'watchdog' || action === 'sample' || action === 'locaties' || action === 'herlocatie' || action === 'herkeur') {
       const chat = await cfg(sb, 'telegram_admin_chat');
       if (!chat) return json({ ok: false, error: 'geen gekoppelde chat' });
       if (action === 'report') {
@@ -1338,6 +1361,7 @@ serve(async (req: Request) => {
       }
       if (action === 'watchdog') return json({ ...(await bewaker(sb, chat)), bronnen: await bronVoorstellen(sb, chat), bezoekers: await bezoekersBewaker(sb, chat) });
       if (action === 'locaties') return json({ ok: true, ...(await locatieControle(sb, chat, url.searchParams.has('droog'))) });
+      if (action === 'herkeur') return json({ ok: true, ...(await herkeur(sb, url.searchParams.has('droog'))) });
       if (action === 'herlocatie') return json({ ok: true, ...(await herlocatie(sb, url.searchParams.has('droog'))) });
       return json({ ok: true, verstuurd: await steekproef(sb, chat) });
     }
