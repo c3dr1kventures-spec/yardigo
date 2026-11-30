@@ -206,6 +206,18 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
   border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(30, 41, 34, .4); }
 .yg-oliebol:hover { transform: scale(1.12); }
 .leaflet-marker-icon:focus-visible .yg-oliebol { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
+/* Vaste plekken (PLAN-winterlagen): weekmarkt = kraampje, boer = blaadje, minibieb = klein boekje. Onder de verkopen. */
+.yg-plek { position: absolute; cursor: pointer; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(30, 41, 34, .35); }
+.yg-plek--weekmarkt { width: 16px; height: 14px; margin: -7px 0 0 -8px; border-radius: 6px 6px 3px 3px; background: linear-gradient(#1F7A8C 0 45%, #FFFFFF 45% 55%, #1F7A8C 55%); }
+.yg-plek--boer { width: 15px; height: 15px; margin: -7px 0 0 -7px; border-radius: 50% 0 50% 50%; background: #6F8A2B; }
+.yg-plek--ruilkast { width: 11px; height: 13px; margin: -6px 0 0 -5px; border-radius: 2px 3px 3px 2px; border-width: 1.5px; background: #5562A8; box-shadow: inset 3px 0 0 rgba(0, 0, 0, .18), 0 1px 3px rgba(30, 41, 34, .35); }
+.yg-plek:hover { transform: scale(1.15); }
+.leaflet-marker-icon:focus-visible .yg-plek { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
+.yg-mark--weekmarkt { width: 13px; height: 11px; border-radius: 4px 4px 2px 2px; background: #1F7A8C; }
+.yg-mark--boer { width: 12px; height: 12px; border-radius: 50% 0 50% 50%; background: #6F8A2B; }
+.yg-mark--ruilkast { width: 9px; height: 12px; border-radius: 2px; background: #5562A8; }
+.yg-groep--weekmarkt { background: #1F7A8C; border-radius: 9px; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 4px rgba(31, 122, 140, .25), 0 2px 6px rgba(30, 41, 34, .28); }
+.yg-groep--boer { background: #6F8A2B; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 4px rgba(111, 138, 43, .25), 0 2px 6px rgba(30, 41, 34, .28); }
 
 /* Genummerde stop in Mijn rondje (de volgorde is echt een volgorde). */
 .yg-stop { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--yg-forest); color: #FFFFFF; font-weight: 700; font-size: 14px; border: 3px solid #FFFFFF; box-shadow: 0 3px 10px rgba(30, 41, 34, .3); }

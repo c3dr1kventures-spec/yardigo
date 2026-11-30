@@ -1301,6 +1301,30 @@ body.dark .yg-winkelknop{background:var(--bg2);}
 .yg-kraamgroep span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#C98A3A;color:white;font:700 12px/1 'Poppins',sans-serif;border:2px solid white;box-shadow:0 1px 5px rgba(0,0,0,.3);}
 .yg-winkelgroep{display:grid;place-items:center;}
 .yg-winkelgroep span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#8A5A2B;color:white;font:700 12px/1 'Poppins',sans-serif;border:2px solid white;box-shadow:0 1px 5px rgba(0,0,0,.3);}
+/* Lagenmenu (PLAN-winterlagen): één knop met een paneel. */
+.yg-lagen{position:relative;}
+.yg-lagen__knop{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 12px;border:1.5px solid var(--border);border-radius:999px;background:white;color:var(--text);font:600 12px/1.2 'Poppins',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;}
+.yg-lagen__knop[aria-expanded="true"]{border-color:#3A6B4A;}
+.yg-lagen__icoon{width:14px;height:12px;background:linear-gradient(#3A6B4A 0 3px,transparent 3px 5px,#8A5A2B 5px 8px,transparent 8px 9px,#1F7A8C 9px);border-radius:2px;}
+.yg-lagen__paneel{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;padding:6px;border-radius:14px;background:white;box-shadow:0 6px 24px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:2px;z-index:1000;}
+.yg-lagen__paneel[hidden]{display:none;}
+.yg-lagen__rij{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--text);font:600 13px/1.2 'Poppins',sans-serif;text-align:left;cursor:pointer;opacity:.55;}
+.yg-lagen__rij[aria-pressed="true"]{opacity:1;background:#F3F7F2;}
+.yg-lagen__n{margin-left:auto;font-weight:500;color:var(--text2,#7A6E62);font-variant-numeric:tabular-nums;}
+.yg-lagen__hint{margin:4px 10px 6px;font:400 11px/1.35 'Poppins',sans-serif;color:var(--text2,#7A6E62);}
+.yg-lagen__mark{flex:none;width:12px;height:12px;border:1.5px solid white;box-shadow:0 0 0 1px rgba(0,0,0,.25);}
+.yg-lagen__mark--winkel{border-radius:3px;background:#8A5A2B;}
+.yg-lagen__mark--oliebol{border-radius:50%;background:radial-gradient(circle at 34% 30%,#FFF6E6 0 12%,#C98A3A 50%,#8E5520 100%);}
+.yg-lagen__mark--weekmarkt{border-radius:4px 4px 2px 2px;background:#1F7A8C;}
+.yg-lagen__mark--boer{border-radius:50% 0 50% 50%;background:#6F8A2B;}
+.yg-lagen__mark--ruilkast{width:10px;border-radius:2px;background:#5562A8;}
+body.dark .yg-lagen__knop,body.dark .yg-lagen__paneel{background:var(--bg2);}
+body.dark .yg-lagen__rij[aria-pressed="true"]{background:rgba(255,255,255,.08);}
+.yg-plekgroep{display:grid;place-items:center;}
+.yg-plekgroep span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:white;font:700 12px/1 'Poppins',sans-serif;border:2px solid white;box-shadow:0 1px 5px rgba(0,0,0,.3);}
+.yg-plekgroep--weekmarkt span{background:#1F7A8C;border-radius:9px;}
+.yg-plekgroep--boer span{background:#6F8A2B;}
+.yg-plekgroep--ruilkast span{background:#5562A8;border-radius:7px;}
 .yg-winkelpopup .leaflet-popup-content{margin:14px 16px !important;width:228px !important;max-width:calc(100vw - 72px) !important;font-family:'Poppins',sans-serif;--yg-font:'Poppins',sans-serif;}
 .yg-winkelpopup h3{margin:8px 0 4px;font-size:15px;font-weight:700;}
 .yg-winkelpopup p{margin:0;font-size:13px;line-height:1.45;}
@@ -10154,8 +10178,10 @@ function initMap() {
     renderMarkers();
     // Dagplanner: genummerde stops en de route op de kaart; kringloopwinkels aan/uit.
     if (window.YGRoute) YGRoute.opKaart(map);
+    lagenKnop();
     winkelKnop();
     kraamKnop();
+    plekkenStart();
 
 
     // Foto swipe in kaartpopup
@@ -10175,33 +10201,17 @@ function initMap() {
 // Standaard uit; aan = bruine vierkante pins, gegroepeerd tot zoom 13. De popup
 // komt van de website (winkelPopupHtml) met de knop '+ Route' voor de dagplanner.
 var _winkelLaag = null, _winkelsAan = false;
+// Sinds het lagenmenu (PLAN-winterlagen): geen eigen knop meer, standaard aan.
+var _winkelAantal = null;
 function winkelKnop() {
-  if (!map || !window.YGKaart || !L.Control) return;
-  var C = L.Control.extend({
-    options: { position: 'topright' },
-    onAdd: function() {
-      var b = L.DomUtil.create('button', 'yg-winkelknop');
-      b.type = 'button';
-      b.setAttribute('aria-pressed', 'false');
-      b.innerHTML = '<span class="yg-winkelknop__mark" aria-hidden="true"></span><span class="yg-winkelknop__tekst"></span>';
-      L.DomEvent.disableClickPropagation(b);
-      L.DomEvent.on(b, 'click', function() { winkelsAan(!_winkelsAan); });
-      return b;
-    }
-  });
-  new C().addTo(map);
-  winkelKnopTekst();
-  var bewaard = false;
-  try { bewaard = localStorage.getItem('yg-app-winkels') === '1'; } catch (e) {}
-  if (bewaard) winkelsAan(true);
+  if (!map || !window.YGKaart) return;
+  var uit = false;
+  try { uit = localStorage.getItem('yg-app-winkels') === '0'; } catch (e) {}
+  if (!uit) winkelsAan(true); else lagenPaneel();
 }
 function winkelKnopTekst(n) {
-  var b = document.querySelector('.yg-winkelknop');
-  if (!b) return;
-  b.setAttribute('aria-pressed', String(_winkelsAan));
-  b.querySelector('.yg-winkelknop__tekst').textContent = _winkelsAan
-    ? YG.t('nav.thrift') + (n ? ' (' + n + ')' : '')
-    : YG.t('map.shopsOn');
+  if (n) _winkelAantal = n;
+  lagenPaneel();
 }
 function winkelsAan(aan) {
   _winkelsAan = aan;
@@ -10240,32 +10250,12 @@ function kraamKnop() {
   YGKaart.kramen().then(function(lijst) {
     _kramen = (lijst || []).filter(function(k) { return typeof k.lat === 'number' && typeof k.lng === 'number'; });
     if (!_kramen.length) return;
-    var C = L.Control.extend({
-      options: { position: 'topright' },
-      onAdd: function() {
-        var b = L.DomUtil.create('button', 'yg-winkelknop yg-kraamknop');
-        b.type = 'button';
-        b.setAttribute('aria-pressed', 'false');
-        b.title = YG.t('ob.hint');
-        b.innerHTML = '<span class="yg-kraamknop__mark" aria-hidden="true"></span><span class="yg-kraamknop__tekst"></span>';
-        L.DomEvent.disableClickPropagation(b);
-        L.DomEvent.on(b, 'click', function() { kramenAan(!_kramenAan); });
-        return b;
-      }
-    });
-    new C().addTo(map);
     var uit = false;
     try { uit = localStorage.getItem('yg-app-kramen') === '0'; } catch (e) {}
     kramenAan(!uit, true);
   }).catch(function(e) { console.log('Oliebollen laden mislukt:', e); });
 }
-function kraamKnopTekst() {
-  var b = document.querySelector('.yg-kraamknop');
-  if (!b) return;
-  b.setAttribute('aria-pressed', String(_kramenAan));
-  b.querySelector('.yg-kraamknop__tekst').textContent = (_kramenAan ? '' : '+ ') + YG.t('ob.chip') +
-    (_kramenAan && _kramen ? ' (' + _kramen.length + ')' : '');
-}
+function kraamKnopTekst() { lagenPaneel(); }
 // De popup komt van de website; links naar yardigo.nl moeten in de app absoluut
 // zijn en in de browser openen (aanmelden/aanvullen is een webpagina).
 function kraamPopupApp(k) {
@@ -10290,6 +10280,104 @@ function kramenAan(aan, start) {
     }).bindPopup(function() { return kraamPopupApp(k); }, { className: 'yg-winkelpopup', minWidth: 230, maxWidth: 260, autoPanPaddingTopLeft: [16, 64], autoPanPaddingBottomRight: [16, 16] }).addTo(_kraamLaag);
   });
   _kraamLaag.addTo(map);
+}
+
+// ── Lagenmenu en vaste plekken (PLAN-winterlagen) ──
+// Eén knop "Lagen" rechtsboven met een paneel: kringloop, oliebollen (seizoen),
+// weekmarkten, van de boer en minibiebs. Alles staat standaard aan; uitzetten
+// wordt onthouden. Minibiebs pas vanaf zoom 13. Data via YGKaart.plekken
+// (in de app uit de database; de website gebruikt vaste bestanden).
+var LAGEN_PLEK = ['weekmarkt', 'boer', 'ruilkast'];
+var LAAG_MINZOOM = { ruilkast: 13 };
+var _plek = {};   // laag -> { aan, lijst, groep }
+function lagenKnop() {
+  if (!map || !window.YGKaart || !L.Control) return;
+  var C = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd: function() {
+      var wrap = L.DomUtil.create('div', 'yg-lagen');
+      wrap.innerHTML = '<button type="button" class="yg-lagen__knop" aria-expanded="false" aria-haspopup="true"><span class="yg-lagen__icoon" aria-hidden="true"></span><span class="yg-lagen__label"></span></button><div class="yg-lagen__paneel" hidden></div>';
+      L.DomEvent.disableClickPropagation(wrap);
+      L.DomEvent.disableScrollPropagation(wrap);
+      var knop = wrap.querySelector('.yg-lagen__knop'), paneel = wrap.querySelector('.yg-lagen__paneel');
+      wrap.querySelector('.yg-lagen__label').textContent = YG.t('laag.menu');
+      knop.addEventListener('click', function() {
+        var open = paneel.hidden;
+        paneel.hidden = !open;
+        knop.setAttribute('aria-expanded', String(open));
+        if (open) lagenPaneel();
+      });
+      return wrap;
+    }
+  });
+  new C().addTo(map);
+  map.on('click', function() {
+    var p = document.querySelector('.yg-lagen__paneel'), k = document.querySelector('.yg-lagen__knop');
+    if (p && !p.hidden) { p.hidden = true; if (k) k.setAttribute('aria-expanded', 'false'); }
+  });
+}
+function lagenPaneel() {
+  var p = document.querySelector('.yg-lagen__paneel');
+  if (!p || p.hidden) return;
+  var E = YGKaart.esc;
+  var rijen = [{ tekst: YG.t('nav.thrift'), aan: _winkelsAan, mark: 'winkel', n: _winkelsAan ? _winkelAantal : null, klik: function() { winkelsAan(!_winkelsAan); } }];
+  if (_kramen && _kramen.length) rijen.push({ tekst: YG.t('ob.chip'), aan: _kramenAan, mark: 'oliebol', n: _kramen.length, klik: function() { kramenAan(!_kramenAan); } });
+  LAGEN_PLEK.forEach(function(l) {
+    var s = _plek[l] || {};
+    if (s.lijst && !s.lijst.length) return;   // laag zonder plekken: geen regel
+    rijen.push({ tekst: YG.t('laag.' + l), aan: !!s.aan, mark: l, n: s.aan && s.lijst ? s.lijst.length : null, klik: function() { plekkenAan(l, !(_plek[l] && _plek[l].aan)); } });
+  });
+  p.innerHTML = rijen.map(function(r, i) {
+    return '<button type="button" class="yg-lagen__rij" data-i="' + i + '" aria-pressed="' + (r.aan ? 'true' : 'false') + '">' +
+      '<span class="yg-lagen__mark yg-lagen__mark--' + r.mark + '" aria-hidden="true"></span><span>' + E(r.tekst) + '</span>' +
+      (r.n ? '<span class="yg-lagen__n">' + r.n + '</span>' : '') + '</button>';
+  }).join('') + (_plek.ruilkast && _plek.ruilkast.aan && map.getZoom() < LAAG_MINZOOM.ruilkast ? '<p class="yg-lagen__hint">' + E(YG.t('laag.inzoomen')) + '</p>' : '');
+  p.querySelectorAll('.yg-lagen__rij').forEach(function(b) {
+    b.addEventListener('click', function() { rijen[+b.getAttribute('data-i')].klik(); lagenPaneel(); });
+  });
+}
+function plekkenStart() {
+  if (!map || !window.YGKaart || !YGKaart.plekken) return;
+  LAGEN_PLEK.forEach(function(l) {
+    var uit = false;
+    try { uit = localStorage.getItem('yg-app-laag-' + l) === '0'; } catch (e) {}
+    if (!uit) plekkenAan(l, true, true); else _plek[l] = { aan: false };
+  });
+  map.on('zoomend', function() {
+    Object.keys(LAAG_MINZOOM).forEach(function(l) {
+      var s = _plek[l];
+      if (!s || !s.groep) return;
+      var mag = s.aan && map.getZoom() >= LAAG_MINZOOM[l];
+      if (mag && !map.hasLayer(s.groep)) s.groep.addTo(map);
+      if (!mag && map.hasLayer(s.groep)) map.removeLayer(s.groep);
+    });
+    lagenPaneel();
+  });
+}
+function plekkenAan(laag, aan, start) {
+  var s = _plek[laag] = _plek[laag] || {};
+  s.aan = aan;
+  if (!start) { try { localStorage.setItem('yg-app-laag-' + laag, aan ? '1' : '0'); } catch (e) {} }
+  if (s.groep && map.hasLayer(s.groep)) map.removeLayer(s.groep);
+  lagenPaneel();
+  if (!aan) return;
+  YGKaart.plekken(laag).then(function(lijst) {
+    s.lijst = lijst || [];
+    if (!s.groep) {
+      s.groep = L.markerClusterGroup ? L.markerClusterGroup({
+        disableClusteringAtZoom: LAAG_MINZOOM[laag] || 12, maxClusterRadius: 45, chunkedLoading: true, showCoverageOnHover: false,
+        iconCreateFunction: function(c) { return L.divIcon({ className: 'yg-plekgroep yg-plekgroep--' + laag, html: '<span>' + c.getChildCount() + '</span>', iconSize: [30, 30] }); }
+      }) : L.layerGroup();
+      s.lijst.forEach(function(p) {
+        L.marker([p.lat, p.lng], {
+          icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-plek yg-plek--' + laag + '"></span>', iconSize: [0, 0] }),
+          title: YGKaart.plekTitel(p), zIndexOffset: laag === 'ruilkast' ? -150 : -120
+        }).bindPopup(function() { return YGKaart.plekPopupHtml(p); }, { className: 'yg-winkelpopup', minWidth: 230, maxWidth: 260, autoPanPaddingTopLeft: [16, 64], autoPanPaddingBottomRight: [16, 16] }).addTo(s.groep);
+      });
+    }
+    if (s.aan && s.lijst.length && map.getZoom() >= (LAAG_MINZOOM[laag] || 0)) s.groep.addTo(map);
+    lagenPaneel();
+  }).catch(function(e) { console.log('Laag ' + laag + ' laden mislukt:', e); s.aan = false; lagenPaneel(); });
 }
 
 // Pin per soort: kleur = soort (markt groen, rommelroute oranje, oprit amber),

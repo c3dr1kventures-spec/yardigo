@@ -221,6 +221,11 @@
         popup = L.popup({ className: 'yg-popup', offset: [0, -8], maxWidth: 300, autoPanPadding: [20, 20] })
           .setLatLng([w.lat, w.lng]).setContent(K.winkelPopupHtml(w)).openOn(kaart.map);
       },
+      opPlek: function (p) {
+        sluitPopup();
+        popup = L.popup({ className: 'yg-popup', offset: [0, -8], maxWidth: 300, autoPanPadding: [20, 20] })
+          .setLatLng([p.lat, p.lng]).setContent(K.plekPopupHtml(p)).openOn(kaart.map);
+      },
       opWijs: function (id, aan) { document.querySelectorAll('.yg-item[data-id="' + id + '"]').forEach(function (a) { a.classList.toggle('is-hot', aan); }); }
     });
 
@@ -233,13 +238,29 @@
       });
     });
 
-    // Kringloopwinkels: extra laag, standaard uit; laden pas bij aanzetten.
-    $('winkels').addEventListener('click', function () {
-      var b = $('winkels'), aan = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(aan));
-      if (!aan) { kaart.winkels([]); return; }
-      K.winkels().then(function (l) { if (b.getAttribute('aria-pressed') === 'true') kaart.winkels(l); })
-        .catch(function (e) { console.error(e); b.setAttribute('aria-pressed', 'false'); });
+    // Vaste lagen (PLAN-winterlagen, spelregel 2): standaard aan, uitzetten wordt
+    // onthouden (zelfde sleutels als /kaart). Een laag zonder plekken krijgt geen knop.
+    function laagKnop(id, naam, laden, opKaart) {
+      var b = $(id), bezig = null;
+      if (!b) return;
+      function zet(aan, bewaar) {
+        b.setAttribute('aria-pressed', String(aan));
+        if (bewaar) { try { localStorage.setItem('yg-laag-uit-' + naam, aan ? '' : '1'); } catch (e) {} }
+        if (!aan) { opKaart([]); return; }
+        (bezig || (bezig = laden())).then(function (l) {
+          if (!l.length) { b.hidden = true; return; }
+          b.hidden = false;
+          if (b.getAttribute('aria-pressed') === 'true') opKaart(l);
+        }).catch(function (e) { console.error(e); bezig = null; b.setAttribute('aria-pressed', 'false'); });
+      }
+      b.addEventListener('click', function () { zet(b.getAttribute('aria-pressed') !== 'true', true); });
+      var uit = false;
+      try { uit = localStorage.getItem('yg-laag-uit-' + naam) === '1'; } catch (e) {}
+      zet(!uit, false);
+    }
+    laagKnop('winkels', 'kringloop', K.winkels, kaart.winkels);
+    ['weekmarkt', 'boer', 'ruilkast'].forEach(function (laag) {
+      laagKnop('laag-' + laag, laag, function () { return K.plekken(laag); }, function (l) { kaart.plekken(laag, l); });
     });
 
     // Oliebollenkramen (seizoen): knop alleen als er kramen zijn, dan standaard

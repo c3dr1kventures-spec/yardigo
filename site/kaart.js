@@ -122,6 +122,92 @@
     });
   }
 
+  // Vaste plekken uit OpenStreetMap (PLAN-winterlagen): weekmarkt, boer, ruilkast.
+  // Vast bestand eerst, anders de database. Een automaat bij een boerderijwinkel
+  // (< 100 m) krijgt geen eigen pin: het aanbod komt bij die winkel.
+  var PLEKKEN = {};
+  function plekVanRij(r) {
+    return { id: r.id, soort: r.soort, naam: r.naam || '', operator: r.operator || '', lat: r.lat, lng: r.lng, plaats: r.plaats || '',
+      straat: r.straat || '', adres: r.adres || '', open: r.open || '', website: r.website || '', dagen: r.dagen || [],
+      dagtijden: r.dagtijden || {}, leesbaar: !!r.leesbaar, aanbod: r.aanbod || [], bio: !!r.bio, bij: r.bij || '' };
+  }
+  function plekken(laag) {
+    if (PLEKKEN[laag]) return PLEKKEN[laag];
+    var alle = [];
+    function deel(offset) {
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/get_osm_plekken_publiek?order=id&limit=1000&offset=' + offset, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_laag: laag })
+      }).then(function (r) { if (!r.ok) throw new Error('plekken ' + r.status); return r.json(); })
+        .then(function (rij) { alle = alle.concat(rij); return rij.length < 1000 ? alle : deel(offset + 1000); });
+    }
+    function viaDatabase() {
+      return deel(0).then(function (rij) {
+        return rij.map(function (p) {
+          return plekVanRij({ id: 'p' + p.id, soort: p.soort, naam: p.naam, operator: p.operator, lat: p.latitude, lng: p.longitude,
+            plaats: p.plaats, straat: p.straat, adres: [p.straat, p.huisnummer].filter(Boolean).join(' '), open: p.openingstijden,
+            website: p.website, dagen: p.marktdagen, dagtijden: p.tijden, leesbaar: p.leesbaar, aanbod: p.aanbod, bio: p.biologisch,
+            bij: p.bij_plek_id ? 'p' + p.bij_plek_id : '' });
+        });
+      });
+    }
+    PLEKKEN[laag] = vasteLaag(laag).then(function (rij) { return rij.map(plekVanRij); }).catch(viaDatabase).then(function (lijst) {
+      var bij = {};
+      lijst.forEach(function (p) {
+        if (!p.bij) return;
+        bij[p.bij] = bij[p.bij] || [];
+        p.aanbod.forEach(function (a) { if (bij[p.bij].indexOf(a) < 0) bij[p.bij].push(a); });
+      });
+      return lijst.filter(function (p) { return !p.bij; }).map(function (p) { if (bij[p.id]) p.ookAutomaat = bij[p.id]; return p; });
+    });
+    PLEKKEN[laag].catch(function () { delete PLEKKEN[laag]; });
+    return PLEKKEN[laag];
+  }
+  function weekdagNaam(d) { // 29 nov 2026 is een zondag (d = 0)
+    return new Date(Date.UTC(2026, 10, 29 + d, 12)).toLocaleDateString(taal() === 'nl' ? 'nl-NL' : taal(), { weekday: 'long', timeZone: 'UTC' });
+  }
+  function aanbodTekst(l) { return (l || []).map(function (a) { return YG.t('aanbod.' + a); }).join(', '); }
+  function plekSoort(p) { return YG.t('plek.' + p.soort) + (p.bio ? ', ' + YG.t('plek.bio') : ''); }
+  function plekTitel(p) {
+    if (p.naam) return p.naam;
+    if (p.soort === 'markt') return (YG.t('plek.markt') + ' ' + p.plaats).trim();
+    if (p.soort === 'automaat') return p.operator || (YG.t('plek.automaat') + (p.aanbod.length ? ': ' + aanbodTekst(p.aanbod.slice(0, 2)) : ''));
+    if (p.soort === 'winkel') return p.operator || YG.t('plek.winkel');
+    return (YG.t('plek.' + p.soort) + ' ' + (p.straat || p.plaats)).trim();
+  }
+  function marktdagenTekst(p) {
+    if (!p.leesbaar || !p.dagen.length) return openingstijden(p.open);
+    return [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return p.dagen.indexOf(d) > -1; }).map(function (d) {
+      return weekdagNaam(d) + ' ' + String(p.dagtijden[d] || '').replace(/-/g, '–').replace(/,/g, ', ');
+    }).join(', ');
+  }
+  function vandaagMarkt(p) { return p.soort === 'markt' && p.leesbaar && p.dagen.indexOf(weekdag(vandaagISO())) > -1; }
+  function stopPlek(p) {
+    return { id: p.id, titel: plekTitel(p), soort: 'winkel', lat: p.lat, lng: p.lng, plaats: p.plaats, sub: plekSoort(p), benadering: false,
+      tijden: (p.soort === 'minibieb' || p.soort === 'weggeefkast') ? null : (p.open || null) };
+  }
+  function plekPopupHtml(p) {
+    var route = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+    var regels = [];
+    var adres = [p.adres, p.plaats].filter(Boolean).join(', ');
+    if (adres) regels.push(esc(adres));
+    if (p.soort === 'markt') { var d = marktdagenTekst(p); if (d) regels.push(esc(YG.t('plek.marktdagen')) + ': ' + esc(d)); }
+    else if (p.open && p.soort !== 'minibieb' && p.soort !== 'weggeefkast') regels.push(esc(YG.t('shop.hours')) + ': ' + esc(openingstijden(p.open)));
+    if (p.aanbod.length) regels.push(esc(YG.t('plek.teKoop')) + ': ' + esc(aanbodTekst(p.aanbod)));
+    if (p.ookAutomaat && p.ookAutomaat.length) regels.push(esc(YG.t('plek.ookAutomaat')) + ': ' + esc(aanbodTekst(p.ookAutomaat)));
+    if (p.soort === 'minibieb') regels.push(esc(YG.t('plek.minibiebUitleg')));
+    if (p.soort === 'weggeefkast') regels.push(esc(YG.t('plek.weggeefUitleg')));
+    if (p.website && /^https?:\/\//.test(p.website)) regels.push('<a href="' + esc(p.website) + '" target="_blank" rel="noopener nofollow">' + esc(YG.t('shop.site')) + '</a>');
+    return (vandaagMarkt(p) ? '<span class="yg-badge yg-badge--open">' + esc(YG.t('plek.vandaag')) + '</span> ' : '') +
+      '<span class="yg-badge yg-badge--shop">' + esc(plekSoort(p)) + '</span>' +
+      '<h3>' + esc(plekTitel(p)) + '</h3>' +
+      (regels.length ? '<p>' + regels.join('<br>') + '</p>' : '') +
+      '<div class="yg-btns">' + routeKnop(stopPlek(p)) +
+      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>' +
+      '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' + esc(YG.t('shop.osm')) + '</p>';
+  }
+
   // Vast bestand van de nachtelijke build (/lagen/<laag>.json, zie build/lagen.mjs):
   // bezoekers vragen de database dan niets. Niet in de app (eigen adres, nog
   // geen CORS); daar en bij een fout valt de aanroeper terug op de database.
@@ -404,7 +490,8 @@
 
     var laag = L.layerGroup().addTo(map);
     var markers = {};
-    var state = { lijst: [], winkels: [], kramen: [], midden: null, gekozen: null, metDatum: false };
+    var state = { lijst: [], winkels: [], kramen: [], plekken: { weekmarkt: [], boer: [], ruilkast: [] }, midden: null, gekozen: null, metDatum: false };
+    var RUILKAST_ZOOM = 13;   // minibiebs en weggeefkastjes pas vanaf hier (spelregel 2)
     var groepen = null, groepenVan = null, versie = 0;
 
     // Ver uitgezoomd (zoals de app): verkopen dicht bij elkaar worden één
@@ -415,7 +502,7 @@
     function groepIcoon(soort) {
       return function (cluster) {
         // Winkels kleiner: verkopen blijven het opvallendst.
-        var n = cluster.getChildCount(), d = (soort === 'winkel' || soort === 'oliebol') ? (n < 10 ? 24 : n < 50 ? 28 : 32) : n < 10 ? 34 : n < 50 ? 40 : 48;
+        var n = cluster.getChildCount(), d = (soort === 'winkel' || soort === 'oliebol' || soort === 'weekmarkt' || soort === 'boer') ? (n < 10 ? 24 : n < 50 ? 28 : 32) : n < 10 ? 34 : n < 50 ? 40 : 48;
         return L.divIcon({ className: 'yg-pin', iconSize: [0, 0],
           html: '<span class="yg-groep yg-groep--' + soort + '" style="width:' + d + 'px;height:' + d + 'px;margin:-' + d / 2 + 'px 0 0 -' + d / 2 + 'px">' + n + '</span>' });
       };
@@ -430,7 +517,7 @@
     function tekenGroepen() {
       if (groepen && groepenVan === versie) return;
       weg();
-      groepen = { winkel: nieuweGroep('winkel'), oliebol: nieuweGroep('oliebol'), markt: nieuweGroep('markt'), route: nieuweGroep('route'), oprit: nieuweGroep('oprit') };
+      groepen = { winkel: nieuweGroep('winkel'), boer: nieuweGroep('boer'), weekmarkt: nieuweGroep('weekmarkt'), oliebol: nieuweGroep('oliebol'), markt: nieuweGroep('markt'), route: nieuweGroep('route'), oprit: nieuweGroep('oprit') };
       state.lijst.forEach(function (v) {
         var m = L.marker([v.lat, v.lng], {
           icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-dot yg-dot--' + v.soort + '"' + grootAttr(v) + '></span>', iconSize: [0, 0] }),
@@ -441,8 +528,10 @@
       });
       state.winkels.forEach(function (w) { groepen.winkel.addLayer(winkelPin(w)); });
       state.kramen.forEach(function (k) { groepen.oliebol.addLayer(kraamPin(k)); });
-      // Volgorde = welke bovenop ligt: garagesales boven, winkels onder.
-      ['winkel', 'oliebol', 'markt', 'route', 'oprit'].forEach(function (k) { map.addLayer(groepen[k]); });
+      state.plekken.weekmarkt.forEach(function (p) { groepen.weekmarkt.addLayer(plekPin(p, 'weekmarkt')); });
+      state.plekken.boer.forEach(function (p) { groepen.boer.addLayer(plekPin(p, 'boer')); });
+      // Volgorde = welke bovenop ligt: garagesales boven, vaste plekken onder.
+      ['winkel', 'boer', 'weekmarkt', 'oliebol', 'markt', 'route', 'oprit'].forEach(function (k) { map.addLayer(groepen[k]); });
       groepenVan = versie;
     }
     function weg() { if (groepen) { Object.keys(groepen).forEach(function (k) { map.removeLayer(groepen[k]); }); groepen = null; groepenVan = null; } }
@@ -454,6 +543,16 @@
         title: w.naam || '', keyboard: true, zIndexOffset: -100
       });
       m.on('click', function () { if (opties.opWinkel) opties.opWinkel(w); });
+      return m;
+    }
+
+    // Vaste plek (weekmarkt, boer, ruilkast): eigen vorm en kleur, onder de verkopen.
+    function plekPin(p, laag) {
+      var m = L.marker([p.lat, p.lng], {
+        icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-plek yg-plek--' + laag + '"></span>', iconSize: [0, 0] }),
+        title: plekTitel(p), keyboard: true, zIndexOffset: laag === 'ruilkast' ? -150 : -120
+      });
+      m.on('click', function () { if (opties.opPlek) opties.opPlek(p); });
       return m;
     }
 
@@ -484,6 +583,8 @@
       var zichtbaar = groeperen ? [] : state.lijst.filter(function (v) { return grens.contains([v.lat, v.lng]); }).sort(prioriteit);
       if (!groeperen) state.winkels.forEach(function (w) { if (grens.contains([w.lat, w.lng])) winkelPin(w).addTo(laag); });
       if (!groeperen) state.kramen.forEach(function (k) { if (grens.contains([k.lat, k.lng])) kraamPin(k).addTo(laag); });
+      if (!groeperen) ['boer', 'weekmarkt'].forEach(function (l) { state.plekken[l].forEach(function (p) { if (grens.contains([p.lat, p.lng])) plekPin(p, l).addTo(laag); }); });
+      if (!opties.stil && map.getZoom() >= RUILKAST_ZOOM) state.plekken.ruilkast.forEach(function (p) { if (grens.contains([p.lat, p.lng])) plekPin(p, 'ruilkast').addTo(laag); });
       var maxKaartjes = opties.maxKaartjes || 40;
       zichtbaar.forEach(function (v, i) {
         var p = map.latLngToContainerPoint([v.lat, v.lng]);
@@ -528,7 +629,7 @@
       }).addTo(laag);
     }
 
-    map.on('moveend', function () { if (state.lijst.length || state.winkels.length || state.kramen.length) teken(); });
+    map.on('moveend', function () { if (state.lijst.length || state.winkels.length || state.kramen.length || state.plekken.weekmarkt.length || state.plekken.boer.length || state.plekken.ruilkast.length) teken(); });
 
     return {
       map: map,
@@ -539,6 +640,7 @@
       kies: function (id) { state.gekozen = id; teken(); },
       winkels: function (lijst) { state.winkels = lijst || []; versie++; if (map._loaded) teken(); },
       kramen: function (lijst) { state.kramen = lijst || []; versie++; if (map._loaded) teken(); },
+      plekken: function (laag, lijst) { state.plekken[laag] = lijst || []; versie++; if (map._loaded) teken(); },
       licht: function (id, aan) {
         var m = markers[id]; if (!m) return;
         if (m.getElement) { var e = m.getElement(); if (e && e.firstChild) e.firstChild.classList.toggle('is-selected', aan || state.gekozen === id); }
@@ -605,7 +707,7 @@
   window.YGKaart = {
     laad: laad, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
-    detail: detail, winkels: winkels, kramen: kramen, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

@@ -337,6 +337,40 @@
     'ob.now': 'Jetzt da', 'ob.hours': 'Geöffnet', 'ob.src': 'Quelle: Standgenehmigung im Gemeenteblad', 'ob.own': 'Dein Stand? Öffnungszeiten ergänzen', 'ob.legend': 'Oliebollen-Stand'
   });
 
+  // Vaste plekken op de kaart (PLAN-winterlagen): weekmarkten, van de boer, minibiebs.
+  Object.assign(T.nl, {
+    'laag.menu': 'Lagen', 'laag.weekmarkt': 'Weekmarkten', 'laag.boer': 'Van de boer', 'laag.ruilkast': 'Minibiebs', 'laag.inzoomen': 'Zoom in om minibiebs te zien',
+    'plek.markt': 'Weekmarkt', 'plek.winkel': 'Boerderijwinkel', 'plek.automaat': 'Automaat van de boer', 'plek.minibieb': 'Minibieb', 'plek.weggeefkast': 'Weggeefkastje',
+    'plek.minibiebUitleg': 'Neem een boek, breng een boek.', 'plek.weggeefUitleg': 'Neem wat je nodig hebt, geef wat je over hebt.',
+    'plek.vandaag': 'Vandaag markt', 'plek.marktdagen': 'Markt', 'plek.teKoop': 'Te koop', 'plek.ookAutomaat': 'Ook een automaat', 'plek.bio': 'biologisch',
+    'aanbod.eieren': 'eieren', 'aanbod.melk': 'melk', 'aanbod.kaas': 'kaas', 'aanbod.vlees': 'vlees', 'aanbod.aardappelen': 'aardappelen', 'aanbod.groente': 'groente',
+    'aanbod.fruit': 'fruit', 'aanbod.aardbeien': 'aardbeien', 'aanbod.honing': 'honing', 'aanbod.bloemen': 'bloemen', 'aanbod.planten': 'planten', 'aanbod.brandhout': 'brandhout'
+  });
+  Object.assign(T.en, {
+    'laag.menu': 'Layers', 'laag.weekmarkt': 'Weekly markets', 'laag.boer': 'From the farm', 'laag.ruilkast': 'Little libraries', 'laag.inzoomen': 'Zoom in to see little libraries',
+    'plek.markt': 'Weekly market', 'plek.winkel': 'Farm shop', 'plek.automaat': 'Farm vending machine', 'plek.minibieb': 'Little free library', 'plek.weggeefkast': 'Give-away box',
+    'plek.minibiebUitleg': 'Take a book, bring a book.', 'plek.weggeefUitleg': 'Take what you need, give what you can spare.',
+    'plek.vandaag': 'Market today', 'plek.marktdagen': 'Market', 'plek.teKoop': 'For sale', 'plek.ookAutomaat': 'Also a vending machine', 'plek.bio': 'organic',
+    'aanbod.eieren': 'eggs', 'aanbod.melk': 'milk', 'aanbod.kaas': 'cheese', 'aanbod.vlees': 'meat', 'aanbod.aardappelen': 'potatoes', 'aanbod.groente': 'vegetables',
+    'aanbod.fruit': 'fruit', 'aanbod.aardbeien': 'strawberries', 'aanbod.honing': 'honey', 'aanbod.bloemen': 'flowers', 'aanbod.planten': 'plants', 'aanbod.brandhout': 'firewood'
+  });
+  Object.assign(T.fr, {
+    'laag.menu': 'Calques', 'laag.weekmarkt': 'Marchés hebdomadaires', 'laag.boer': 'De la ferme', 'laag.ruilkast': 'Boîtes à livres', 'laag.inzoomen': 'Zoomez pour voir les boîtes à livres',
+    'plek.markt': 'Marché hebdomadaire', 'plek.winkel': 'Magasin à la ferme', 'plek.automaat': 'Distributeur fermier', 'plek.minibieb': 'Boîte à livres', 'plek.weggeefkast': 'Boîte à dons',
+    'plek.minibiebUitleg': 'Prenez un livre, déposez un livre.', 'plek.weggeefUitleg': 'Prenez ce dont vous avez besoin, donnez ce que vous avez en trop.',
+    'plek.vandaag': 'Marché aujourd’hui', 'plek.marktdagen': 'Marché', 'plek.teKoop': 'En vente', 'plek.ookAutomaat': 'Aussi un distributeur', 'plek.bio': 'bio',
+    'aanbod.eieren': 'œufs', 'aanbod.melk': 'lait', 'aanbod.kaas': 'fromage', 'aanbod.vlees': 'viande', 'aanbod.aardappelen': 'pommes de terre', 'aanbod.groente': 'légumes',
+    'aanbod.fruit': 'fruits', 'aanbod.aardbeien': 'fraises', 'aanbod.honing': 'miel', 'aanbod.bloemen': 'fleurs', 'aanbod.planten': 'plantes', 'aanbod.brandhout': 'bois de chauffage'
+  });
+  Object.assign(T.de, {
+    'laag.menu': 'Ebenen', 'laag.weekmarkt': 'Wochenmärkte', 'laag.boer': 'Vom Bauernhof', 'laag.ruilkast': 'Bücherschränke', 'laag.inzoomen': 'Zoome hinein, um Bücherschränke zu sehen',
+    'plek.markt': 'Wochenmarkt', 'plek.winkel': 'Hofladen', 'plek.automaat': 'Verkaufsautomat vom Hof', 'plek.minibieb': 'Bücherschrank', 'plek.weggeefkast': 'Verschenkschrank',
+    'plek.minibiebUitleg': 'Nimm ein Buch, bring ein Buch.', 'plek.weggeefUitleg': 'Nimm, was du brauchst, gib, was du übrig hast.',
+    'plek.vandaag': 'Heute Markt', 'plek.marktdagen': 'Markt', 'plek.teKoop': 'Zu kaufen', 'plek.ookAutomaat': 'Auch ein Automat', 'plek.bio': 'bio',
+    'aanbod.eieren': 'Eier', 'aanbod.melk': 'Milch', 'aanbod.kaas': 'Käse', 'aanbod.vlees': 'Fleisch', 'aanbod.aardappelen': 'Kartoffeln', 'aanbod.groente': 'Gemüse',
+    'aanbod.fruit': 'Obst', 'aanbod.aardbeien': 'Erdbeeren', 'aanbod.honing': 'Honig', 'aanbod.bloemen': 'Blumen', 'aanbod.planten': 'Pflanzen', 'aanbod.brandhout': 'Brennholz'
+  });
+
   // Routeplanner (/route, site/route.js + site/routepagina.js).
   Object.assign(T.nl, {
     'rp.skip': 'Naar je route', 'nav.planner': 'Routeplanner', 'rp.optimize': 'Optimaliseer route', 'rp.dragHint': 'Sleep om de volgorde aan te passen',
