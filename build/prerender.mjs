@@ -779,7 +779,8 @@ async function fetchWinkels() {
 }
 
 // Vaste OSM-plekken (weekmarkt, boer, ruilkast) uit osm_plekken, in porties van 1000.
-async function fetchPlekken(laag) {
+// Op Nano is de database soms even traag (time-out); dan één keer opnieuw na 10 s.
+async function fetchPlekken(laag, poging = 1) {
   try {
     const data = [];
     for (let offset = 0; ; offset += 1000) {
@@ -795,6 +796,11 @@ async function fetchPlekken(laag) {
     }
     return data.map(p => ({ ...p, id: 'p' + p.id, lat: p.latitude, lng: p.longitude }));
   } catch (e) {
+    if (poging < 2) {
+      console.warn(`  plekken (${laag}) ophalen mislukt (${e.message}), nog een keer…`);
+      await new Promise(r => setTimeout(r, 10000));
+      return fetchPlekken(laag, poging + 1);
+    }
     console.warn(`  plekken (${laag}) ophalen mislukt, overgeslagen:`, e.message);
     return null;
   }

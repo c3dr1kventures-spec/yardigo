@@ -269,6 +269,8 @@ export function bouwPlekPaginas(h, template, data, listings) {
     }
     const los = data.boer.filter(p => !p.bij_plek_id);
     const groepen = groepeer(h, los, PLEK_MIN.boerderijwinkel);
+    // Alleen automaten (vaak twee van dezelfde eigenaar) is geen boerderijwinkelpagina.
+    for (const [slug, g] of groepen) if (!g.eigen.some(p => p.soort === 'winkel')) groepen.delete(slug);
     for (const [, g] of groepen) g.automaten = g.eigen.some(p => p.soort === 'automaat');
     const kaartjes = (l, km) => plekKaartjes(h, l, km, automatenBij);
     for (const [, g] of groepen) zet(`boerderijwinkel/${g.slug}`, plaatsPagina(h, template, s, g, groepen, listings, kaartjes), g.base);

@@ -312,9 +312,10 @@ $$;
 grant execute on function public.get_osm_plekken_publiek(text) to anon, authenticated;
 
 -- Wekelijks, gespreid na de winkels-sync (zondag 02:10/02:40) en vóór de build (05:45).
-select cron.schedule('plekken-weekmarkt-nl', '10 3 * * 0', $$select public.osm_plekken_import('weekmarkt', 'nl')$$);
-select cron.schedule('plekken-weekmarkt-be', '25 3 * * 0', $$select public.osm_plekken_import('weekmarkt', 'be')$$);
-select cron.schedule('plekken-boer-nl', '45 3 * * 0', $$select public.osm_plekken_import('boer', 'nl')$$);
-select cron.schedule('plekken-boer-be', '5 4 * * 0', $$select public.osm_plekken_import('boer', 'be')$$);
-select cron.schedule('plekken-ruilkast-nl', '25 4 * * 0', $$select public.osm_plekken_import('ruilkast', 'nl')$$);
-select cron.schedule('plekken-ruilkast-be', '45 4 * * 0', $$select public.osm_plekken_import('ruilkast', 'be')$$);
+-- Overpass is soms traag: standaard statement_timeout (2 min) is te kort, daarom 10 min per opdracht.
+select cron.schedule('plekken-weekmarkt-nl', '10 3 * * 0', $$set statement_timeout = '600s'; select public.osm_plekken_import('weekmarkt', 'nl')$$);
+select cron.schedule('plekken-weekmarkt-be', '25 3 * * 0', $$set statement_timeout = '600s'; select public.osm_plekken_import('weekmarkt', 'be')$$);
+select cron.schedule('plekken-boer-nl', '45 3 * * 0', $$set statement_timeout = '600s'; select public.osm_plekken_import('boer', 'nl')$$);
+select cron.schedule('plekken-boer-be', '5 4 * * 0', $$set statement_timeout = '600s'; select public.osm_plekken_import('boer', 'be')$$);
+select cron.schedule('plekken-ruilkast-nl', '25 4 * * 0', $$set statement_timeout = '600s'; select public.osm_plekken_import('ruilkast', 'nl')$$);
+select cron.schedule('plekken-ruilkast-be', '45 4 * * 0', $$set statement_timeout = '600s'; select public.osm_plekken_import('ruilkast', 'be')$$);
