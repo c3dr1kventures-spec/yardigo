@@ -65,7 +65,7 @@ Dat zijn samen ongeveer 5.800 nieuwe pins. Het echte aantal weekmarkten en minib
 ## Spelregels voor alle fasen
 
 1. **Elke pin heeft een YardiGo-reden:** tweedehands, ruilen of weggeven, rechtstreeks van de maker, of op vaste dagen in de buurt. Gewone winkels doen niet mee. Dus geen kledingwinkel met een rekje tweedehands, geen supermarkt en geen broodautomaat.
-2. **Alles staat standaard aan, en je filtert uit.**
+2. **Verkopen voorop: alleen garagesales, rommelroutes, rommelmarkten en oliebollen staan standaard aan** (besluit Christian, 1 december 2026; vervangt "alles staat standaard aan"). Kringloop, weekmarkten, van de boer en minibiebs zet je zelf aan; dat wordt onthouden.
    - Verkopen blijven het grootst en liggen bovenop.
    - Minibiebs en weggeefkastjes verschijnen pas als je inzoomt (richtwaarde zoomniveau 13). Anders zie je in een stad als Gent of Amsterdam alleen nog boekenkastjes.
    - Wat je uitzet, wordt onthouden in `localStorage`.
