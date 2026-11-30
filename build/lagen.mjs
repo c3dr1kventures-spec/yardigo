@@ -23,6 +23,26 @@ export function winkelRij(w) {
   return o;
 }
 
+// Rij uit get_osm_plekken_publiek (al met id 'p…', lat, lng) → rij voor de kaart.
+export function plekRij(p) {
+  const o = { id: p.id, soort: p.soort, lat: r5(p.lat), lng: r5(p.lng) };
+  if (p.naam) o.naam = p.naam;
+  if (p.operator) o.operator = p.operator;
+  if (p.plaats) o.plaats = p.plaats;
+  if (p.straat) o.straat = p.straat;
+  const adres = [p.straat, p.huisnummer].filter(Boolean).join(' ');
+  if (adres) o.adres = adres;
+  if (p.openingstijden) o.open = p.openingstijden;
+  if (p.website) o.website = p.website;
+  if (p.marktdagen && p.marktdagen.length) o.dagen = p.marktdagen;
+  if (p.tijden && Object.keys(p.tijden).length) o.dagtijden = p.tijden;
+  if (p.leesbaar === true) o.leesbaar = true;
+  if (p.aanbod && p.aanbod.length) o.aanbod = p.aanbod;
+  if (p.biologisch) o.bio = true;
+  if (p.bij_plek_id) o.bij = 'p' + p.bij_plek_id;
+  return o;
+}
+
 // Schrijft <root>/lagen/<naam>.json en geeft de grootte in bytes terug.
 export function schrijfLaag(root, naam, rijen) {
   const dir = resolve(root, 'lagen');

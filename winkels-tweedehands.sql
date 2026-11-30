@@ -1,5 +1,6 @@
 -- YardiGo – tweedehands en vintage in de kringlooplaag (30 nov 2026)
--- PLAN-winterlagen.md, fase 2. Nog NIET toegepast: eerst akkoord van Christian.
+-- Toegepast in productie op 30 nov 2026 (migratie winkels_tweedehands_vintage).
+-- PLAN-winterlagen.md, fase 2. Eerste run: NL +275, BE +185 winkels.
 --
 -- Wat verandert:
 -- 1. Nieuwe soorten (bestaande niet hernoemd): vintage (kleding, schoenen),

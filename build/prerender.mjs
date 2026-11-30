@@ -19,7 +19,8 @@
 // ═══════════════════════════════════════════════════════════════════════
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { schrijfLaag, winkelRij } from './lagen.mjs';
+import { schrijfLaag, winkelRij, plekRij } from './lagen.mjs';
+import { bouwPlekPaginas } from './plekpaginas.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -777,6 +778,28 @@ async function fetchWinkels() {
   }
 }
 
+// Vaste OSM-plekken (weekmarkt, boer, ruilkast) uit osm_plekken, in porties van 1000.
+async function fetchPlekken(laag) {
+  try {
+    const data = [];
+    for (let offset = 0; ; offset += 1000) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_osm_plekken_publiek?order=id&limit=1000&offset=${offset}`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_laag: laag }),
+      });
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const deel = await res.json();
+      data.push(...deel);
+      if (deel.length < 1000) break;
+    }
+    return data.map(p => ({ ...p, id: 'p' + p.id, lat: p.latitude, lng: p.longitude }));
+  } catch (e) {
+    console.warn(`  plekken (${laag}) ophalen mislukt, overgeslagen:`, e.message);
+    return null;
+  }
+}
+
 // OSM-openingstijden leesbaar maken: "Mo-Fr 09:00-17:00; Sa 10:00-16:00" → "ma-vr 09:00-17:00, za 10:00-16:00".
 function openingNL(t) {
   if (!t) return '';
@@ -1054,7 +1077,7 @@ function renderKraamIndexHtml(template, groepen, totaal) {
 
 // Eén sitemap per domein. Omdat dezelfde bestanden op elk domein staan, is
 // https://www.yardigo.be/sitemap-be.xml gewoon bereikbaar.
-function buildSitemaps(listings, landingGroups, types, provPaginas = [], kringloop = null, oliebollen = null) {
+function buildSitemaps(listings, landingGroups, types, provPaginas = [], kringloop = null, oliebollen = null, plekUrls = []) {
   const today = dagNL();
   const per = { [BASE_URL]: [], [BASE_URL_BE]: [] };
   per[BASE_URL].push({ loc: BASE_URL + '/', lastmod: today, changefreq: 'daily', priority: '1.0' });
@@ -1086,6 +1109,7 @@ function buildSitemaps(listings, landingGroups, types, provPaginas = [], kringlo
     per[BASE_URL].push({ loc: `${BASE_URL}/oliebollen/`, lastmod: today, changefreq: 'daily', priority: '0.8' });
     for (const [, g] of oliebollen) per[BASE_URL].push({ loc: `${BASE_URL}/oliebollen/${g.slug}`, lastmod: today, changefreq: 'daily', priority: '0.7' });
   }
+  for (const u of plekUrls) per[u.base].push({ loc: u.loc, lastmod: today, changefreq: u.changefreq, priority: u.priority });
   const xml = urls => {
     let x = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
     for (const u of urls) {
@@ -1269,7 +1293,21 @@ async function main() {
     console.log(`  rendered ${oliebollen.size} oliebollenpagina's (${kramen.length} kramen)`);
   }
 
-  const sm = buildSitemaps(listings, landingGroups, types, provPaginas, kringloop, oliebollen);
+  // Vaste plekken: kaartbestanden en pagina's (PLAN-winterlagen).
+  const plekData = { winkels: winkels || [] };
+  for (const laag of ['weekmarkt', 'boer', 'ruilkast']) {
+    const rijen = await fetchPlekken(laag);
+    if (!rijen || !rijen.length) continue;
+    const bytes = schrijfLaag(PROJECT_ROOT, laag, rijen.map(plekRij));
+    console.log(`  wrote lagen/${laag}.json (${rijen.length} plekken, ${Math.round(bytes / 1024)} KB)`);
+    plekData[laag] = rijen;
+  }
+  const helpers = { PLAATS_ALIAS, slugify, SKIP_CITIES, baseFor, distKm, esc, openingNL, dagNL, plusDagen, saleCardsHtml,
+    fillLanding, statsHtml, ogLocaleFor, BASE_URL, schrijfPagina, winkelKaartjesHtml };
+  const plek = bouwPlekPaginas(helpers, landingTemplate, plekData, listings);
+  console.log(`  rendered plekpagina's: ${JSON.stringify(plek.telling)} (${plek.urls.length} in sitemap)`);
+
+  const sm = buildSitemaps(listings, landingGroups, types, provPaginas, kringloop, oliebollen, plek.urls);
   writeFileSync(resolve(PROJECT_ROOT, 'sitemap.xml'), sm.nl);
   writeFileSync(resolve(PROJECT_ROOT, 'sitemap-be.xml'), sm.be);
   writeFileSync(resolve(PROJECT_ROOT, 'robots.txt'), buildRobotsTxt());

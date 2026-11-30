@@ -22,6 +22,10 @@ as $$
   select q.naam from (
     select pl.naam, pl.lat, pl.lng from plaatsen pl
     where pl.soort <> 'PPLX' and pl.inwoners > 0
+      -- Toegevoegd 30 nov (migratie dichtstbijzijnde_plaats_geen_arrondissement):
+      -- geen Belgische arrondissementen, provincies of Bruxelles-Capitale als plaats.
+      and pl.soort <> 'ADM3'
+      and not (pl.cc = 'be' and pl.soort = 'ADM2')
     order by point(pl.lng, pl.lat) <-> point(p_lng, p_lat)
     limit 100
   ) q
