@@ -73,3 +73,6 @@ locale/
 
 # Supabase CLI lokale link-state (per-machine)
 supabase/.temp/
+
+# Vaste kaartlagen: gemaakt door de build (build/lagen.mjs)
+/lagen/

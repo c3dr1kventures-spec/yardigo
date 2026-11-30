@@ -103,14 +103,35 @@
       }).then(function (r) { if (!r.ok) throw new Error('winkels ' + r.status); return r.json(); })
         .then(function (rij) { alle = alle.concat(rij); return rij.length < 1000 ? alle : deel(offset + 1000); });
     }
-    return deel(0).then(function (rij) {
-      var lijst = rij.map(function (w) {
-        return { id: 'w' + w.id, naam: w.naam || '', soort: w.soort, lat: w.latitude, lng: w.longitude, plaats: w.plaats || '',
-          adres: [w.straat, w.huisnummer].filter(Boolean).join(' '), tijden: w.openingstijden || '', website: w.website || '' };
+    function viaDatabase() {
+      return deel(0).then(function (rij) {
+        return rij.map(function (w) {
+          return { id: 'w' + w.id, naam: w.naam || '', soort: w.soort, lat: w.latitude, lng: w.longitude, plaats: w.plaats || '',
+            adres: [w.straat, w.huisnummer].filter(Boolean).join(' '), tijden: w.openingstijden || '', website: w.website || '' };
+        });
       });
+    }
+    return vasteLaag('kringloop').then(function (rij) {
+      return rij.map(function (w) {
+        return { id: w.id, naam: w.naam || '', soort: w.soort, lat: w.lat, lng: w.lng, plaats: w.plaats || '',
+          adres: w.adres || '', tijden: w.tijden || '', website: w.website || '' };
+      });
+    }).catch(viaDatabase).then(function (lijst) {
       opslag(function () { sessionStorage.setItem(WINKEL_CACHE, JSON.stringify({ t: Date.now(), d: lijst })); });
       return lijst;
     });
+  }
+
+  // Vast bestand van de nachtelijke build (/lagen/<laag>.json, zie build/lagen.mjs):
+  // bezoekers vragen de database dan niets. Niet in de app (eigen adres, nog
+  // geen CORS); daar en bij een fout valt de aanroeper terug op de database.
+  function vasteLaag(naam) {
+    if (window.Capacitor || location.protocol === 'file:') return Promise.reject(new Error('geen vaste laag'));
+    return fetch('/lagen/' + naam + '.json').then(function (r) { if (!r.ok) throw new Error('laag ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.d) || !j.d.length) throw new Error('laag leeg');
+        return j.d;
+      });
   }
 
   // OSM-openingstijden leesbaar: "Mo-Fr 09:00-17:00; Sa 10:00-16:00" → "ma-vr 09:00-17:00, za 10:00-16:00".
@@ -287,7 +308,8 @@
   }
 
   // ── Route (site/route.js) en kringloopwinkels ─────────────────────────
-  var WINKEL_TEKST = { kringloop: 'shop.thrift', tweedehands: 'shop.secondhand', antiek: 'shop.antique', goede_doel: 'shop.charity' };
+  var WINKEL_TEKST = { kringloop: 'shop.thrift', tweedehands: 'shop.secondhand', antiek: 'shop.antique', goede_doel: 'shop.charity',
+    vintage: 'shop.vintage', boeken: 'shop.books', platen: 'shop.records', meubels: 'shop.furniture', kinder: 'shop.kids', fietsen: 'shop.bikes' };
   function winkelSoort(w) { return YG.t(WINKEL_TEKST[w.soort] || 'shop.secondhand'); }
   function stopVan(v) {
     return { id: v.id, titel: v.titel, soort: v.soort, lat: v.lat, lng: v.lng, plaats: v.plaats, sub: dagTekst(v), benadering: !!v.benadering,

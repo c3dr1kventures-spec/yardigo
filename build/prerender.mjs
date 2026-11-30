@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { schrijfLaag, winkelRij } from './lagen.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -750,7 +751,8 @@ function renderWeekendHtml(template, t, listings) {
 // dan slaat de build dit deel over (de rest van de site gaat gewoon door).
 const KRINGLOOP_MIN = 2;
 const KRINGLOOP_KM = 10;
-const WINKEL_SOORT = { kringloop: 'Kringloop', tweedehands: 'Tweedehands', antiek: 'Antiek en brocante', goede_doel: 'Goed doel' };
+const WINKEL_SOORT = { kringloop: 'Kringloop', tweedehands: 'Tweedehands', antiek: 'Antiek en brocante', goede_doel: 'Goed doel',
+  vintage: 'Vintage', boeken: 'Tweedehands boeken', platen: 'Tweedehands platen', meubels: 'Tweedehands meubels', kinder: 'Tweedehands voor kinderen', fietsen: 'Tweedehands fietsen' };
 const OSM_DAGEN = { Mo: 'ma', Tu: 'di', We: 'wo', Th: 'do', Fr: 'vr', Sa: 'za', Su: 'zo', PH: 'feestdagen' };
 
 async function fetchWinkels() {
@@ -1247,6 +1249,9 @@ async function main() {
   const winkels = await fetchWinkels();
   let kringloop = null;
   if (winkels) {
+    // Vóór het groeperen: dat past plaatsnamen aan; de kaart krijgt ze zoals de RPC ze geeft.
+    const bytes = schrijfLaag(PROJECT_ROOT, 'kringloop', winkels.map(winkelRij));
+    console.log(`  wrote lagen/kringloop.json (${winkels.length} winkels, ${Math.round(bytes / 1024)} KB)`);
     kringloop = buildKringloopGroepen(winkels);
     for (const [, g] of kringloop) schrijfPagina(`kringloop/${g.slug}`, renderKringloopHtml(landingTemplate, g, kringloop, listings));
     schrijfPagina('kringloop', renderKringloopIndexHtml(landingTemplate, kringloop, winkels.length));
