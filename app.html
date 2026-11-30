@@ -10201,13 +10201,14 @@ function initMap() {
 // Standaard uit; aan = bruine vierkante pins, gegroepeerd tot zoom 13. De popup
 // komt van de website (winkelPopupHtml) met de knop '+ Route' voor de dagplanner.
 var _winkelLaag = null, _winkelsAan = false;
-// Sinds het lagenmenu (PLAN-winterlagen): geen eigen knop meer, standaard aan.
+// Sinds het lagenmenu (PLAN-winterlagen): geen eigen knop meer. Standaard uit,
+// verkopen voorop (Christian, 1 dec 2026); aanzetten wordt onthouden.
 var _winkelAantal = null;
 function winkelKnop() {
   if (!map || !window.YGKaart) return;
-  var uit = false;
-  try { uit = localStorage.getItem('yg-app-winkels') === '0'; } catch (e) {}
-  if (!uit) winkelsAan(true); else lagenPaneel();
+  var aan = false;
+  try { aan = localStorage.getItem('yg-app-winkels') === '1'; } catch (e) {}
+  if (aan) winkelsAan(true); else lagenPaneel();
 }
 function winkelKnopTekst(n) {
   if (n) _winkelAantal = n;
@@ -10284,8 +10285,8 @@ function kramenAan(aan, start) {
 
 // ── Lagenmenu en vaste plekken (PLAN-winterlagen) ──
 // Eén knop "Lagen" rechtsboven met een paneel: kringloop, oliebollen (seizoen),
-// weekmarkten, van de boer en minibiebs. Alles staat standaard aan; uitzetten
-// wordt onthouden. Minibiebs pas vanaf zoom 13. Data via YGKaart.plekken
+// weekmarkten, van de boer en minibiebs. Verkopen en oliebollen staan aan, de
+// rest standaard uit; aanzetten wordt onthouden. Minibiebs pas vanaf zoom 13. Data via YGKaart.plekken
 // (in de app uit de database; de website gebruikt vaste bestanden).
 var LAGEN_PLEK = ['weekmarkt', 'boer', 'ruilkast'];
 var LAAG_MINZOOM = { ruilkast: 13 };
@@ -10339,9 +10340,9 @@ function lagenPaneel() {
 function plekkenStart() {
   if (!map || !window.YGKaart || !YGKaart.plekken) return;
   LAGEN_PLEK.forEach(function(l) {
-    var uit = false;
-    try { uit = localStorage.getItem('yg-app-laag-' + l) === '0'; } catch (e) {}
-    if (!uit) plekkenAan(l, true, true); else _plek[l] = { aan: false };
+    var aan = false;
+    try { aan = localStorage.getItem('yg-app-laag-' + l) === '1'; } catch (e) {}
+    if (aan) plekkenAan(l, true, true); else _plek[l] = { aan: false };
   });
   map.on('zoomend', function() {
     Object.keys(LAAG_MINZOOM).forEach(function(l) {

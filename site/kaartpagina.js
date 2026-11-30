@@ -140,16 +140,17 @@
     // Je route als genummerde stops op de kaart (site/route.js).
     if (window.YGRoute) YGRoute.opKaart(kaart.map);
 
-    // Vaste lagen (PLAN-winterlagen, spelregel 2): standaard aan, je zet uit wat
-    // je niet wilt zien (onthouden). ?laag=<naam> zet een laag altijd aan.
-    // Een laag zonder plekken krijgt geen knop.
+    // Extra lagen (kringloop, weekmarkt, boer, minibieb): standaard uit, zodat
+    // de verkopen voorop staan (Christian, 1 dec 2026). Aanzetten wordt
+    // onthouden; ?laag=<naam> zet een laag altijd aan. Een laag die na laden
+    // leeg blijkt, krijgt geen knop.
     var vraagLaag = new URLSearchParams(location.search).get('laag');
     function laagKnop(id, naam, laden, opKaart) {
       var b = $(id), n = $(id + '-n'), bezig = null;
       if (!b) return;
       function zet(aan, bewaar) {
         b.setAttribute('aria-pressed', String(aan));
-        if (bewaar) { try { localStorage.setItem('yg-laag-uit-' + naam, aan ? '' : '1'); } catch (e) {} }
+        if (bewaar) { try { localStorage.setItem('yg-laag-aan-' + naam, aan ? '1' : ''); } catch (e) {} }
         if (!aan) { opKaart([]); if (n) n.textContent = ''; return; }
         b.setAttribute('aria-busy', 'true');
         (bezig || (bezig = laden())).then(function (l) {
@@ -162,10 +163,10 @@
         }).catch(function (e) { console.error(e); bezig = null; b.removeAttribute('aria-busy'); b.setAttribute('aria-pressed', 'false'); });
       }
       b.addEventListener('click', function () { zet(b.getAttribute('aria-pressed') !== 'true', true); });
-      var uit = false;
-      try { uit = localStorage.getItem('yg-laag-uit-' + naam) === '1'; } catch (e) {}
-      if (vraagLaag === naam) uit = false;
-      zet(!uit, false);
+      var aan = false;
+      try { aan = localStorage.getItem('yg-laag-aan-' + naam) === '1'; } catch (e) {}
+      if (vraagLaag === naam) aan = true;
+      zet(aan, false);
     }
     laagKnop('winkels', 'kringloop', K.winkels, kaart.winkels);
     ['weekmarkt', 'boer', 'ruilkast'].forEach(function (laag) {

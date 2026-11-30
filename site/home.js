@@ -238,14 +238,14 @@
       });
     });
 
-    // Vaste lagen (PLAN-winterlagen, spelregel 2): standaard aan, uitzetten wordt
-    // onthouden (zelfde sleutels als /kaart). Een laag zonder plekken krijgt geen knop.
+    // Extra lagen: standaard uit, verkopen voorop (Christian, 1 dec 2026).
+    // Aanzetten wordt onthouden (zelfde sleutels als /kaart).
     function laagKnop(id, naam, laden, opKaart) {
       var b = $(id), bezig = null;
       if (!b) return;
       function zet(aan, bewaar) {
         b.setAttribute('aria-pressed', String(aan));
-        if (bewaar) { try { localStorage.setItem('yg-laag-uit-' + naam, aan ? '' : '1'); } catch (e) {} }
+        if (bewaar) { try { localStorage.setItem('yg-laag-aan-' + naam, aan ? '1' : ''); } catch (e) {} }
         if (!aan) { opKaart([]); return; }
         (bezig || (bezig = laden())).then(function (l) {
           if (!l.length) { b.hidden = true; return; }
@@ -254,9 +254,9 @@
         }).catch(function (e) { console.error(e); bezig = null; b.setAttribute('aria-pressed', 'false'); });
       }
       b.addEventListener('click', function () { zet(b.getAttribute('aria-pressed') !== 'true', true); });
-      var uit = false;
-      try { uit = localStorage.getItem('yg-laag-uit-' + naam) === '1'; } catch (e) {}
-      zet(!uit, false);
+      var aan = false;
+      try { aan = localStorage.getItem('yg-laag-aan-' + naam) === '1'; } catch (e) {}
+      zet(aan, false);
     }
     laagKnop('winkels', 'kringloop', K.winkels, kaart.winkels);
     ['weekmarkt', 'boer', 'ruilkast'].forEach(function (laag) {
