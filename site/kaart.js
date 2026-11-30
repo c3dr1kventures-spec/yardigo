@@ -70,7 +70,8 @@
       lat: item.latitude, lng: item.longitude, van: item.date_start, tot: item.date_end || item.date_start,
       begin: item.time_start, eind: item.time_end, benadering: !!item.location_approx,
       bevestigd: item.placed_by === 'user' || !!item.claimed_by_user_id,
-      foto: (item.images && item.images[0]) || null, fotos: item.photo_count || 0
+      foto: (item.images && item.images[0]) || null, fotos: item.photo_count || 0,
+      sub: (item.category === 'kofferbakverkoop' ? 'kofferbak ' : '') + String(item.event_subtype || '').toLowerCase()
     };
   }
 
@@ -366,6 +367,46 @@
   // Pins, labels en kaartjes met een echte foto: groot tonen bij hoveren (zie onder).
   function grootAttr(v) { return v.foto ? ' data-groot="' + esc(v.foto) + '"' : ''; }
 
+  // Kleine lijnicoontjes op de pins: welke soort verkoop of plek het is.
+  // Markticonen zijn dezelfde tekeningen als YG_KIND_ICON_PATHS in app.html.
+  var ICOON = {
+    huis: '<path d="M3 11 L12 4 L21 11 V20 H3 Z"/>',
+    route: '<circle cx="5.5" cy="5.5" r="2.3"/><circle cx="18.5" cy="18.5" r="2.3"/><path d="M8 5.5h7.5a3.25 3.25 0 0 1 0 6.5h-7a3.25 3.25 0 0 0 0 6.5H16"/>',
+    kraam: '<path d="M3.5 9.5 5.5 4h13l2 5.5"/><path d="M3.5 9.5c0 1.5 1.1 2.6 2.5 2.6s2.5-1.1 2.5-2.6c0 1.5 1.1 2.6 2.5 2.6h2c1.4 0 2.5-1.1 2.5-2.6 0 1.5 1.1 2.6 2.5 2.6s2.5-1.1 2.5-2.6"/><path d="M5.5 12.1V20M18.5 12.1V20M4 20h16"/>',
+    boek: '<path d="M3.5 5.5c2.8-1.4 5.8-1.2 8.5.8 2.7-2 5.7-2.2 8.5-.8v13c-2.8-1.4-5.8-1.2-8.5.8-2.7-2-5.7-2.2-8.5-.8z"/><path d="M12 6.3v13"/>',
+    boom: '<path d="M12 3l4.5 5.5h-2.7l3.7 4.7h-2.7L19 18H5l4.2-4.8H6.5l3.7-4.7H7.5z"/><path d="M12 18v3"/>',
+    auto: '<path d="M3 16.5V13l1.8-4.5h9.4l3.8 4H21v4"/><path d="M3 16.5h1.8M9.2 16.5h5.6M19.2 16.5H21"/><circle cx="7" cy="16.8" r="2"/><circle cx="17" cy="16.8" r="2"/>',
+    vaas: '<path d="M9 3.5h6M10 3.5v2.8C7.6 7.6 6.5 9.8 6.5 12.6c0 4.2 2.4 7.9 5.5 7.9s5.5-3.7 5.5-7.9c0-2.8-1.1-5-3.5-6.3V3.5"/>',
+    vlag: '<path d="M2.5 5.5c6 3.6 13 3.6 19 0"/><path d="M5 6.9l1.4 5.3 2.1-4.4M10.6 8.2l1.4 5.3 1.4-5.3M15.5 7.8l2.1 4.4L19 6.9"/><path d="M4 20h16M7 20v-3M17 20v-3"/>',
+    beer: '<circle cx="12" cy="13.5" r="6.2"/><circle cx="6.6" cy="6.8" r="2.2"/><circle cx="17.4" cy="6.8" r="2.2"/>',
+    hanger: '<path d="M12 8.5V7.6c1.2-.3 2-1.3 2-2.5a2 2 0 0 0-4 0"/><path d="M12 8.5 3.2 15.6c-.6.5-.3 1.4.5 1.4h16.6c.8 0 1.1-.9.5-1.4z"/>',
+    kringloop: '<path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M17.7 3v3.6h-3.6"/><path d="M6.3 21v-3.6h3.6"/>',
+    hart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+    stoel: '<path d="M7 3h10v8H7z"/><path d="M5 11h14v3H5z"/><path d="M7 14v7M17 14v7"/>',
+    fiets: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h7l2.5 7M9 9l3.5 7H5.5M15 6h2.5"/>',
+    plaat: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',
+    blad: '<path d="M12 21v-8"/><path d="M12 13C12 8 15 5 20 5c0 5-3 8-8 8z"/><path d="M12 16c0-3.5-2.5-6-7-6 0 3.5 2.5 6 7 6z"/>',
+    automaat: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h5M8 11h5M16 7v4M8 17h8"/>',
+    cadeau: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11"/><path d="M12 9C10 5 6.5 5 6.5 7s3 2 5.5 2 5.5 0 5.5-2-3.5-2-5.5 2"/>'
+  };
+  function icoon(naam) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICOON[naam] || ICOON.kraam) + '</svg>';
+  }
+  // Zelfde volgorde als saleSubKey() in app.html.
+  var SUB_ICOON = [['kofferbak', 'auto'], ['kerst', 'boom'], ['boek', 'boek'], ['antiek', 'vaas'], ['curiosa', 'vaas'], ['braderie', 'vlag'],
+    ['kinder', 'beer'], ['speelgoed', 'beer'], ['kleding', 'hanger']];
+  function verkoopIcoon(v) {
+    if (v.soort === 'oprit') return 'huis';
+    if (v.soort === 'route') return 'route';
+    for (var i = 0; i < SUB_ICOON.length; i++) if ((v.sub || '').indexOf(SUB_ICOON[i][0]) > -1) return SUB_ICOON[i][1];
+    return 'kraam';
+  }
+  var WINKEL_ICOON = { vintage: 'hanger', antiek: 'vaas', boeken: 'boek', platen: 'plaat', meubels: 'stoel', fietsen: 'fiets', kinder: 'beer', goede_doel: 'hart' };
+  var PLEK_ICOON = { markt: 'kraam', winkel: 'blad', automaat: 'automaat', minibieb: 'boek', weggeefkast: 'cadeau' };
+  // Pin-HTML voor vaste plekken; ook gebruikt door de app (app.html).
+  function winkelPinHtml(w) { return '<span class="yg-vast yg-vast--winkel">' + icoon(WINKEL_ICOON[w.soort] || 'kringloop') + '</span>'; }
+  function plekPinHtml(p, laag) { return '<span class="yg-vast yg-vast--' + laag + '">' + icoon(PLEK_ICOON[p.soort]) + '</span>'; }
+
   function kaartje(v) {
     var li = document.createElement('li');
     li.innerHTML = '<a class="yg-item" href="' + link(v) + '" data-id="' + esc(v.id) + '"' + grootAttr(v) + '>' +
@@ -539,7 +580,7 @@
     // Kringloopwinkel: vierkante bruine pin.
     function winkelPin(w) {
       var m = L.marker([w.lat, w.lng], {
-        icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-shop"></span>', iconSize: [0, 0] }),
+        icon: L.divIcon({ className: 'yg-pin', html: winkelPinHtml(w), iconSize: [0, 0] }),
         title: w.naam || '', keyboard: true, zIndexOffset: -100
       });
       m.on('click', function () { if (opties.opWinkel) opties.opWinkel(w); });
@@ -549,7 +590,7 @@
     // Vaste plek (weekmarkt, boer, ruilkast): eigen vorm en kleur, onder de verkopen.
     function plekPin(p, laag) {
       var m = L.marker([p.lat, p.lng], {
-        icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-plek yg-plek--' + laag + '"></span>', iconSize: [0, 0] }),
+        icon: L.divIcon({ className: 'yg-pin', html: plekPinHtml(p, laag), iconSize: [0, 0] }),
         title: plekTitel(p), keyboard: true, zIndexOffset: laag === 'ruilkast' ? -150 : -120
       });
       m.on('click', function () { if (opties.opPlek) opties.opPlek(p); });
@@ -589,16 +630,16 @@
       zichtbaar.forEach(function (v, i) {
         var p = map.latLngToContainerPoint([v.lat, v.lng]);
         var tekst = label(v, state.metDatum);
-        var w = tekst.length * 7.4 + 30;
+        var w = tekst.length * 7.4 + 47;
         var box = { x1: p.x - w / 2 - 4, x2: p.x + w / 2 + 4, y1: p.y - 38, y2: p.y + 2 };
         var vrij = i < maxKaartjes && !bezet.some(function (b) { return box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1; });
         var m;
         if (vrij) {
           bezet.push(box);
-          var cls = 'yg-tag' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : '') + (state.gekozen === v.id ? ' is-selected' : '');
-          var huis = v.soort === 'oprit' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 11 L12 4 L21 11 V20 H3 Z"/></svg>' : '';
+          // Stip links: lichtgroen als er een echt affiche of eigen foto is (hover toont hem groot).
+          var cls = 'yg-tag' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : '') + (v.foto ? ' yg-tag--affiche' : '') + (state.gekozen === v.id ? ' is-selected' : '');
           m = L.marker([v.lat, v.lng], {
-            icon: L.divIcon({ className: 'yg-pin', html: '<span class="' + cls + '"' + grootAttr(v) + '>' + huis + esc(tekst) + '</span>', iconSize: [0, 0] }),
+            icon: L.divIcon({ className: 'yg-pin', html: '<span class="' + cls + '"' + grootAttr(v) + '>' + icoon(verkoopIcoon(v)) + esc(tekst) + '</span>', iconSize: [0, 0] }),
             keyboard: true, title: v.titel, riseOnHover: true, zIndexOffset: state.gekozen === v.id ? 1000 : 500 - i
           });
         } else {
@@ -707,7 +748,7 @@
   window.YGKaart = {
     laad: laad, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
-    detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

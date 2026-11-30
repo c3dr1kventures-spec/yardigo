@@ -1488,6 +1488,7 @@ body.dark .review-card{background:var(--bg2);}
 .ygk-tag.is-dicht,.ygk-dot.is-dicht{opacity:.5;filter:grayscale(1);}
 .ygk-tag.is-selected{background:#1E2922;color:#fff;z-index:3;box-shadow:0 0 0 3px #fff,0 0 0 6px #1E2922;}.ygk-tag.is-selected::after{border-top-color:#1E2922;}.ygk-tag.is-selected::before{background:#fff;}
 .ygk-tag svg{width:12px;height:12px;flex:none;}
+.ygk-tag--affiche::before{left:5px;width:8px;height:8px;margin-top:-4px;background:#B5EE4F;box-shadow:0 0 0 1.5px #fff;}
 .ygk-dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#3A6B4A;border:2px solid #fff;box-shadow:0 1px 4px rgba(30,41,34,.3);box-sizing:border-box;}
 .ygk-dot--route{background:#E07B39;}.ygk-dot--oprit{background:#F2A830;}
 .ygk-dot--oprit,.ygk-dot--route{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;}
@@ -10230,7 +10231,7 @@ function winkelsAan(aan) {
     }) : L.layerGroup();
     lijst.forEach(function(w) {
       L.marker([w.lat, w.lng], {
-        icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-shop"></span>', iconSize: [0, 0] }),
+        icon: L.divIcon({ className: 'yg-pin', html: YGKaart.winkelPinHtml(w), iconSize: [0, 0] }),
         title: w.naam || '', zIndexOffset: -100
       }).bindPopup(function() { return YGKaart.winkelPopupHtml(w); }, { className: 'yg-winkelpopup', minWidth: 230, maxWidth: 260, autoPanPaddingTopLeft: [16, 64], autoPanPaddingBottomRight: [16, 16] }).addTo(_winkelLaag);
     });
@@ -10371,7 +10372,7 @@ function plekkenAan(laag, aan, start) {
       }) : L.layerGroup();
       s.lijst.forEach(function(p) {
         L.marker([p.lat, p.lng], {
-          icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-plek yg-plek--' + laag + '"></span>', iconSize: [0, 0] }),
+          icon: L.divIcon({ className: 'yg-pin', html: YGKaart.plekPinHtml(p, laag), iconSize: [0, 0] }),
           title: YGKaart.plekTitel(p), zIndexOffset: laag === 'ruilkast' ? -150 : -120
         }).bindPopup(function() { return YGKaart.plekPopupHtml(p); }, { className: 'yg-winkelpopup', minWidth: 230, maxWidth: 260, autoPanPaddingTopLeft: [16, 64], autoPanPaddingBottomRight: [16, 16] }).addTo(s.groep);
       });
@@ -10719,14 +10720,18 @@ function _tekenLosse() {
     }
     var p = map.latLngToContainerPoint([s.lat, s.lng]);
     var tekst = _kaartjeTekst(s);
-    var w = tekst.length * 7.4 + 30;
+    var w = tekst.length * 7.4 + 47;
     var box = { x1: p.x - w / 2 - 4, x2: p.x + w / 2 + 4, y1: p.y - 38, y2: p.y + 2 };
     var vrij = tekst && i < YG_MAX_KAARTJES && !bezet.some(function(b) { return box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1; });
     var m;
     if (vrij) {
       bezet.push(box);
-      var cls = 'ygk-tag ygk-tag--' + kind + (s.id === _gekozenId ? ' is-selected' : '') + (dicht ? ' is-dicht' : '') + (live && !dicht ? ' is-live' : '');
-      var huis = kind === 'oprit' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 11 L12 4 L21 11 V20 H3 Z"/></svg>' : '';
+      // Stip lichtgroen bij een echt affiche of eigen foto (zelfde als de website).
+      var affiche = s.photos && s.photos.length && !s.is_sample;
+      var cls = 'ygk-tag ygk-tag--' + kind + (affiche ? ' ygk-tag--affiche' : '') + (s.id === _gekozenId ? ' is-selected' : '') + (dicht ? ' is-dicht' : '') + (live && !dicht ? ' is-live' : '');
+      // Icoon per soort: huisje, route, of het soort markt (kerst, boeken, kofferbak ...).
+      var huis = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + (kind === 'oprit' ? '<path d="M3 11 L12 4 L21 11 V20 H3 Z"/>' : (YG_KIND_ICON_PATHS[saleIconName(s)] || YG_KIND_ICON_PATHS.stall)) + '</svg>';
       m = L.marker([s.lat, s.lng], {
         icon: L.divIcon({ className: 'ygk-pin', iconSize: [0, 0], html: '<span class="' + cls + '">' + huis + escapeHtml(tekst) + '</span>' }),
         title: s.title || '', riseOnHover: true, zIndexOffset: s.id === _gekozenId ? 1000 : 500 - i
