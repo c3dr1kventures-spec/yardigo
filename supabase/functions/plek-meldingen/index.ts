@@ -48,25 +48,34 @@ async function isAuthorized(req: Request, sb: any): Promise<{ ok: boolean; via?:
   return { ok: true, via: 'admin' };
 }
 
-// Nieuwe meldingen naar de beheerder (Telegram). Niets nieuw: geen bericht.
+// Nieuwe aanmeldingen en "klopt niet"-checks naar de beheerder (Telegram), in
+// één bericht. Niets nieuw: geen bericht.
 async function meld(sb: any): Promise<number> {
   const token = Deno.env.get('TELEGRAM_BOT_TOKEN') ?? '';
   const chat = (await sb.from('app_config').select('value').eq('key', 'telegram_admin_chat').maybeSingle()).data?.value ?? '';
   if (!token || !chat) return 0;
   const r = await sb.from('plek_meldingen').select('id, soort, naam, plaats, adres, openingstijden')
     .is('gemeld_at', null).order('created_at').limit(20);
-  const rij = r.data || [];
-  if (!rij.length) return 0;
-  const tekst = `📍 <b>${rij.length} nieuwe plek-aanmelding${rij.length > 1 ? 'en' : ''}</b>\n` +
+  const c = await sb.from('plek_checks').select('id, plek_id, laag, wat')
+    .eq('klopt', false).is('gemeld_at', null).order('created_at').limit(20);
+  const rij = r.data || [], nee = c.data || [];
+  if (!rij.length && !nee.length) return 0;
+  const delen: string[] = [];
+  if (rij.length) delen.push(`📍 <b>${rij.length} nieuwe plek-aanmelding${rij.length > 1 ? 'en' : ''}</b>\n` +
     rij.map((m: any) => `• ${SOORT[m.soort] || esc(m.soort)}: ${esc(m.naam || '(geen naam)')} – ${esc([m.adres, m.plaats].filter(Boolean).join(', '))}` +
-      (m.openingstijden ? ` (${esc(m.openingstijden)})` : '')).join('\n') +
-    '\n\nGoedkeuren: yardigo.nl/admin → 📍 Plekken';
+      (m.openingstijden ? ` (${esc(m.openingstijden)})` : '')).join('\n'));
+  if (nee.length) delen.push(`⚠️ <b>${nee.length}× "klopt niet"</b>\n` +
+    nee.map((k: any) => `• <a href="https://yardigo.nl/plek?l=${encodeURIComponent(k.laag)}&amp;id=${encodeURIComponent(k.plek_id)}">${esc(k.plek_id)}</a> (${esc(k.laag)}): ${esc(k.wat || 'geen toelichting')}`).join('\n'));
+  const tekst = delen.join('\n\n') + '\n\nBekijken: yardigo.nl/admin → 📍 Plekken';
   const t = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat_id: chat, text: tekst, parse_mode: 'HTML', disable_web_page_preview: true }),
   });
-  if (t.ok) await sb.from('plek_meldingen').update({ gemeld_at: new Date().toISOString() }).in('id', rij.map((m: any) => m.id));
-  return t.ok ? rij.length : 0;
+  if (!t.ok) return 0;
+  const nu = new Date().toISOString();
+  if (rij.length) await sb.from('plek_meldingen').update({ gemeld_at: nu }).in('id', rij.map((m: any) => m.id));
+  if (nee.length) await sb.from('plek_checks').update({ gemeld_at: nu }).in('id', nee.map((k: any) => k.id));
+  return rij.length + nee.length;
 }
 
 // Beheer vanuit /admin.
