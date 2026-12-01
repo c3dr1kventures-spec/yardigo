@@ -630,6 +630,7 @@
       if (!groeperen) state.kramen.forEach(function (k) { if (grens.contains([k.lat, k.lng])) kraamPin(k).addTo(laag); });
       if (!groeperen) ['boer', 'weekmarkt'].forEach(function (l) { state.plekken[l].forEach(function (p) { if (grens.contains([p.lat, p.lng])) plekPin(p, l).addTo(laag); }); });
       if (!opties.stil && map.getZoom() >= RUILKAST_ZOOM) state.plekken.ruilkast.forEach(function (p) { if (grens.contains([p.lat, p.lng])) plekPin(p, 'ruilkast').addTo(laag); });
+      inzoomHint(!opties.stil && state.plekken.ruilkast.length > 0 && map.getZoom() < RUILKAST_ZOOM);
       var maxKaartjes = opties.maxKaartjes || 40;
       zichtbaar.forEach(function (v, i) {
         var p = map.latLngToContainerPoint([v.lat, v.lng]);
@@ -664,6 +665,21 @@
         var b = map.getBounds();
         opties.naTekenen(groeperen ? state.lijst.filter(function (v) { return b.contains([v.lat, v.lng]); }) : zichtbaar);
       }
+    }
+
+    // Minibieblaag aan maar te ver uitgezoomd: zeg dat op de kaart (een title zie
+    // je op een telefoon niet). Tik zoomt in tot de minibiebs verschijnen.
+    var hint = null;
+    function inzoomHint(aan) {
+      if (!aan) { if (hint) hint.hidden = true; return; }
+      if (!hint) {
+        hint = L.DomUtil.create('button', 'yg-kaarthint', map.getContainer());
+        hint.type = 'button';
+        L.DomEvent.disableClickPropagation(hint);
+        L.DomEvent.on(hint, 'click', function () { map.setZoom(RUILKAST_ZOOM); });
+      }
+      hint.innerHTML = '<span class="yg-mark yg-mark--ruilkast"></span>' + esc(YG.t('laag.inzoomen'));
+      hint.hidden = false;
     }
 
     function tekenMidden() {
