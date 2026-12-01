@@ -95,17 +95,20 @@ async function vraagAI(content: unknown[]): Promise<{ ok: boolean; reden: string
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: AbortSignal.timeout(25000),
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 60, messages: [{ role: 'user', content }] }),
+      // Haiku 5.5 denkt standaard eerst na (adaptive thinking); dat telt mee in max_tokens.
+      // Met effort 'low' en genoeg ruimte komt er altijd een antwoord na het denken.
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 1024, output_config: { effort: 'low' }, messages: [{ role: 'user', content }] }),
     });
-    if (!r.ok) return null;
+    if (!r.ok) { console.error('ai-fout', r.status, (await r.text()).slice(0, 300)); return null; }
     const j = await r.json();
+    if (j?.stop_reason === 'refusal') { console.error('ai-fout weigering'); return null; }
     const txt = (j?.content || []).map((b: any) => b?.text || '').join('');
     const m = txt.match(/\{[\s\S]*\}/);
-    if (!m) return null;
+    if (!m) { console.error('ai-fout geen json', j?.stop_reason, txt.slice(0, 300)); return null; }
     const o = JSON.parse(m[0]);
     if (typeof o.ok !== 'boolean') return null;
     return { ok: o.ok, reden: typeof o.reden === 'string' ? o.reden : null };
-  } catch { return null; }
+  } catch (e) { console.error('ai-fout', String(e).slice(0, 200)); return null; }
 }
 
 function plekTekst(p: { soort: string; naam: string; plaats: string }): string {
