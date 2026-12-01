@@ -90,11 +90,30 @@
       });
   }
 
+  // Goedgekeurde aanmeldingen via /plek-aanmelden (plek-meldingen.sql): eigen
+  // data, geen OpenStreetMap. Eén kleine aanroep voor alle lagen, 10 min bewaard.
+  var MELD_CACHE = 'yg-site-meldingen-1', MELDINGEN = null;
+  var MELD_LAAG = { markt: 'weekmarkt', winkel: 'boer', automaat: 'boer', minibieb: 'ruilkast', weggeefkast: 'ruilkast', kringloop: 'kringloop' };
+  function meldingen(laag) {
+    if (!MELDINGEN) {
+      var c = opslag(function () { return JSON.parse(sessionStorage.getItem(MELD_CACHE)); });
+      MELDINGEN = c && c.t > Date.now() - 10 * 60 * 1000 && Array.isArray(c.d) ? Promise.resolve(c.d)
+        : fetch(SUPABASE_URL + '/rest/v1/rpc/get_plek_meldingen_publiek', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+          body: '{}'
+        }).then(function (r) { if (!r.ok) throw new Error('meldingen ' + r.status); return r.json(); })
+          .then(function (d) { opslag(function () { sessionStorage.setItem(MELD_CACHE, JSON.stringify({ t: Date.now(), d: d })); }); return d; })
+          .catch(function (e) { console.error(e); MELDINGEN = null; return []; });
+    }
+    return MELDINGEN.then(function (d) { return d.filter(function (m) { return MELD_LAAG[m.soort] === laag; }); });
+  }
+
   // Kringloop- en tweedehandswinkels (OpenStreetMap) via get_winkels_publiek, in porties van 1000.
   var WINKEL_CACHE = 'yg-site-winkels-1';
   function winkels() {
     var c = opslag(function () { return JSON.parse(sessionStorage.getItem(WINKEL_CACHE)); });
-    if (c && c.t > Date.now() - 60 * 60 * 1000 && Array.isArray(c.d)) return Promise.resolve(c.d);
+    if (c && c.t > Date.now() - 60 * 60 * 1000 && Array.isArray(c.d)) return metGemeldeWinkels(c.d);
     var alle = [];
     function deel(offset) {
       return fetch(SUPABASE_URL + '/rest/v1/rpc/get_winkels_publiek?order=id&limit=1000&offset=' + offset, {
@@ -120,6 +139,14 @@
     }).catch(viaDatabase).then(function (lijst) {
       opslag(function () { sessionStorage.setItem(WINKEL_CACHE, JSON.stringify({ t: Date.now(), d: lijst })); });
       return lijst;
+    }).then(metGemeldeWinkels);
+  }
+  function metGemeldeWinkels(lijst) {
+    return meldingen('kringloop').then(function (m) {
+      return lijst.concat(m.map(function (w) {
+        return { id: 'm' + w.id, naam: w.naam || '', soort: 'kringloop', lat: w.latitude, lng: w.longitude, plaats: w.plaats || '',
+          adres: w.adres || '', tijden: w.openingstijden || '', website: w.website || '', eigen: true };
+      }));
     });
   }
 
@@ -130,7 +157,7 @@
   function plekVanRij(r) {
     return { id: r.id, soort: r.soort, naam: r.naam || '', operator: r.operator || '', lat: r.lat, lng: r.lng, plaats: r.plaats || '',
       straat: r.straat || '', adres: r.adres || '', open: r.open || '', website: r.website || '', dagen: r.dagen || [],
-      dagtijden: r.dagtijden || {}, leesbaar: !!r.leesbaar, aanbod: r.aanbod || [], bio: !!r.bio, bij: r.bij || '' };
+      dagtijden: r.dagtijden || {}, leesbaar: !!r.leesbaar, aanbod: r.aanbod || [], bio: !!r.bio, bij: r.bij || '', eigen: !!r.eigen };
   }
   function plekken(laag) {
     if (PLEKKEN[laag]) return PLEKKEN[laag];
@@ -161,6 +188,13 @@
         p.aanbod.forEach(function (a) { if (bij[p.bij].indexOf(a) < 0) bij[p.bij].push(a); });
       });
       return lijst.filter(function (p) { return !p.bij; }).map(function (p) { if (bij[p.id]) p.ookAutomaat = bij[p.id]; return p; });
+    }).then(function (lijst) {
+      return meldingen(laag).then(function (m) {
+        return lijst.concat(m.map(function (p) {
+          return plekVanRij({ id: 'm' + p.id, soort: p.soort, naam: p.naam, lat: p.latitude, lng: p.longitude, plaats: p.plaats, straat: String(p.adres || '').replace(/\s*\d.*$/, ''),
+            adres: p.adres, open: p.openingstijden, website: p.website, eigen: true });
+        }));
+      });
     });
     PLEKKEN[laag].catch(function () { delete PLEKKEN[laag]; });
     return PLEKKEN[laag];
@@ -206,7 +240,7 @@
       (regels.length ? '<p>' + regels.join('<br>') + '</p>' : '') +
       '<div class="yg-btns">' + routeKnop(stopPlek(p)) +
       '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>' +
-      '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' + esc(YG.t('shop.osm')) + '</p>';
+      (p.eigen ? '' : '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' + esc(YG.t('shop.osm')) + '</p>');
   }
 
   // Vast bestand van de nachtelijke build (/lagen/<laag>.json, zie build/lagen.mjs):
@@ -456,7 +490,7 @@
       (w.website && /^https?:\/\//.test(w.website) ? '<br><a href="' + esc(w.website) + '" target="_blank" rel="noopener nofollow">' + esc(YG.t('shop.site')) + '</a>' : '') + '</p>' +
       '<div class="yg-btns">' + routeKnop(stopWinkel(w)) +
       '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>' +
-      '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' + esc(YG.t('shop.osm')) + '</p>';
+      (w.eigen ? '' : '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' + esc(YG.t('shop.osm')) + '</p>');
   }
 
   function afstand(a, b) {
