@@ -211,6 +211,15 @@
     if (p.soort === 'winkel') return p.operator || YG.t('plek.winkel');
     return (YG.t('plek.' + p.soort) + ' ' + (p.straat || p.plaats)).trim();
   }
+  // Detailpagina van een vaste plek (plek.html): /plek?l=<laag>&id=<id>.
+  var PLEK_LAAG = { markt: 'weekmarkt', winkel: 'boer', automaat: 'boer', minibieb: 'ruilkast', weggeefkast: 'ruilkast' };
+  function plekLaag(p) { return PLEK_LAAG[p.soort] || 'boer'; }
+  function inApp() { return !!window.Capacitor || !/^https?:$/.test(location.protocol) || !!window.YG_APP; }
+  function plekLink(p) { return (inApp() ? 'https://yardigo.nl' : '') + '/plek?l=' + plekLaag(p) + '&id=' + encodeURIComponent(p.id); }
+  function winkelLink(w) { return (inApp() ? 'https://yardigo.nl' : '') + '/plek?l=kringloop&id=' + encodeURIComponent(w.id); }
+  function bekijkKnop(href) {
+    return '<a class="yg-btn yg-btn--primary" href="' + esc(href) + '"' + (inApp() ? ' target="_blank" rel="noopener"' : '') + '>' + esc(YG.t('map.view')) + '</a>';
+  }
   function marktdagenTekst(p) {
     if (!p.leesbaar || !p.dagen.length) return openingstijden(p.open);
     return [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return p.dagen.indexOf(d) > -1; }).map(function (d) {
@@ -238,9 +247,8 @@
       '<span class="yg-badge yg-badge--shop">' + esc(plekSoort(p)) + '</span>' +
       '<h3>' + esc(plekTitel(p)) + '</h3>' +
       (regels.length ? '<p>' + regels.join('<br>') + '</p>' : '') +
-      '<div class="yg-btns">' + routeKnop(stopPlek(p)) +
-      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>' +
-      (p.eigen ? '' : '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' + esc(YG.t('shop.osm')) + '</p>');
+      '<div class="yg-btns">' + bekijkKnop(plekLink(p)) + routeKnop(stopPlek(p)) +
+      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>';
   }
 
   // Vast bestand van de nachtelijke build (/lagen/<laag>.json, zie build/lagen.mjs):
@@ -488,9 +496,8 @@
       '<h3>' + esc(w.naam || winkelSoort(w)) + '</h3>' +
       '<p>' + esc([w.adres, w.plaats].filter(Boolean).join(', ')) + (tijden ? '<br>' + esc(YG.t('shop.hours')) + ': ' + esc(tijden) : '') +
       (w.website && /^https?:\/\//.test(w.website) ? '<br><a href="' + esc(w.website) + '" target="_blank" rel="noopener nofollow">' + esc(YG.t('shop.site')) + '</a>' : '') + '</p>' +
-      '<div class="yg-btns">' + routeKnop(stopWinkel(w)) +
-      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>' +
-      (w.eigen ? '' : '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' + esc(YG.t('shop.osm')) + '</p>');
+      '<div class="yg-btns">' + bekijkKnop(winkelLink(w)) + routeKnop(stopWinkel(w)) +
+      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>';
   }
 
   function afstand(a, b) {
@@ -786,7 +793,8 @@
   window.YGKaart = {
     laad: laad, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
-    detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,
+    plekSoort: plekSoort, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

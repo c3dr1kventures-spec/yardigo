@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plek | YardiGo</title>
+<!-- Eén pagina voor alle vaste plekken (/plek?l=<laag>&id=<id>). Niet in Google:
+     duizenden losse pagina's met alleen een adres zijn dunne inhoud (PLAN-winterlagen,
+     spelregel 6). Rijke plekken krijgen later een eigen, wel geïndexeerde pagina. -->
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#3A6B4A">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/site/site.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="/site/site.js" defer></script>
+<script src="/site/kaart.js" defer></script>
+<script src="/site/route.js" defer></script>
+<style>
+  .pl-wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 64px; }
+  .pl-terug { display: block; width: fit-content; margin: 0 0 14px; font-size: 14px; }
+  .pl-wrap h1 { font-size: clamp(26px, 5vw, 34px); margin: 8px 0 6px; }
+  .pl-adres { margin: 0 0 18px; color: #55625A; font-size: 16px; }
+  .pl-kaart { position: relative; height: 240px; border-radius: 14px; overflow: hidden; background: var(--yg-land, #EEF3EC); margin: 0 0 18px; }
+  .pl-kaart .yg-kaart { position: absolute !important; inset: 0; }
+  .pl-feiten { display: grid; gap: 12px; margin: 0 0 20px; padding: 16px; border: 1.5px solid #E3E8E0; border-radius: 14px; background: #FFFFFF; }
+  .pl-feit { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; font-size: 15px; }
+  .pl-feit dt { font-weight: 600; margin: 0; }
+  .pl-feit dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 480px) { .pl-feit { grid-template-columns: 1fr; gap: 2px; } }
+  .pl-uitleg { margin: 0 0 18px; font-size: 16px; }
+  .pl-bron { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid #E3E8E0; font-size: 13px; color: #525C56; }
+  .pl-bron p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<header class="yg-header">
+  <div class="yg-wrap yg-header__bar">
+    <a class="yg-logo" href="/" data-i18n-aria="nav.home" aria-label="YardiGo, naar de startpagina">
+      <img src="/site/logo.svg" alt="" width="22" height="28">
+      <span>Yard<span class="yg-i">i</span><span class="yg-go">Go</span></span>
+    </a>
+    <div class="yg-header__end">
+      <nav class="yg-nav" aria-label="Hoofdmenu">
+        <a href="/kaart" data-i18n="nav.map">Kaart</a>
+        <a href="/route" data-i18n="nav.planner">Routeplanner</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="pl-wrap" id="inhoud" aria-busy="true">
+  <a class="pl-terug" id="terug" href="/kaart" data-pm="terug">Terug naar de kaart</a>
+  <p id="laden" data-pm="laden">Laden…</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var T = {
+    nl: { terug: 'Terug naar de kaart', laden: 'Laden…', adres: 'Adres', open: 'Open', markt: 'Markt', teKoop: 'Te koop', ookAutomaat: 'Ook een automaat', website: 'Website',
+      opKaart: 'Bekijk op de kaart', bronOsm: 'Gegevens: © OpenStreetMap-bijdragers (ODbL).', osmFix: 'Klopt er iets niet? Pas het aan op OpenStreetMap',
+      bronMelding: 'Aangemeld via YardiGo.', meld: 'Mis je hier iets of klopt er iets niet? Laat het ons weten',
+      weg: 'Deze plek staat niet (meer) op de kaart.', fout: 'Laden lukte niet. Probeer het later nog eens.' },
+    en: { terug: 'Back to the map', laden: 'Loading…', adres: 'Address', open: 'Open', markt: 'Market', teKoop: 'For sale', ookAutomaat: 'Also a vending machine', website: 'Website',
+      opKaart: 'View on the map', bronOsm: 'Data: © OpenStreetMap contributors (ODbL).', osmFix: 'Something wrong? Fix it on OpenStreetMap',
+      bronMelding: 'Added via YardiGo.', meld: 'Missing something or is something wrong? Let us know',
+      weg: 'This place is not on the map (anymore).', fout: 'Loading failed. Please try again later.' },
+    fr: { terug: 'Retour à la carte', laden: 'Chargement…', adres: 'Adresse', open: 'Ouvert', markt: 'Marché', teKoop: 'En vente', ookAutomaat: 'Aussi un distributeur', website: 'Site web',
+      opKaart: 'Voir sur la carte', bronOsm: 'Données : © contributeurs OpenStreetMap (ODbL).', osmFix: 'Une erreur ? Corrigez-la sur OpenStreetMap',
+      bronMelding: 'Ajouté via YardiGo.', meld: 'Il manque quelque chose ou une erreur ? Dites-le-nous',
+      weg: 'Ce lieu n’est pas (plus) sur la carte.', fout: 'Le chargement a échoué. Réessayez plus tard.' },
+    de: { terug: 'Zurück zur Karte', laden: 'Laden…', adres: 'Adresse', open: 'Geöffnet', markt: 'Markt', teKoop: 'Zu kaufen', ookAutomaat: 'Auch ein Automat', website: 'Website',
+      opKaart: 'Auf der Karte ansehen', bronOsm: 'Daten: © OpenStreetMap-Mitwirkende (ODbL).', osmFix: 'Stimmt etwas nicht? Korrigiere es bei OpenStreetMap',
+      bronMelding: 'Über YardiGo gemeldet.', meld: 'Fehlt etwas oder stimmt etwas nicht? Sag uns Bescheid',
+      weg: 'Dieser Ort ist nicht (mehr) auf der Karte.', fout: 'Laden hat nicht geklappt. Bitte versuche es später noch einmal.' }
+  };
+  function tt(k) { var l = window.YG && YG.taal; return (T[l] || T.nl)[k] || T.nl[k]; }
+  var MELD_SOORT = { weekmarkt: 'markt', boer: 'winkel', ruilkast: 'minibieb', kringloop: 'kringloop' };
+
+  function start() {
+    var K = window.YGKaart, E = K.esc, main = document.getElementById('inhoud');
+    document.querySelectorAll('[data-pm]').forEach(function (el) { el.textContent = tt(el.getAttribute('data-pm')); });
+    var q = new URLSearchParams(location.search), laag = q.get('l'), id = q.get('id');
+    function klaar(html) { main.innerHTML = html; main.removeAttribute('aria-busy'); }
+    function niets(t) { klaar('<a class="pl-terug" href="/kaart">' + E(tt('terug')) + '</a><h1>' + E(t) + '</h1>'); }
+    if (!id || ['weekmarkt', 'boer', 'ruilkast', 'kringloop'].indexOf(laag) < 0) return niets(tt('weg'));
+    var winkel = laag === 'kringloop';
+    (winkel ? K.winkels() : K.plekken(laag)).then(function (lijst) {
+      var p = lijst.filter(function (x) { return String(x.id) === id; })[0];
+      if (!p) return niets(tt('weg'));
+      var titel = winkel ? (p.naam || K.winkelSoort(p)) : K.plekTitel(p);
+      var soort = winkel ? K.winkelSoort(p) : K.plekSoort(p);
+      document.title = titel + ' | YardiGo';
+      var adres = [p.adres, p.plaats].filter(Boolean).join(', ');
+      var feiten = [];
+      if (winkel) { if (p.tijden) feiten.push([tt('open'), E(K.openingstijden(p.tijden))]); }
+      else if (p.soort === 'markt') { var d = K.marktdagenTekst(p); if (d) feiten.push([tt('markt'), E(d)]); }
+      else if (p.open && p.soort !== 'minibieb' && p.soort !== 'weggeefkast') feiten.push([tt('open'), E(K.openingstijden(p.open))]);
+      if (!winkel && p.aanbod.length) feiten.push([tt('teKoop'), E(K.aanbodTekst(p.aanbod))]);
+      if (!winkel && p.ookAutomaat && p.ookAutomaat.length) feiten.push([tt('ookAutomaat'), E(K.aanbodTekst(p.ookAutomaat))]);
+      if (p.website && /^https?:\/\//.test(p.website)) feiten.push([tt('website'), '<a href="' + E(p.website) + '" target="_blank" rel="noopener nofollow">' + E(p.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>']);
+      var uitleg = p.soort === 'minibieb' ? YG.t('plek.minibiebUitleg') : p.soort === 'weggeefkast' ? YG.t('plek.weggeefUitleg') : '';
+      var route = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+      var stop = winkel ? K.stopWinkel(p) : K.stopPlek(p);
+      var opKaart = '/kaart?lat=' + p.lat.toFixed(5) + '&lng=' + p.lng.toFixed(5) + (p.plaats ? '&p=' + encodeURIComponent(p.plaats) : '') + '&laag=' + laag;
+      var osm = 'https://www.openstreetmap.org/#map=19/' + p.lat.toFixed(5) + '/' + p.lng.toFixed(5);
+      klaar(
+        '<a class="pl-terug" href="' + E(opKaart) + '">' + E(tt('terug')) + '</a>' +
+        (!winkel && K.vandaagMarkt(p) ? '<span class="yg-badge yg-badge--open">' + E(YG.t('plek.vandaag')) + '</span> ' : '') +
+        '<span class="yg-badge yg-badge--shop">' + E(soort) + '</span>' +
+        '<h1>' + E(titel) + '</h1>' +
+        (adres ? '<p class="pl-adres">' + E(adres) + '</p>' : '') +
+        '<div class="pl-kaart"><div class="yg-kaart" id="kaart"></div></div>' +
+        (uitleg ? '<p class="pl-uitleg">' + E(uitleg) + '</p>' : '') +
+        (feiten.length ? '<dl class="pl-feiten">' + feiten.map(function (f) { return '<div class="pl-feit"><dt>' + E(f[0]) + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>' : '') +
+        '<div class="yg-btns">' + K.routeKnop(stop) +
+          '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + E(YG.t('act.route')) + '</a>' +
+          '<a class="yg-btn yg-btn--outline" href="' + E(opKaart) + '">' + E(tt('opKaart')) + '</a></div>' +
+        '<div class="pl-bron">' +
+          (p.eigen ? '<p>' + E(tt('bronMelding')) + '</p>'
+            : '<p>' + E(tt('bronOsm')) + ' <a href="' + osm + '" target="_blank" rel="noopener">' + E(tt('osmFix')) + '</a></p>') +
+          '<p><a href="/plek-aanmelden?soort=' + (winkel ? 'kringloop' : p.soort) + '">' + E(tt('meld')) + '</a></p>' +
+        '</div>'
+      );
+      var map = K.maakKaart(document.getElementById('kaart'), { stil: true }).map;
+      map.setView([p.lat, p.lng], 16);
+      L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'yg-pin', iconSize: [0, 0], html: winkel ? K.winkelPinHtml(p) : K.plekPinHtml(p, laag) }), keyboard: false }).addTo(map);
+    }).catch(function (e) { console.error(e); niets(tt('fout')); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</body>
+</html>
