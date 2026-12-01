@@ -383,6 +383,7 @@ textarea.setting-input{min-height:72px;resize:vertical;}
     <div class="nav-tab" onclick="switchTab('reminders',this)">📅 Herinneringen</div>
     <div class="nav-tab" onclick="switchTab('settings',this)">⚙️ Instellingen</div>
     <div class="nav-tab" onclick="switchTab('oliebollen',this)">🍩 Oliebollen <span class="tab-badge" id="ob-badge" style="display:none">0</span></div>
+    <div class="nav-tab" onclick="switchTab('plekken',this)">📍 Plekken <span class="tab-badge" id="pm-badge" style="display:none">0</span></div>
   </div>
 
   <div class="content">
@@ -1140,6 +1141,29 @@ textarea.setting-input{min-height:72px;resize:vertical;}
       <div class="panel"><div id="ob-lijst"><div class="spinner"></div></div></div>
     </div>
 
+    <!-- ════ PLEKKEN (aanmeldingen via /plek-aanmelden, plek-meldingen.sql + edge function plek-meldingen) ════ -->
+    <div class="tab-pane" id="tab-plekken">
+      <div class="section-header">
+        <span class="section-title">📍 Aangemelde plekken</span>
+        <div class="section-actions">
+          <select class="filter-sel" id="pm-filter" onchange="renderPlekken()">
+            <option value="controleren" selected>Na te kijken</option>
+            <option value="actief">Op de kaart</option>
+            <option value="afgewezen">Afgewezen</option>
+            <option value="alle">Alles</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="loadPlekken()">🔄 Vernieuw</button>
+        </div>
+      </div>
+      <div class="info-box" style="margin-bottom:14px">
+        Weekmarkten, boerderijwinkels, automaten, minibiebs, weggeefkastjes en kringloopwinkels die mensen aanmelden via <a href="/plek-aanmelden" target="_blank">/plek-aanmelden</a>. Nieuwe meldingen komen elk kwartier in Telegram.
+        <strong>Goedkeuren</strong> zoekt het adres op en zet de plek meteen in de juiste laag op de kaart. Lukt dat niet, dan kun je de straat aanpassen.
+        Check even of hij er niet al staat (📍 opent OpenStreetMap op die plek).
+      </div>
+      <div class="stat-grid" id="pm-stats"></div>
+      <div class="panel"><div id="pm-lijst"><div class="spinner"></div></div></div>
+    </div>
+
     <!-- ════ HERINNERINGEN ════ -->
     <div class="tab-pane" id="tab-reminders">
       <div class="section-header">
@@ -1510,6 +1534,7 @@ function switchTab(name,el){
   if(name==='errors') loadErrors();
   if(name==='analytics') loadAnalytics();
   if(name==='oliebollen') loadOliebollen();
+  if(name==='plekken') loadPlekken();
   if(name==='dekking') loadDekking();
   if(name==='broadcast') { bcRefreshCount(); annLoadList(); }
   if(name==='reviews') loadReviews();
@@ -1589,6 +1614,61 @@ async function obActie(actie, id){
   if (!j.ok) { toast('❌ ' + (j.fout || j.error || 'mislukt')); return; }
   toast(actie==='goedkeuren' ? (j.samengevoegd_in ? '✅ Samengevoegd in kraam #'+j.samengevoegd_in : '✅ Op de kaart'+(j.geschat?' (alleen plaats, pin in het centrum)':'')) : 'Verborgen');
   loadOliebollen();
+}
+
+// ══════════════════════════════════════════════════
+// PLEKKEN (aanmeldingen via /plek-aanmelden)
+// ══════════════════════════════════════════════════
+var _pm = [];
+var PM_SOORT = { markt:'🧺 Weekmarkt', winkel:'🚜 Boerderijwinkel', automaat:'🥚 Automaat', minibieb:'📚 Minibieb', weggeefkast:'🎁 Weggeefkastje', kringloop:'♻️ Kringloopwinkel' };
+async function loadPlekken(){
+  document.getElementById('pm-lijst').innerHTML = '<div class="spinner"></div>';
+  var r = await sb.rpc('admin_plek_meldingen');
+  if (r.error) { document.getElementById('pm-lijst').innerHTML = '<div class="info-box warn">' + escapeHtml(r.error.message) + '</div>'; return; }
+  _pm = r.data || [];
+  var n = function(st){ return _pm.filter(function(m){ return m.status===st; }).length; };
+  var na = n('controleren');
+  var b = document.getElementById('pm-badge'); if (b) { b.textContent = na; b.style.display = na ? '' : 'none'; }
+  document.getElementById('pm-stats').innerHTML =
+    statCard('Na te kijken', na, 'nieuwe meldingen', na ? 'warn' : '') +
+    statCard('Op de kaart', n('actief'), 'goedgekeurd', 'green') +
+    statCard('Afgewezen of verborgen', n('afgewezen') + n('verborgen'), '', '');
+  renderPlekken();
+}
+function renderPlekken(){
+  var f = document.getElementById('pm-filter').value;
+  var lijst = _pm.filter(function(m){ return f==='alle' || m.status===f || (f==='afgewezen' && m.status==='verborgen'); });
+  if (!lijst.length) { document.getElementById('pm-lijst').innerHTML = '<div style="color:var(--muted);font-size:12px;padding:10px">Niets in deze lijst.</div>'; return; }
+  document.getElementById('pm-lijst').innerHTML = '<table class="data-table" style="width:100%"><thead><tr><th>Plek</th><th>Waar</th><th>Open</th><th>Melder</th><th></th></tr></thead><tbody>' +
+    lijst.map(function(m){
+      var kaart = m.latitude!=null ? ' <a href="https://www.openstreetmap.org/?mlat='+m.latitude+'&mlon='+m.longitude+'#map=18/'+m.latitude+'/'+m.longitude+'" target="_blank" title="Bekijk de pin">📍</a>'
+        : ' <a href="https://www.openstreetmap.org/search?query='+encodeURIComponent([m.adres,m.plaats].filter(Boolean).join(', '))+'" target="_blank" title="Zoek op de kaart">🔎</a>';
+      var knoppen = (m.status!=='actief' ? '<button class="btn btn-sm" onclick="pmActie(\'goedkeuren\','+m.id+')">✅ Goedkeuren</button> ' : '') +
+        (m.status==='controleren' ? '<button class="btn btn-ghost btn-sm" onclick="pmActie(\'afwijzen\','+m.id+')">Afwijzen</button>' : '') +
+        (m.status==='actief' ? '<button class="btn btn-ghost btn-sm" onclick="pmActie(\'verbergen\','+m.id+')">Van de kaart</button>' : '');
+      return '<tr><td><strong>'+escapeHtml(PM_SOORT[m.soort]||m.soort)+'</strong><br>'+escapeHtml(m.naam||'(geen naam)')+(m.opmerking?'<br><small style="color:var(--muted)">'+escapeHtml(m.opmerking)+'</small>':'')+'</td>'+
+        '<td>'+escapeHtml([m.adres,m.plaats,m.land].filter(Boolean).join(' · '))+kaart+'</td>'+
+        '<td>'+escapeHtml(m.openingstijden||'—')+(m.website&&/^https?:\/\//.test(m.website)?'<br><a href="'+escapeHtml(m.website)+'" target="_blank" rel="noopener">site</a>':'')+'</td>'+
+        '<td><small>'+escapeHtml(m.contact_email||'')+'<br>'+escapeHtml(String(m.created_at||'').slice(0,10))+'</small></td>'+
+        '<td style="white-space:nowrap">'+knoppen+'</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+async function pmActie(actie, id, adres){
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s) return toast('Niet ingelogd');
+  var r = await fetch(SUPABASE_URL + '/functions/v1/plek-meldingen', { method:'POST',
+    headers:{ 'Authorization':'Bearer '+s.access_token, 'Content-Type':'application/json', 'apikey':SUPABASE_ANON },
+    body: JSON.stringify({ action: actie, id: id, adres: adres || undefined }) });
+  var j = await r.json().catch(function(){ return {}; });
+  if (!j.ok && actie==='goedkeuren' && /adres niet gevonden/.test(j.fout||'')) {
+    var m = _pm.filter(function(x){ return x.id===id; })[0];
+    var nieuw = prompt('Adres niet gevonden. Straat en huisnummer (in ' + ((m&&m.plaats)||'') + ')?', (m&&m.adres) || '');
+    if (nieuw && nieuw.trim()) return pmActie(actie, id, nieuw.trim());
+    return;
+  }
+  if (!j.ok) { toast('❌ ' + (j.fout || j.error || 'mislukt')); return; }
+  toast(actie==='goedkeuren' ? '✅ Op de kaart' : actie==='afwijzen' ? 'Afgewezen' : 'Van de kaart gehaald');
+  loadPlekken();
 }
 
 // ══════════════════════════════════════════════════
