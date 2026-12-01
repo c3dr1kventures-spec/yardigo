@@ -528,6 +528,10 @@
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
     }).addTo(map);
     map.attributionControl.setPrefix(false);
+    // Safari: soms is site.css nog niet toegepast als de kaart start. Leaflet meet
+    // dan 0 hoog, toont geen tegels en telt 0 verkopen. Opnieuw meten zodra het vak
+    // van maat verandert (ook bij draaien van de telefoon).
+    if (window.ResizeObserver) new ResizeObserver(function () { map.invalidateSize(); }).observe(el);
 
     var laag = L.layerGroup().addTo(map);
     var markers = {};

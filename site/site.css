@@ -270,7 +270,8 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 /* ── Startpagina ─────────────────────────────────────────────────────── */
 .yg-hero { position: relative; }
 .yg-hero__map { position: relative; height: 320px; margin: 0 16px; border-radius: var(--yg-radius-l); overflow: hidden; background: var(--yg-land); }
-.yg-hero__map .yg-kaart { position: absolute; inset: 0; }
+/* !important: Leaflet zet zelf position: relative als site.css bij het starten nog niet is toegepast (Safari), dan wordt de kaart 0 hoog. */
+.yg-hero__map .yg-kaart { position: absolute !important; inset: 0; }
 .yg-hero__open { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 500; box-shadow: 0 6px 18px rgba(30, 41, 34, .3); border-radius: 999px; }
 .yg-card { padding: 20px 16px 16px; display: grid; gap: 12px; }
 .yg-card__live { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; color: var(--yg-forest-dark); }
@@ -486,7 +487,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-det__btns .yg-btn--primary { flex: 1 1 100%; }
 .yg-det__btns .yg-btn--outline { flex: 1 1 0; }
 .yg-det__map { position: relative; height: 200px; border-radius: var(--yg-radius-m); overflow: hidden; background: var(--yg-land); }
-.yg-det__map .yg-kaart { position: absolute; inset: 0; }
+.yg-det__map .yg-kaart { position: absolute !important; inset: 0; }
 
 /* ── Route ────────────────────────────────────────────────────────────── */
 /* Knop rechtsonder zodra er iets in je route staat; paneel van rechts (telefoon: van onder). */
@@ -663,7 +664,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-toolbar__sep { flex: none; width: 1px; height: 28px; background: var(--yg-line); margin: 0 4px; }
 .yg-split { flex: 1; min-height: 0; display: grid; grid-template-rows: 46% minmax(0, 1fr); }
 .yg-split__map { position: relative; order: 1; }
-.yg-split__map .yg-kaart { position: absolute; inset: 0; }
+.yg-split__map .yg-kaart { position: absolute !important; inset: 0; }
 .yg-split__list { order: 2; overflow: auto; border-top: 1px solid var(--yg-line); padding: 12px 16px 24px; }
 @media (min-width: 960px) {
   .yg-split { grid-template-rows: none; grid-template-columns: 460px minmax(0, 1fr); }
