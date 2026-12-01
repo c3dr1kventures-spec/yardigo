@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plek aanmelden | YardiGo</title>
+<meta name="description" content="Zet een weekmarkt, boerderijwinkel, automaat, minibieb, weggeefkastje of kringloopwinkel gratis op de YardiGo-kaart.">
+<link rel="canonical" href="https://www.yardigo.nl/plek-aanmelden">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.yardigo.nl/plek-aanmelden">
+<meta property="og:title" content="Mis je een plek op de kaart? Meld hem gratis aan">
+<meta property="og:description" content="Weekmarkt, boerderijwinkel, minibieb of kringloopwinkel: meld hem aan en wij zetten hem op de YardiGo-kaart.">
+<meta property="og:image" content="https://www.yardigo.nl/og-image.png">
+<meta property="og:site_name" content="YardiGo">
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3A6B4A">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<!-- site.js telt het bezoek mee en kiest de taal; de teksten van deze pagina staan hieronder. -->
+<script src="/site/site.js" defer></script>
+<style>
+  .pm-wrap { max-width: 620px; margin: 0 auto; padding: 28px 16px 64px; }
+  .pm-wrap h1 { font-size: clamp(26px, 5vw, 34px); margin: 0 0 8px; }
+  .pm-lede { color: var(--yg-ink-soft, #55625A); margin: 0 0 22px; }
+  .pm-card { background: #FFFFFF; border: 1.5px solid #E3E8E0; border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+  .pm-veld { display: block; margin: 0 0 14px; }
+  .pm-veld > span, .pm-soort legend { display: block; font-size: 14px; font-weight: 600; margin: 0 0 5px; padding: 0; }
+  .pm-veld small { font-weight: 400; color: #525C56; }
+  .pm-veld input, .pm-veld textarea, .pm-veld select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; background: #FFFFFF; color: inherit; }
+  .pm-veld select { -webkit-appearance: none; appearance: none; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231E2922' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right: 36px; }
+  .pm-veld input:focus-visible, .pm-veld textarea:focus-visible, .pm-veld select:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
+  .pm-rij { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .pm-rij { grid-template-columns: 1fr; } }
+  .pm-soort { border: 0; padding: 0; margin: 0 0 16px; }
+  .pm-keuzes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 380px) { .pm-keuzes { grid-template-columns: 1fr; } }
+  .pm-keuze { position: relative; }
+  .pm-keuze input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .pm-keuze > span { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font-size: 15px; font-weight: 500; }
+  .pm-keuze input:checked + span { border-color: var(--yg-forest, #3A6B4A); background: var(--yg-land, #EEF3EC); font-weight: 600; }
+  .pm-keuze input:focus-visible + span { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
+  .pm-melding { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin: 0 0 18px; }
+  .pm-melding--ok { background: #EAF5EE; color: #1F4A2D; }
+  .pm-melding--fout { background: #FBEEEE; color: #7A2222; }
+  .pm-klein { font-size: 13px; color: #525C56; }
+  .pm-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>
+</head>
+<body>
+<header class="yg-header">
+  <div class="yg-wrap yg-header__bar">
+    <a class="yg-logo" href="/" aria-label="YardiGo, naar de startpagina" data-i18n-aria="nav.home">
+      <img src="/site/logo.svg" alt="" width="22" height="28">
+      <span>Yard<span class="yg-i">i</span><span class="yg-go">Go</span></span>
+    </a>
+    <div class="yg-header__end">
+      <nav class="yg-nav" aria-label="Hoofdmenu">
+        <a href="/kaart" data-i18n="nav.map">Kaart</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="pm-wrap">
+  <h1 data-pm="kop">Mis je een plek op de kaart?</h1>
+  <p class="pm-lede" data-pm="lede">Meld hem gratis aan. We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart.</p>
+
+  <p id="melding" class="pm-melding" role="status" hidden></p>
+
+  <form id="form" class="pm-card" novalidate>
+    <fieldset class="pm-soort">
+      <legend data-pm="soort">Wat voor plek is het? *</legend>
+      <div class="pm-keuzes" id="keuzes">
+        <label class="pm-keuze"><input type="radio" name="soort" value="markt"><span><span class="yg-mark yg-mark--weekmarkt"></span><span data-i18n="plek.markt">Weekmarkt</span></span></label>
+        <label class="pm-keuze"><input type="radio" name="soort" value="winkel"><span><span class="yg-mark yg-mark--boer"></span><span data-i18n="plek.winkel">Boerderijwinkel</span></span></label>
+        <label class="pm-keuze"><input type="radio" name="soort" value="automaat"><span><span class="yg-mark yg-mark--boer"></span><span data-i18n="plek.automaat">Automaat van de boer</span></span></label>
+        <label class="pm-keuze"><input type="radio" name="soort" value="minibieb"><span><span class="yg-mark yg-mark--ruilkast"></span><span data-i18n="plek.minibieb">Minibieb</span></span></label>
+        <label class="pm-keuze"><input type="radio" name="soort" value="weggeefkast"><span><span class="yg-mark yg-mark--ruilkast"></span><span data-i18n="plek.weggeefkast">Weggeefkastje</span></span></label>
+        <label class="pm-keuze"><input type="radio" name="soort" value="kringloop"><span><span class="yg-mark yg-mark--winkel"></span><span data-pm="kringloop">Kringloopwinkel</span></span></label>
+      </div>
+    </fieldset>
+    <label class="pm-veld"><span><span data-pm="naam">Naam</span> <small data-pm="naamUitleg">(als die er is)</small></span><input id="naam" maxlength="80" autocomplete="organization"></label>
+    <div class="pm-rij">
+      <label class="pm-veld"><span data-pm="adres">Straat en huisnummer *</span><input id="adres" maxlength="120" required placeholder="Brink 1" autocomplete="street-address"></label>
+      <label class="pm-veld"><span data-pm="plaats">Plaats *</span><input id="plaats" maxlength="60" required autocomplete="address-level2"></label>
+    </div>
+    <label class="pm-veld"><span data-pm="land">Land</span>
+      <select id="land"><option value="NL" data-pm="nl">Nederland</option><option value="BE" data-pm="be">België</option><option value="DE" data-pm="de">Duitsland</option></select>
+    </label>
+    <label class="pm-veld" id="tijdenVeld"><span id="tijdenLabel" data-pm="tijden">Openingstijden</span><input id="tijden" maxlength="160" data-pm-ph="tijdenVb" placeholder="ma-za 9:00-18:00"></label>
+    <label class="pm-veld"><span data-pm="website">Website of Facebook-pagina</span><input id="website" type="url" maxlength="200" placeholder="https://"></label>
+    <label class="pm-veld"><span><span data-pm="email">Je e-mailadres *</span> <small data-pm="emailUitleg">(alleen voor vragen over je melding, komt niet op de site)</small></span><input id="email" type="email" maxlength="120" required autocomplete="email"></label>
+    <label class="pm-veld"><span data-pm="opmerking">Nog iets wat we moeten weten?</span><textarea id="opmerking" rows="3" maxlength="500"></textarea></label>
+    <label class="pm-hp" aria-hidden="true">Laat leeg <input id="hp" tabindex="-1" autocomplete="off"></label>
+    <button class="yg-btn yg-btn--primary" type="submit" id="verstuur" style="width:100%" data-pm="verstuur">Aanmelden</button>
+    <p class="pm-klein" style="margin:12px 0 0" data-pm="privacy">Je gegevens gebruiken we alleen voor de kaart en om contact op te nemen over je melding. Je e-mailadres en opmerking komen niet op de site.</p>
+  </form>
+
+  <p class="pm-klein" data-pm="anders">Heb je een garagesale, rommelroute of rommelmarkt?</p>
+  <p class="pm-klein"><a href="/organisatoren" data-pm="andersLink">Zet je verkoop op de kaart</a> · <a href="/oliebollen/aanmelden" data-pm="oliebollen">Oliebollenkraam aanmelden</a></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var URL_ = 'https://fwehqudhwzcnkcuypuqw.supabase.co/rest/v1/rpc/';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
+  var H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  function $(id) { return document.getElementById(id); }
+
+  // Teksten van deze pagina in vier talen (site.js kiest de taal). Geen em-dashes.
+  var T = {
+    nl: {
+      kop: 'Mis je een plek op de kaart?', lede: 'Meld hem gratis aan. We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart.',
+      soort: 'Wat voor plek is het? *', kringloop: 'Kringloopwinkel', naam: 'Naam', naamUitleg: '(als die er is)', adres: 'Straat en huisnummer *', plaats: 'Plaats *',
+      land: 'Land', nl: 'Nederland', be: 'België', de: 'Duitsland', tijden: 'Openingstijden', marktdag: 'Marktdag en tijden', tijdenVb: 'ma-za 9:00-18:00', marktVb: 'zaterdag 9:00-13:00',
+      website: 'Website of Facebook-pagina', email: 'Je e-mailadres *', emailUitleg: '(alleen voor vragen over je melding, komt niet op de site)',
+      opmerking: 'Nog iets wat we moeten weten?', verstuur: 'Aanmelden',
+      privacy: 'Je gegevens gebruiken we alleen voor de kaart en om contact op te nemen over je melding. Je e-mailadres en opmerking komen niet op de site.',
+      anders: 'Heb je een garagesale, rommelroute of rommelmarkt?', andersLink: 'Zet je verkoop op de kaart', oliebollen: 'Oliebollenkraam aanmelden',
+      kiesSoort: 'Kies wat voor plek het is.', vulAdres: 'Vul straat en huisnummer in.', vulPlaats: 'Vul de plaats in.', vulEmail: 'Vul een geldig e-mailadres in.',
+      dank: 'Dank je! We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart.', mislukt: 'Dat lukte niet: {f}.', geenVerbinding: 'Geen verbinding. Probeer het nog eens.',
+      onbekend: 'onbekende fout', titel: 'Plek aanmelden'
+    },
+    en: {
+      kop: 'Missing a place on the map?', lede: 'Add it for free. We check your submission and usually put the place on the map within a few days.',
+      soort: 'What kind of place is it? *', kringloop: 'Thrift store', naam: 'Name', naamUitleg: '(if it has one)', adres: 'Street and number *', plaats: 'Town *',
+      land: 'Country', nl: 'Netherlands', be: 'Belgium', de: 'Germany', tijden: 'Opening hours', marktdag: 'Market day and hours', tijdenVb: 'Mon-Sat 9:00-18:00', marktVb: 'Saturday 9:00-13:00',
+      website: 'Website or Facebook page', email: 'Your email address *', emailUitleg: '(only for questions about your submission, never shown on the site)',
+      opmerking: 'Anything else we should know?', verstuur: 'Submit',
+      privacy: 'We only use your details for the map and to contact you about your submission. Your email address and note are never shown on the site.',
+      anders: 'Running a garage sale, yard sale route or flea market?', andersLink: 'Put your sale on the map', oliebollen: 'Add an oliebollen stall',
+      kiesSoort: 'Choose what kind of place it is.', vulAdres: 'Enter the street and number.', vulPlaats: 'Enter the town.', vulEmail: 'Enter a valid email address.',
+      dank: 'Thank you! We check your submission and usually put the place on the map within a few days.', mislukt: 'That did not work: {f}.', geenVerbinding: 'No connection. Please try again.',
+      onbekend: 'unknown error', titel: 'Add a place'
+    },
+    fr: {
+      kop: 'Il manque un lieu sur la carte ?', lede: 'Signalez-le gratuitement. Nous vérifions votre signalement et ajoutons le lieu à la carte, en général en quelques jours.',
+      soort: 'Quel type de lieu ? *', kringloop: 'Ressourcerie', naam: 'Nom', naamUitleg: '(s’il en a un)', adres: 'Rue et numéro *', plaats: 'Localité *',
+      land: 'Pays', nl: 'Pays-Bas', be: 'Belgique', de: 'Allemagne', tijden: 'Heures d’ouverture', marktdag: 'Jour et heures du marché', tijdenVb: 'lun-sam 9h00-18h00', marktVb: 'samedi 9h00-13h00',
+      website: 'Site web ou page Facebook', email: 'Votre adresse e-mail *', emailUitleg: '(uniquement pour vous contacter, jamais affichée sur le site)',
+      opmerking: 'Autre chose à nous dire ?', verstuur: 'Envoyer',
+      privacy: 'Nous utilisons vos données uniquement pour la carte et pour vous contacter au sujet de votre signalement. Votre adresse e-mail et votre remarque ne sont jamais affichées.',
+      anders: 'Vous organisez une vente de garage, un parcours de brocante ou une brocante ?', andersLink: 'Mettez votre vente sur la carte', oliebollen: 'Inscrire un stand d’oliebollen',
+      kiesSoort: 'Choisissez le type de lieu.', vulAdres: 'Indiquez la rue et le numéro.', vulPlaats: 'Indiquez la localité.', vulEmail: 'Indiquez une adresse e-mail valide.',
+      dank: 'Merci ! Nous vérifions votre signalement et ajoutons le lieu à la carte, en général en quelques jours.', mislukt: 'Cela n’a pas fonctionné : {f}.', geenVerbinding: 'Pas de connexion. Réessayez.',
+      onbekend: 'erreur inconnue', titel: 'Signaler un lieu'
+    },
+    de: {
+      kop: 'Fehlt ein Ort auf der Karte?', lede: 'Melde ihn kostenlos. Wir prüfen deine Meldung und setzen den Ort meist innerhalb weniger Tage auf die Karte.',
+      soort: 'Was für ein Ort ist es? *', kringloop: 'Gebrauchtwarenhaus', naam: 'Name', naamUitleg: '(falls vorhanden)', adres: 'Straße und Hausnummer *', plaats: 'Ort *',
+      land: 'Land', nl: 'Niederlande', be: 'Belgien', de: 'Deutschland', tijden: 'Öffnungszeiten', marktdag: 'Markttag und Uhrzeit', tijdenVb: 'Mo-Sa 9:00-18:00', marktVb: 'Samstag 9:00-13:00',
+      website: 'Website oder Facebook-Seite', email: 'Deine E-Mail-Adresse *', emailUitleg: '(nur für Rückfragen, erscheint nicht auf der Website)',
+      opmerking: 'Sonst noch etwas?', verstuur: 'Absenden',
+      privacy: 'Wir nutzen deine Angaben nur für die Karte und um dich zu deiner Meldung zu kontaktieren. E-Mail-Adresse und Anmerkung erscheinen nicht auf der Website.',
+      anders: 'Du veranstaltest einen Garagenflohmarkt, eine Flohmarktroute oder einen Flohmarkt?', andersLink: 'Setz deinen Verkauf auf die Karte', oliebollen: 'Oliebollen-Stand anmelden',
+      kiesSoort: 'Wähle, was für ein Ort es ist.', vulAdres: 'Gib Straße und Hausnummer ein.', vulPlaats: 'Gib den Ort ein.', vulEmail: 'Gib eine gültige E-Mail-Adresse ein.',
+      dank: 'Danke! Wir prüfen deine Meldung und setzen den Ort meist innerhalb weniger Tage auf die Karte.', mislukt: 'Das hat nicht geklappt: {f}.', geenVerbinding: 'Keine Verbindung. Bitte versuche es noch einmal.',
+      onbekend: 'unbekannter Fehler', titel: 'Ort melden'
+    }
+  };
+  function taal() { var l = window.YG && YG.taal; return T[l] ? l : 'nl'; }
+  function tt(k, w) { var s = T[taal()][k] || T.nl[k] || k; if (w) Object.keys(w).forEach(function (x) { s = s.replace('{' + x + '}', w[x]); }); return s; }
+  function vertaal() {
+    document.querySelectorAll('[data-pm]').forEach(function (el) { el.textContent = tt(el.getAttribute('data-pm')); });
+    document.title = tt('titel') + ' | YardiGo';
+    zetSoort();
+  }
+  function melding(t, ok) { var m = $('melding'); m.textContent = t; m.className = 'pm-melding pm-melding--' + (ok ? 'ok' : 'fout'); m.hidden = false; m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  function soort() { var r = document.querySelector('input[name="soort"]:checked'); return r ? r.value : ''; }
+
+  // Openingstijden horen niet bij een minibieb of weggeefkastje; bij een markt vragen we de marktdag.
+  function zetSoort() {
+    var s = soort();
+    $('tijdenVeld').hidden = s === 'minibieb' || s === 'weggeefkast';
+    $('tijdenLabel').textContent = tt(s === 'markt' ? 'marktdag' : 'tijden');
+    $('tijden').placeholder = tt(s === 'markt' ? 'marktVb' : 'tijdenVb');
+  }
+  document.querySelectorAll('input[name="soort"]').forEach(function (r) { r.addEventListener('change', zetSoort); });
+
+  // ?soort=minibieb (link vanaf de kaart of een laagpagina) en het land van het domein.
+  var vraag = new URLSearchParams(location.search).get('soort');
+  var gekozen = vraag && document.querySelector('input[name="soort"][value="' + vraag.replace(/[^a-z]/g, '') + '"]');
+  if (gekozen) gekozen.checked = true;
+  if (/\.be$/.test(location.hostname)) $('land').value = 'BE';
+  else if (/\.de$/.test(location.hostname)) $('land').value = 'DE';
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vertaal); else vertaal();
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('hp').value) return;   // bot
+    if (!soort()) { $('keuzes').querySelector('input').focus(); return melding(tt('kiesSoort'), false); }
+    if (!$('adres').value.trim()) { $('adres').focus(); return melding(tt('vulAdres'), false); }
+    if (!$('plaats').value.trim()) { $('plaats').focus(); return melding(tt('vulPlaats'), false); }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) { $('email').focus(); return melding(tt('vulEmail'), false); }
+    var knop = $('verstuur'); knop.disabled = true;
+    fetch(URL_ + 'plek_melden', { method: 'POST', headers: H, body: JSON.stringify({
+      p_soort: soort(), p_naam: $('naam').value, p_plaats: $('plaats').value, p_adres: $('adres').value, p_land: $('land').value,
+      p_open: $('tijdenVeld').hidden ? '' : $('tijden').value, p_website: $('website').value, p_email: $('email').value, p_opmerking: $('opmerking').value
+    }) }).then(function (r) { return r.json(); }).then(function (j) {
+      knop.disabled = false;
+      if (!j || !j.ok) return melding(tt('mislukt', { f: (j && (j.fout || j.message)) || tt('onbekend') }), false);
+      $('form').hidden = true;
+      melding(tt('dank'), true);
+    }).catch(function () { knop.disabled = false; melding(tt('geenVerbinding'), false); });
+  });
+})();
+</script>
+</body>
+</html>
