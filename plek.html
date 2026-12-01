@@ -34,6 +34,13 @@
   .pl-uitleg { margin: 0 0 18px; font-size: 16px; }
   .pl-bron { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid #E3E8E0; font-size: 13px; color: #525C56; }
   .pl-bron p { margin: 0 0 6px; }
+  .pl-check { margin: 24px 0 0; padding: 16px; border-radius: 14px; background: var(--yg-land, #EEF3EC); }
+  .pl-check h2 { font-size: 17px; margin: 0 0 4px; }
+  .pl-check p { margin: 0 0 12px; font-size: 14px; color: #3F4A43; }
+  .pl-check .yg-btns { margin: 0; }
+  .pl-check form { margin-top: 12px; }
+  .pl-check textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; margin: 0 0 10px; background: #FFFFFF; }
+  .pl-check textarea:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
 </style>
 </head>
 <body>
@@ -64,21 +71,68 @@
     nl: { terug: 'Terug naar de kaart', laden: 'Laden…', adres: 'Adres', open: 'Open', markt: 'Markt', teKoop: 'Te koop', ookAutomaat: 'Ook een automaat', website: 'Website',
       opKaart: 'Bekijk op de kaart', bronOsm: 'Gegevens: © OpenStreetMap-bijdragers (ODbL).', osmFix: 'Klopt er iets niet? Pas het aan op OpenStreetMap',
       bronMelding: 'Aangemeld via YardiGo.', meld: 'Mis je hier iets of klopt er iets niet? Laat het ons weten',
+      check: 'Klopt dit nog?', checkJa: 'Ja, klopt', checkNee: 'Nee, klopt niet', checkLaatst: 'Laatst bevestigd op {d}.', checkNooit: 'Nog door niemand gecheckt. Ben je er geweest?', checkWat: 'Wat klopt er niet? Bijvoorbeeld: bestaat niet meer, andere tijden.', checkStuur: 'Versturen', checkDank: 'Dank je! Zo blijft de kaart kloppen.', checkDankNee: 'Dank je! We kijken ernaar.', checkFout: 'Dat lukte niet. Probeer het later nog eens.',
       weg: 'Deze plek staat niet (meer) op de kaart.', fout: 'Laden lukte niet. Probeer het later nog eens.' },
     en: { terug: 'Back to the map', laden: 'Loading…', adres: 'Address', open: 'Open', markt: 'Market', teKoop: 'For sale', ookAutomaat: 'Also a vending machine', website: 'Website',
       opKaart: 'View on the map', bronOsm: 'Data: © OpenStreetMap contributors (ODbL).', osmFix: 'Something wrong? Fix it on OpenStreetMap',
       bronMelding: 'Added via YardiGo.', meld: 'Missing something or is something wrong? Let us know',
+      check: 'Is this still right?', checkJa: 'Yes, correct', checkNee: 'No, something is wrong', checkLaatst: 'Last confirmed on {d}.', checkNooit: 'Nobody has checked this yet. Have you been there?', checkWat: 'What is wrong? For example: no longer there, different hours.', checkStuur: 'Send', checkDank: 'Thank you! This keeps the map accurate.', checkDankNee: 'Thank you! We will look into it.', checkFout: 'That did not work. Please try again later.',
       weg: 'This place is not on the map (anymore).', fout: 'Loading failed. Please try again later.' },
     fr: { terug: 'Retour à la carte', laden: 'Chargement…', adres: 'Adresse', open: 'Ouvert', markt: 'Marché', teKoop: 'En vente', ookAutomaat: 'Aussi un distributeur', website: 'Site web',
       opKaart: 'Voir sur la carte', bronOsm: 'Données : © contributeurs OpenStreetMap (ODbL).', osmFix: 'Une erreur ? Corrigez-la sur OpenStreetMap',
       bronMelding: 'Ajouté via YardiGo.', meld: 'Il manque quelque chose ou une erreur ? Dites-le-nous',
+      check: 'Est-ce toujours exact ?', checkJa: 'Oui, c’est exact', checkNee: 'Non, ce n’est pas exact', checkLaatst: 'Dernière confirmation le {d}.', checkNooit: 'Personne n’a encore vérifié. Vous y êtes allé ?', checkWat: 'Qu’est-ce qui n’est pas exact ? Par exemple : n’existe plus, autres horaires.', checkStuur: 'Envoyer', checkDank: 'Merci ! La carte reste ainsi à jour.', checkDankNee: 'Merci ! Nous allons vérifier.', checkFout: 'Cela n’a pas fonctionné. Réessayez plus tard.',
       weg: 'Ce lieu n’est pas (plus) sur la carte.', fout: 'Le chargement a échoué. Réessayez plus tard.' },
     de: { terug: 'Zurück zur Karte', laden: 'Laden…', adres: 'Adresse', open: 'Geöffnet', markt: 'Markt', teKoop: 'Zu kaufen', ookAutomaat: 'Auch ein Automat', website: 'Website',
       opKaart: 'Auf der Karte ansehen', bronOsm: 'Daten: © OpenStreetMap-Mitwirkende (ODbL).', osmFix: 'Stimmt etwas nicht? Korrigiere es bei OpenStreetMap',
       bronMelding: 'Über YardiGo gemeldet.', meld: 'Fehlt etwas oder stimmt etwas nicht? Sag uns Bescheid',
+      check: 'Stimmt das noch?', checkJa: 'Ja, stimmt', checkNee: 'Nein, stimmt nicht', checkLaatst: 'Zuletzt bestätigt am {d}.', checkNooit: 'Noch von niemandem geprüft. Warst du schon dort?', checkWat: 'Was stimmt nicht? Zum Beispiel: gibt es nicht mehr, andere Zeiten.', checkStuur: 'Senden', checkDank: 'Danke! So bleibt die Karte aktuell.', checkDankNee: 'Danke! Wir schauen es uns an.', checkFout: 'Das hat nicht geklappt. Bitte versuche es später noch einmal.',
       weg: 'Dieser Ort ist nicht (mehr) auf der Karte.', fout: 'Laden hat nicht geklappt. Bitte versuche es später noch einmal.' }
   };
   function tt(k) { var l = window.YG && YG.taal; return (T[l] || T.nl)[k] || T.nl[k]; }
+  var RPC = 'https://fwehqudhwzcnkcuypuqw.supabase.co/rest/v1/rpc/';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
+  function rpc(naam, body) {
+    return fetch(RPC + naam, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(naam + ' ' + r.status); return r.json(); });
+  }
+  function opslag(fn) { try { return fn(); } catch (e) { return null; } }
+
+  // "Klopt dit nog?": per plek één keer per 30 dagen per browser (localStorage).
+  function checkBlok(el, laag, id) {
+    var E = window.YGKaart.esc, sleutel = 'yg-check-' + id;
+    var gedaan = Number(opslag(function () { return localStorage.getItem(sleutel); }) || 0) > Date.now() - 30 * 864e5;
+    function datum(d) { return new Date(d).toLocaleDateString(YG.taal === 'nl' ? 'nl-NL' : YG.taal, { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function tekst(html) { el.querySelector('[data-check-regel]').innerHTML = html; }
+    el.innerHTML = '<h2>' + E(tt('check')) + '</h2><p data-check-regel>&nbsp;</p>' +
+      (gedaan ? '' : '<div class="yg-btns" data-check-knoppen><button type="button" class="yg-btn yg-btn--primary" data-klopt="1">' + E(tt('checkJa')) + '</button>' +
+        '<button type="button" class="yg-btn yg-btn--outline" data-klopt="0">' + E(tt('checkNee')) + '</button></div>');
+    rpc('get_plek_check', { p_plek: id }).then(function (r) {
+      var c = r && r[0];
+      tekst(E(c && c.laatst_ja ? tt('checkLaatst').replace('{d}', datum(c.laatst_ja)) : tt('checkNooit')));
+    }).catch(function () { tekst(''); });
+    function stuur(klopt, wat) {
+      return rpc('plek_check', { p_plek: id, p_laag: laag, p_klopt: klopt, p_wat: wat || null }).then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.fout) || 'mislukt');
+        opslag(function () { localStorage.setItem(sleutel, String(Date.now())); });
+        var k = el.querySelector('[data-check-knoppen]'); if (k) k.remove();
+        var f = el.querySelector('form'); if (f) f.remove();
+        tekst(E(klopt ? tt('checkDank') : tt('checkDankNee')));
+      }).catch(function () { tekst(E(tt('checkFout'))); });
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-klopt]');
+      if (!b) return;
+      if (b.getAttribute('data-klopt') === '1') { b.disabled = true; stuur(true); return; }
+      if (el.querySelector('form')) return;
+      var f = document.createElement('form');
+      f.innerHTML = '<label class="yg-sr" for="check-wat">' + E(tt('checkWat')) + '</label><textarea id="check-wat" rows="2" maxlength="300" placeholder="' + E(tt('checkWat')) + '"></textarea>' +
+        '<button type="submit" class="yg-btn yg-btn--primary">' + E(tt('checkStuur')) + '</button>';
+      el.querySelector('[data-check-knoppen]').insertAdjacentElement('afterend', f);
+      f.querySelector('textarea').focus();
+      f.addEventListener('submit', function (ev) { ev.preventDefault(); f.querySelector('button').disabled = true; stuur(false, f.querySelector('textarea').value); });
+    });
+  }
   var MELD_SOORT = { weekmarkt: 'markt', boer: 'winkel', ruilkast: 'minibieb', kringloop: 'kringloop' };
 
   function start() {
@@ -120,12 +174,14 @@
         '<div class="yg-btns">' + K.routeKnop(stop) +
           '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + E(YG.t('act.route')) + '</a>' +
           '<a class="yg-btn yg-btn--outline" href="' + E(opKaart) + '">' + E(tt('opKaart')) + '</a></div>' +
+        '<section class="pl-check" id="check" aria-live="polite"></section>' +
         '<div class="pl-bron">' +
           (p.eigen ? '<p>' + E(tt('bronMelding')) + '</p>'
             : '<p>' + E(tt('bronOsm')) + ' <a href="' + osm + '" target="_blank" rel="noopener">' + E(tt('osmFix')) + '</a></p>') +
           '<p><a href="/plek-aanmelden?soort=' + (winkel ? 'kringloop' : p.soort) + '">' + E(tt('meld')) + '</a></p>' +
         '</div>'
       );
+      checkBlok(document.getElementById('check'), laag, id);
       var map = K.maakKaart(document.getElementById('kaart'), { stil: true }).map;
       map.setView([p.lat, p.lng], 16);
       L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'yg-pin', iconSize: [0, 0], html: winkel ? K.winkelPinHtml(p) : K.plekPinHtml(p, laag) }), keyboard: false }).addTo(map);

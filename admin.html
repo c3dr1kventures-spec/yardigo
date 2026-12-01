@@ -1162,6 +1162,9 @@ textarea.setting-input{min-height:72px;resize:vertical;}
       </div>
       <div class="stat-grid" id="pm-stats"></div>
       <div class="panel"><div id="pm-lijst"><div class="spinner"></div></div></div>
+      <div class="section-header" style="margin-top:22px"><span class="section-title">⚠️ "Klopt niet" van bezoekers</span></div>
+      <div class="info-box" style="margin-bottom:14px">Via de knop "Klopt dit nog?" op de pagina van een plek. Plekken uit OpenStreetMap pas je aan op openstreetmap.org (komt na de nachtelijke build op de kaart); gemelde plekken hierboven. Zet daarna op afgehandeld.</div>
+      <div class="panel"><div id="pc-lijst"><div class="spinner"></div></div></div>
     </div>
 
     <!-- ════ HERINNERINGEN ════ -->
@@ -1634,6 +1637,27 @@ async function loadPlekken(){
     statCard('Op de kaart', n('actief'), 'goedgekeurd', 'green') +
     statCard('Afgewezen of verborgen', n('afgewezen') + n('verborgen'), '', '');
   renderPlekken();
+  loadPlekChecks();
+}
+async function loadPlekChecks(){
+  var r = await sb.rpc('admin_plek_checks');
+  var el = document.getElementById('pc-lijst');
+  if (r.error) { el.innerHTML = '<div class="info-box warn">' + escapeHtml(r.error.message) + '</div>'; return; }
+  var lijst = r.data || [];
+  var open = lijst.filter(function(c){ return !c.afgehandeld; }).length;
+  var b = document.getElementById('pm-badge'); if (b && open) { b.textContent = (Number(b.textContent)||0) + open; b.style.display = ''; }
+  if (!lijst.length) { el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:10px">Nog niets gemeld.</div>'; return; }
+  el.innerHTML = '<table class="data-table" style="width:100%"><thead><tr><th>Plek</th><th>Wat klopt er niet</th><th>Wanneer</th><th></th></tr></thead><tbody>' +
+    lijst.map(function(c){
+      return '<tr style="'+(c.afgehandeld?'opacity:.5':'')+'"><td><a href="/plek?l='+encodeURIComponent(c.laag)+'&id='+encodeURIComponent(c.plek_id)+'" target="_blank">'+escapeHtml(c.plek_id)+'</a> <small>('+escapeHtml(c.laag)+')</small></td>'+
+        '<td>'+escapeHtml(c.wat||'geen toelichting')+'</td><td><small>'+escapeHtml(String(c.created_at||'').slice(0,16).replace('T',' '))+'</small></td>'+
+        '<td>'+(c.afgehandeld?'✓':'<button class="btn btn-ghost btn-sm" onclick="pcAf('+c.id+')">Afgehandeld</button>')+'</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+async function pcAf(id){
+  var r = await sb.rpc('admin_plek_check_af', { p_id: id });
+  if (r.error) return toast('❌ ' + r.error.message);
+  toast('Afgehandeld'); loadPlekken();
 }
 function renderPlekken(){
   var f = document.getElementById('pm-filter').value;
