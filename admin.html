@@ -1165,6 +1165,9 @@ textarea.setting-input{min-height:72px;resize:vertical;}
       <div class="section-header" style="margin-top:22px"><span class="section-title">⚠️ "Klopt niet" van bezoekers</span></div>
       <div class="info-box" style="margin-bottom:14px">Via de knop "Klopt dit nog?" op de pagina van een plek. Plekken uit OpenStreetMap pas je aan op openstreetmap.org (komt na de nachtelijke build op de kaart); gemelde plekken hierboven. Zet daarna op afgehandeld.</div>
       <div class="panel"><div id="pc-lijst"><div class="spinner"></div></div></div>
+      <div class="section-header" style="margin-top:22px"><span class="section-title">📷 Foto's en tips van bezoekers</span></div>
+      <div class="info-box" style="margin-bottom:14px">Via "Foto's en tips" op de pagina van een plek (edge function plek-bijdrage). De AI heeft ze al nagekeken op mensen, kentekens, woonhuizen en spam; wat de AI afkeurde wordt niet bewaard. Kijk zelf nog even en keur goed. Afwijzen of verbergen wist de foto of tekst meteen.</div>
+      <div class="panel"><div id="pb-lijst"><div class="spinner"></div></div></div>
     </div>
 
     <!-- ════ HERINNERINGEN ════ -->
@@ -1638,6 +1641,7 @@ async function loadPlekken(){
     statCard('Afgewezen of verborgen', n('afgewezen') + n('verborgen'), '', '');
   renderPlekken();
   loadPlekChecks();
+  loadPlekBijdragen();
 }
 async function loadPlekChecks(){
   var r = await sb.rpc('admin_plek_checks');
@@ -1658,6 +1662,44 @@ async function pcAf(id){
   var r = await sb.rpc('admin_plek_check_af', { p_id: id });
   if (r.error) return toast('❌ ' + r.error.message);
   toast('Afgehandeld'); loadPlekken();
+}
+var PB_REDEN = { persoon:'herkenbaar persoon', kenteken:'kenteken', woning:'woonhuis', past_niet:'past niet bij de plek', ongepast:'ongepast', kwaliteit:'te donker of onscherp', persoonsgegevens:'persoonsgegevens', reclame:'reclame', 'ai-fout':'AI niet bereikt' };
+async function pbFetch(body){
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s) { toast('Niet ingelogd'); return {}; }
+  var r = await fetch(SUPABASE_URL + '/functions/v1/plek-bijdrage', { method:'POST',
+    headers:{ 'Authorization':'Bearer '+s.access_token, 'Content-Type':'application/json', 'apikey':SUPABASE_ANON }, body: JSON.stringify(body) });
+  return r.json().catch(function(){ return {}; });
+}
+async function loadPlekBijdragen(){
+  var el = document.getElementById('pb-lijst');
+  var j = await pbFetch({ actie:'lijst' });
+  if (!j.ok) { el.innerHTML = '<div class="info-box warn">' + escapeHtml(j.fout || j.error || 'Laden mislukt') + '</div>'; return; }
+  var lijst = j.rijen || [];
+  var open = lijst.filter(function(x){ return x.status==='controleren'; }).length;
+  var b = document.getElementById('pm-badge'); if (b && open) { b.textContent = (Number(b.textContent)||0) + open; b.style.display = ''; }
+  if (!lijst.length) { el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:10px">Nog niets ingestuurd.</div>'; return; }
+  el.innerHTML = '<table class="data-table" style="width:100%"><thead><tr><th>Bijdrage</th><th>Plek</th><th>Status</th><th></th></tr></thead><tbody>' +
+    lijst.map(function(x){
+      var inhoud = x.soort==='foto'
+        ? (x.klein ? '<a href="'+escapeHtml(x.groot||x.klein)+'" target="_blank"><img src="'+escapeHtml(x.klein)+'" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:8px;display:block"></a>' : '📷 <small>(gewist)</small>')
+        : '💬 ' + (x.tekst ? escapeHtml(x.tekst) : '<small>(gewist)</small>');
+      var st = x.status==='controleren' ? '<strong>Na te kijken</strong>' : x.status==='actief' ? 'Staat erop' : x.status==='afgewezen' ? 'Afgewezen' : 'Verborgen';
+      if (x.ai_reden) st += '<br><small style="color:var(--muted)">AI: '+escapeHtml(PB_REDEN[x.ai_reden]||x.ai_reden)+'</small>';
+      var knoppen = x.status==='controleren'
+        ? '<button class="btn btn-sm" onclick="pbActie(\'goedkeuren\','+x.id+')">✅ Goedkeuren</button> <button class="btn btn-ghost btn-sm" onclick="pbActie(\'afwijzen\','+x.id+')">Afwijzen</button>'
+        : x.status==='actief' ? '<button class="btn btn-ghost btn-sm" onclick="pbActie(\'verbergen\','+x.id+')">Verbergen</button>' : '';
+      return '<tr style="'+(x.status==='afgewezen'||x.status==='verborgen'?'opacity:.5':'')+'"><td>'+inhoud+'</td>'+
+        '<td><a href="/plek?l='+encodeURIComponent(x.laag)+'&id='+encodeURIComponent(x.plek_id)+'" target="_blank">'+escapeHtml(x.plek_id)+'</a> <small>('+escapeHtml(x.laag)+')</small><br><small>'+escapeHtml(String(x.created_at||'').slice(0,16).replace('T',' '))+'</small></td>'+
+        '<td>'+st+'</td><td style="white-space:nowrap">'+knoppen+'</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+async function pbActie(actie, id){
+  if (actie!=='goedkeuren' && !confirm(actie==='afwijzen' ? 'Afwijzen? De foto of tekst wordt gewist.' : 'Verbergen? De foto of tekst wordt gewist.')) return;
+  var j = await pbFetch({ actie: actie, id: id });
+  if (!j.ok) return toast('❌ ' + (j.fout || j.error || 'mislukt'));
+  toast(actie==='goedkeuren' ? '✅ Staat op de pagina' : actie==='afwijzen' ? 'Afgewezen en gewist' : 'Verborgen en gewist');
+  loadPlekken();
 }
 function renderPlekken(){
   var f = document.getElementById('pm-filter').value;

@@ -41,6 +41,25 @@
   .pl-check form { margin-top: 12px; }
   .pl-check textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; margin: 0 0 10px; background: #FFFFFF; }
   .pl-check textarea:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
+  .pl-bij { margin: 24px 0 0; }
+  .pl-bij h2 { font-size: 19px; margin: 0 0 10px; }
+  .pl-fotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+  .pl-fotos a { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #EEF3EC; }
+  .pl-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pl-tips { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+  .pl-tips li { padding: 12px 14px; border: 1.5px solid #E3E8E0; border-radius: 12px; background: #FFFFFF; font-size: 15px; }
+  .pl-tips small { display: block; margin-top: 4px; color: #525C56; font-size: 13px; }
+  .pl-bij__leeg { margin: 0 0 12px; font-size: 15px; color: #3F4A43; }
+  .pl-bij__info { margin: 10px 0 0; font-size: 13px; color: #525C56; }
+  .pl-bij__status { margin: 10px 0 0; font-size: 15px; font-weight: 600; }
+  .pl-bij__status:empty { display: none; }
+  .pl-bij form { margin: 12px 0 0; padding: 14px; border-radius: 14px; background: var(--yg-land, #EEF3EC); }
+  .pl-bij form img { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; margin: 0 0 10px; }
+  .pl-bij textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; margin: 0 0 10px; background: #FFFFFF; }
+  .pl-bij textarea:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
+  .pl-bij__akkoord { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; margin: 0 0 12px; font-size: 14px; }
+  .pl-bij__akkoord input { width: 20px; height: 20px; margin: 1px 0 0; }
+  .pl-bij label.yg-btn:focus-within { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -72,21 +91,25 @@
       opKaart: 'Bekijk op de kaart', bronOsm: 'Gegevens: © OpenStreetMap-bijdragers (ODbL).', osmFix: 'Klopt er iets niet? Pas het aan op OpenStreetMap',
       bronMelding: 'Aangemeld via YardiGo.', meld: 'Mis je hier iets of klopt er iets niet? Laat het ons weten',
       check: 'Klopt dit nog?', checkJa: 'Ja, klopt', checkNee: 'Nee, klopt niet', checkLaatst: 'Laatst bevestigd op {d}.', checkNooit: 'Nog door niemand gecheckt. Ben je er geweest?', checkWat: 'Wat klopt er niet? Bijvoorbeeld: bestaat niet meer, andere tijden.', checkStuur: 'Versturen', checkDank: 'Dank je! Zo blijft de kaart kloppen.', checkDankNee: 'Dank je! We kijken ernaar.', checkFout: 'Dat lukte niet. Probeer het later nog eens.',
+      bij: "Foto's en tips", bijLeeg: "Nog geen foto's of tips. Ben je er geweest? Help anderen op weg.", fotoKnop: "📷 Foto toevoegen", tipKnop: "💬 Tip geven", bijInfo: "Foto's en tips worden eerst gecontroleerd en staan er daarna op.", fotoAlt: "Foto van {n}, gemaakt door een bezoeker", akkoord: "Ik heb deze foto zelf gemaakt. Er staan geen herkenbare mensen, kentekens of huisnummers op. YardiGo mag hem op deze pagina tonen.", tipPh: "Bijvoorbeeld: veel kinderboeken, of: parkeren kan om de hoek.", sturen: "Versturen", annuleren: "Annuleren", bezig: "Even controleren…", fotoLezen: "Deze foto kunnen we niet lezen. Probeer een andere (jpg of png).", dankFoto: "Dank je! We controleren je foto, daarna staat hij hier.", dankTip: "Dank je! We controleren je tip, daarna staat hij hier.", f_druk: "Er komt nu veel binnen. Probeer het later nog eens.", f_ongeldig: "Dat lukte niet. Probeer het later nog eens.", f_persoon: "Er staat iemand herkenbaar op de foto. Kies een foto zonder mensen.", f_kenteken: "Er staat een leesbaar kenteken op. Kies een andere foto.", f_woning: "De foto laat vooral een woonhuis zien. Fotografeer de plek zelf.", f_past_niet_foto: "De foto lijkt niet bij deze plek te passen.", f_past_niet_tip: "Deze tip lijkt niet over deze plek te gaan.", f_ongepast: "Dit kunnen we niet plaatsen.", f_kwaliteit: "De foto is te donker of onscherp. Probeer een andere.", f_persoonsgegevens: "Haal telefoonnummers, e-mailadressen en namen weg en probeer het opnieuw.", f_reclame: "Reclame of links naar iets anders kunnen we niet plaatsen.",
       weg: 'Deze plek staat niet (meer) op de kaart.', fout: 'Laden lukte niet. Probeer het later nog eens.' },
     en: { terug: 'Back to the map', laden: 'Loading…', adres: 'Address', open: 'Open', markt: 'Market', teKoop: 'For sale', ookAutomaat: 'Also a vending machine', website: 'Website',
       opKaart: 'View on the map', bronOsm: 'Data: © OpenStreetMap contributors (ODbL).', osmFix: 'Something wrong? Fix it on OpenStreetMap',
       bronMelding: 'Added via YardiGo.', meld: 'Missing something or is something wrong? Let us know',
       check: 'Is this still right?', checkJa: 'Yes, correct', checkNee: 'No, something is wrong', checkLaatst: 'Last confirmed on {d}.', checkNooit: 'Nobody has checked this yet. Have you been there?', checkWat: 'What is wrong? For example: no longer there, different hours.', checkStuur: 'Send', checkDank: 'Thank you! This keeps the map accurate.', checkDankNee: 'Thank you! We will look into it.', checkFout: 'That did not work. Please try again later.',
+      bij: "Photos and tips", bijLeeg: "No photos or tips yet. Have you been there? Help others find their way.", fotoKnop: "📷 Add a photo", tipKnop: "💬 Give a tip", bijInfo: "Photos and tips are checked first and appear here afterwards.", fotoAlt: "Photo of {n}, taken by a visitor", akkoord: "I took this photo myself. No recognizable people, license plates or house numbers are visible. YardiGo may show it on this page.", tipPh: "For example: lots of children's books, or: parking around the corner.", sturen: "Send", annuleren: "Cancel", bezig: "Checking…", fotoLezen: "We cannot read this photo. Please try another one (jpg or png).", dankFoto: "Thank you! We will check your photo, then it will appear here.", dankTip: "Thank you! We will check your tip, then it will appear here.", f_druk: "Lots of submissions right now. Please try again later.", f_ongeldig: "That did not work. Please try again later.", f_persoon: "Someone is recognizable in the photo. Please choose a photo without people.", f_kenteken: "A license plate is readable. Please choose another photo.", f_woning: "The photo mainly shows a private home. Please photograph the place itself.", f_past_niet_foto: "The photo does not seem to match this place.", f_past_niet_tip: "This tip does not seem to be about this place.", f_ongepast: "We cannot publish this.", f_kwaliteit: "The photo is too dark or blurry. Please try another one.", f_persoonsgegevens: "Please remove phone numbers, e-mail addresses and names, then try again.", f_reclame: "We cannot publish ads or links to something else.",
       weg: 'This place is not on the map (anymore).', fout: 'Loading failed. Please try again later.' },
     fr: { terug: 'Retour à la carte', laden: 'Chargement…', adres: 'Adresse', open: 'Ouvert', markt: 'Marché', teKoop: 'En vente', ookAutomaat: 'Aussi un distributeur', website: 'Site web',
       opKaart: 'Voir sur la carte', bronOsm: 'Données : © contributeurs OpenStreetMap (ODbL).', osmFix: 'Une erreur ? Corrigez-la sur OpenStreetMap',
       bronMelding: 'Ajouté via YardiGo.', meld: 'Il manque quelque chose ou une erreur ? Dites-le-nous',
       check: 'Est-ce toujours exact ?', checkJa: 'Oui, c’est exact', checkNee: 'Non, ce n’est pas exact', checkLaatst: 'Dernière confirmation le {d}.', checkNooit: 'Personne n’a encore vérifié. Vous y êtes allé ?', checkWat: 'Qu’est-ce qui n’est pas exact ? Par exemple : n’existe plus, autres horaires.', checkStuur: 'Envoyer', checkDank: 'Merci ! La carte reste ainsi à jour.', checkDankNee: 'Merci ! Nous allons vérifier.', checkFout: 'Cela n’a pas fonctionné. Réessayez plus tard.',
+      bij: "Photos et conseils", bijLeeg: "Pas encore de photos ni de conseils. Vous y êtes allé ? Aidez les autres.", fotoKnop: "📷 Ajouter une photo", tipKnop: "💬 Donner un conseil", bijInfo: "Les photos et conseils sont d’abord vérifiés, puis publiés ici.", fotoAlt: "Photo de {n}, prise par un visiteur", akkoord: "J’ai pris cette photo moi-même. Aucune personne reconnaissable, plaque d’immatriculation ou numéro de maison n’est visible. YardiGo peut l’afficher sur cette page.", tipPh: "Par exemple : beaucoup de livres pour enfants, ou : parking juste à côté.", sturen: "Envoyer", annuleren: "Annuler", bezig: "Vérification…", fotoLezen: "Nous ne pouvons pas lire cette photo. Essayez-en une autre (jpg ou png).", dankFoto: "Merci ! Nous vérifions votre photo, puis elle apparaîtra ici.", dankTip: "Merci ! Nous vérifions votre conseil, puis il apparaîtra ici.", f_druk: "Beaucoup d’envois en ce moment. Réessayez plus tard.", f_ongeldig: "Cela n’a pas fonctionné. Réessayez plus tard.", f_persoon: "Une personne est reconnaissable sur la photo. Choisissez une photo sans personnes.", f_kenteken: "Une plaque d’immatriculation est lisible. Choisissez une autre photo.", f_woning: "La photo montre surtout une maison privée. Photographiez le lieu lui-même.", f_past_niet_foto: "La photo ne semble pas correspondre à ce lieu.", f_past_niet_tip: "Ce conseil ne semble pas concerner ce lieu.", f_ongepast: "Nous ne pouvons pas publier ceci.", f_kwaliteit: "La photo est trop sombre ou floue. Essayez-en une autre.", f_persoonsgegevens: "Retirez les numéros de téléphone, adresses e-mail et noms, puis réessayez.", f_reclame: "Nous ne publions pas de publicité ni de liens vers autre chose.",
       weg: 'Ce lieu n’est pas (plus) sur la carte.', fout: 'Le chargement a échoué. Réessayez plus tard.' },
     de: { terug: 'Zurück zur Karte', laden: 'Laden…', adres: 'Adresse', open: 'Geöffnet', markt: 'Markt', teKoop: 'Zu kaufen', ookAutomaat: 'Auch ein Automat', website: 'Website',
       opKaart: 'Auf der Karte ansehen', bronOsm: 'Daten: © OpenStreetMap-Mitwirkende (ODbL).', osmFix: 'Stimmt etwas nicht? Korrigiere es bei OpenStreetMap',
       bronMelding: 'Über YardiGo gemeldet.', meld: 'Fehlt etwas oder stimmt etwas nicht? Sag uns Bescheid',
       check: 'Stimmt das noch?', checkJa: 'Ja, stimmt', checkNee: 'Nein, stimmt nicht', checkLaatst: 'Zuletzt bestätigt am {d}.', checkNooit: 'Noch von niemandem geprüft. Warst du schon dort?', checkWat: 'Was stimmt nicht? Zum Beispiel: gibt es nicht mehr, andere Zeiten.', checkStuur: 'Senden', checkDank: 'Danke! So bleibt die Karte aktuell.', checkDankNee: 'Danke! Wir schauen es uns an.', checkFout: 'Das hat nicht geklappt. Bitte versuche es später noch einmal.',
+      bij: "Fotos und Tipps", bijLeeg: "Noch keine Fotos oder Tipps. Warst du schon dort? Hilf anderen weiter.", fotoKnop: "📷 Foto hinzufügen", tipKnop: "💬 Tipp geben", bijInfo: "Fotos und Tipps werden zuerst geprüft und erscheinen danach hier.", fotoAlt: "Foto von {n}, aufgenommen von einem Besucher", akkoord: "Ich habe dieses Foto selbst gemacht. Es sind keine erkennbaren Personen, Kennzeichen oder Hausnummern zu sehen. YardiGo darf es auf dieser Seite zeigen.", tipPh: "Zum Beispiel: viele Kinderbücher, oder: Parken um die Ecke.", sturen: "Senden", annuleren: "Abbrechen", bezig: "Wird geprüft…", fotoLezen: "Dieses Foto können wir nicht lesen. Versuche ein anderes (jpg oder png).", dankFoto: "Danke! Wir prüfen dein Foto, danach erscheint es hier.", dankTip: "Danke! Wir prüfen deinen Tipp, danach erscheint er hier.", f_druk: "Gerade kommt viel herein. Bitte versuche es später noch einmal.", f_ongeldig: "Das hat nicht geklappt. Bitte versuche es später noch einmal.", f_persoon: "Auf dem Foto ist jemand erkennbar. Wähle ein Foto ohne Personen.", f_kenteken: "Ein Kennzeichen ist lesbar. Wähle ein anderes Foto.", f_woning: "Das Foto zeigt vor allem ein Wohnhaus. Fotografiere den Ort selbst.", f_past_niet_foto: "Das Foto scheint nicht zu diesem Ort zu passen.", f_past_niet_tip: "Dieser Tipp scheint nicht zu diesem Ort zu gehören.", f_ongepast: "Das können wir nicht veröffentlichen.", f_kwaliteit: "Das Foto ist zu dunkel oder unscharf. Versuche ein anderes.", f_persoonsgegevens: "Entferne Telefonnummern, E-Mail-Adressen und Namen und versuche es erneut.", f_reclame: "Werbung oder Links zu etwas anderem können wir nicht veröffentlichen.",
       weg: 'Dieser Ort ist nicht (mehr) auf der Karte.', fout: 'Laden hat nicht geklappt. Bitte versuche es später noch einmal.' }
   };
   function tt(k) { var l = window.YG && YG.taal; return (T[l] || T.nl)[k] || T.nl[k]; }
@@ -133,6 +156,98 @@
       f.addEventListener('submit', function (ev) { ev.preventDefault(); f.querySelector('button').disabled = true; stuur(false, f.querySelector('textarea').value); });
     });
   }
+  // Foto's en tips van bezoekers. Alles gaat via de edge function plek-bijdrage:
+  // AI-check, dan pas zichtbaar als Christian het goedkeurt. De foto wordt hier
+  // verkleind en opnieuw als JPEG gemaakt (canvas), zodat EXIF en GPS er niet meer in zitten.
+  var FN = 'https://fwehqudhwzcnkcuypuqw.supabase.co/functions/v1/plek-bijdrage';
+  var FOTO_URL = 'https://fwehqudhwzcnkcuypuqw.supabase.co/storage/v1/object/public/plek-fotos/';
+  function verklein(img, max, kwaliteit) {
+    var s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    var c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', kwaliteit);
+  }
+  function laadFoto(bestand) {
+    return new Promise(function (ok, fout) {
+      var url = URL.createObjectURL(bestand), img = new Image();
+      img.onload = function () {
+        try { ok({ groot: verklein(img, 1280, 0.82), klein: verklein(img, 480, 0.75) }); } catch (e) { fout(e); }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); fout(new Error('lezen')); };
+      img.src = url;
+    });
+  }
+  function bijdrageBlok(el, laag, id, titel) {
+    var E = window.YGKaart.esc;
+    function maand(d) { return new Date(d).toLocaleDateString(YG.taal === 'nl' ? 'nl-NL' : YG.taal, { month: 'long', year: 'numeric' }); }
+    el.innerHTML = '<h2>' + E(tt('bij')) + '</h2><div data-bij-lijst></div>' +
+      '<div class="yg-btns" data-bij-knoppen>' +
+        '<label class="yg-btn yg-btn--outline">' + E(tt('fotoKnop')) + '<input class="yg-sr" type="file" accept="image/*" data-bij-foto></label>' +
+        '<button type="button" class="yg-btn yg-btn--outline" data-bij-tip>' + E(tt('tipKnop')) + '</button></div>' +
+      '<div data-bij-form></div><p class="pl-bij__status" data-bij-status aria-live="polite"></p>' +
+      '<p class="pl-bij__info">' + E(tt('bijInfo')) + '</p>';
+    var lijst = el.querySelector('[data-bij-lijst]'), plek = el.querySelector('[data-bij-form]'), status = el.querySelector('[data-bij-status]');
+    function zeg(t) { status.textContent = t || ''; }
+    rpc('get_plek_bijdragen', { p_plek: id }).then(function (rijen) {
+      var fotos = rijen.filter(function (r) { return r.soort === 'foto' && r.pad; }), tips = rijen.filter(function (r) { return r.soort === 'tip' && r.tekst; });
+      if (!fotos.length && !tips.length) { lijst.innerHTML = '<p class="pl-bij__leeg">' + E(tt('bijLeeg')) + '</p>'; return; }
+      var alt = tt('fotoAlt').replace('{n}', titel);
+      lijst.innerHTML =
+        (fotos.length ? '<div class="pl-fotos">' + fotos.map(function (f) {
+          return '<a href="' + E(FOTO_URL + f.pad + '.jpg') + '" target="_blank" rel="noopener"><img src="' + E(FOTO_URL + f.pad + '_k.jpg') + '" alt="' + E(alt) + '" loading="lazy" width="480" height="480"></a>';
+        }).join('') + '</div>' : '') +
+        (tips.length ? '<ul class="pl-tips">' + tips.map(function (t) {
+          return '<li>' + E(t.tekst) + '<small>' + E(maand(t.created_at)) + '</small></li>';
+        }).join('') + '</ul>' : '');
+    }).catch(function () { lijst.innerHTML = ''; });
+
+    function stuur(body, dank, soort) {
+      zeg(tt('bezig'));
+      var knop = plek.querySelector('button[type=submit]'); if (knop) knop.disabled = true;
+      body.plek = id; body.laag = laag;
+      return fetch(FN, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) { plek.innerHTML = ''; zeg(tt(dank)); return; }
+          var f = (j && j.fout) || 'ongeldig';
+          zeg(tt(f === 'past_niet' ? 'f_past_niet_' + soort : 'f_' + f) || tt('f_ongeldig'));
+          if (knop) knop.disabled = false;
+        })
+        .catch(function () { zeg(tt('f_ongeldig')); if (knop) knop.disabled = false; });
+    }
+    function annuleerKnop() { return '<button type="button" class="yg-btn yg-btn--outline" data-bij-weg>' + E(tt('annuleren')) + '</button>'; }
+
+    el.querySelector('[data-bij-foto]').addEventListener('change', function (e) {
+      var bestand = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!bestand) return;
+      zeg('');
+      laadFoto(bestand).then(function (foto) {
+        plek.innerHTML = '<form><img src="' + foto.klein + '" alt="">' +
+          '<label class="pl-bij__akkoord"><input type="checkbox" required data-bij-akkoord><span>' + E(tt('akkoord')) + '</span></label>' +
+          '<div class="yg-btns"><button type="submit" class="yg-btn yg-btn--primary">' + E(tt('sturen')) + '</button>' + annuleerKnop() + '</div></form>';
+        plek.querySelector('form').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          stuur({ actie: 'foto', groot: foto.groot, klein: foto.klein, akkoord: plek.querySelector('[data-bij-akkoord]').checked }, 'dankFoto', 'foto');
+        });
+        plek.querySelector('[data-bij-akkoord]').focus();
+      }).catch(function () { zeg(tt('fotoLezen')); });
+    });
+    el.querySelector('[data-bij-tip]').addEventListener('click', function () {
+      zeg('');
+      plek.innerHTML = '<form><label class="yg-sr" for="bij-tip">' + E(tt('tipKnop')) + '</label>' +
+        '<textarea id="bij-tip" rows="3" minlength="8" maxlength="300" required placeholder="' + E(tt('tipPh')) + '"></textarea>' +
+        '<div class="yg-btns"><button type="submit" class="yg-btn yg-btn--primary">' + E(tt('sturen')) + '</button>' + annuleerKnop() + '</div></form>';
+      plek.querySelector('form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        stuur({ actie: 'tip', tekst: plek.querySelector('textarea').value }, 'dankTip', 'tip');
+      });
+      plek.querySelector('textarea').focus();
+    });
+    plek.addEventListener('click', function (e) { if (e.target.closest('[data-bij-weg]')) { plek.innerHTML = ''; zeg(''); } });
+  }
   var MELD_SOORT = { weekmarkt: 'markt', boer: 'winkel', ruilkast: 'minibieb', kringloop: 'kringloop' };
 
   function start() {
@@ -174,6 +289,7 @@
         '<div class="yg-btns">' + K.routeKnop(stop) +
           '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + E(YG.t('act.route')) + '</a>' +
           '<a class="yg-btn yg-btn--outline" href="' + E(opKaart) + '">' + E(tt('opKaart')) + '</a></div>' +
+        '<section class="pl-bij" id="bijdragen"></section>' +
         '<section class="pl-check" id="check" aria-live="polite"></section>' +
         '<div class="pl-bron">' +
           (p.eigen ? '<p>' + E(tt('bronMelding')) + '</p>'
@@ -181,6 +297,7 @@
           '<p><a href="/plek-aanmelden?soort=' + (winkel ? 'kringloop' : p.soort) + '">' + E(tt('meld')) + '</a></p>' +
         '</div>'
       );
+      bijdrageBlok(document.getElementById('bijdragen'), laag, id, titel);
       checkBlok(document.getElementById('check'), laag, id);
       var map = K.maakKaart(document.getElementById('kaart'), { stil: true }).map;
       map.setView([p.lat, p.lng], 16);

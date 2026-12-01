@@ -48,7 +48,7 @@ async function isAuthorized(req: Request, sb: any): Promise<{ ok: boolean; via?:
   return { ok: true, via: 'admin' };
 }
 
-// Nieuwe aanmeldingen en "klopt niet"-checks naar de beheerder (Telegram), in
+// Nieuwe aanmeldingen, "klopt niet"-checks en foto's/tips (plek-bijdrage) naar de beheerder (Telegram), in
 // één bericht. Niets nieuw: geen bericht.
 async function meld(sb: any): Promise<number> {
   const token = Deno.env.get('TELEGRAM_BOT_TOKEN') ?? '';
@@ -58,14 +58,20 @@ async function meld(sb: any): Promise<number> {
     .is('gemeld_at', null).order('created_at').limit(20);
   const c = await sb.from('plek_checks').select('id, plek_id, laag, wat')
     .eq('klopt', false).is('gemeld_at', null).order('created_at').limit(20);
-  const rij = r.data || [], nee = c.data || [];
-  if (!rij.length && !nee.length) return 0;
+  const b = await sb.from('plek_bijdragen').select('id, plek_id, laag, soort, tekst, ai_reden')
+    .eq('status', 'controleren').is('gemeld_at', null).order('created_at').limit(20);
+  const rij = r.data || [], nee = c.data || [], bij = b.data || [];
+  if (!rij.length && !nee.length && !bij.length) return 0;
+  const link = (x: any) => `<a href="https://yardigo.nl/plek?l=${encodeURIComponent(x.laag)}&amp;id=${encodeURIComponent(x.plek_id)}">${esc(x.plek_id)}</a>`;
   const delen: string[] = [];
   if (rij.length) delen.push(`📍 <b>${rij.length} nieuwe plek-aanmelding${rij.length > 1 ? 'en' : ''}</b>\n` +
     rij.map((m: any) => `• ${SOORT[m.soort] || esc(m.soort)}: ${esc(m.naam || '(geen naam)')} – ${esc([m.adres, m.plaats].filter(Boolean).join(', '))}` +
       (m.openingstijden ? ` (${esc(m.openingstijden)})` : '')).join('\n'));
   if (nee.length) delen.push(`⚠️ <b>${nee.length}× "klopt niet"</b>\n` +
-    nee.map((k: any) => `• <a href="https://yardigo.nl/plek?l=${encodeURIComponent(k.laag)}&amp;id=${encodeURIComponent(k.plek_id)}">${esc(k.plek_id)}</a> (${esc(k.laag)}): ${esc(k.wat || 'geen toelichting')}`).join('\n'));
+    nee.map((k: any) => `• ${link(k)} (${esc(k.laag)}): ${esc(k.wat || 'geen toelichting')}`).join('\n'));
+  if (bij.length) delen.push(`📷 <b>${bij.length} nieuwe foto/tip${bij.length > 1 ? 's' : ''} om te controleren</b>\n` +
+    bij.map((x: any) => `• ${x.soort === 'foto' ? '📷 Foto' : '💬 Tip'} bij ${link(x)}` + (x.tekst ? `: ${esc(x.tekst)}` : '') +
+      (x.ai_reden === 'ai-fout' ? ' (AI niet bereikt, extra goed kijken)' : '')).join('\n'));
   const tekst = delen.join('\n\n') + '\n\nBekijken: yardigo.nl/admin → 📍 Plekken';
   const t = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -75,7 +81,8 @@ async function meld(sb: any): Promise<number> {
   const nu = new Date().toISOString();
   if (rij.length) await sb.from('plek_meldingen').update({ gemeld_at: nu }).in('id', rij.map((m: any) => m.id));
   if (nee.length) await sb.from('plek_checks').update({ gemeld_at: nu }).in('id', nee.map((k: any) => k.id));
-  return rij.length + nee.length;
+  if (bij.length) await sb.from('plek_bijdragen').update({ gemeld_at: nu }).in('id', bij.map((x: any) => x.id));
+  return rij.length + nee.length + bij.length;
 }
 
 // Beheer vanuit /admin.
