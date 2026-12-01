@@ -81,7 +81,9 @@ async function isAfficheVanEvent(key: string, img: { data: string; media_type: s
       method: 'POST', signal: AbortSignal.timeout(30000),
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-haiku-5-5', max_tokens: 100,
+        // Haiku 5.5 denkt standaard eerst na (adaptive thinking); dat telt mee in
+        // max_tokens. Met 100 bleef het antwoord leeg (geen affiches sinds 19 okt).
+        model: 'claude-haiku-5-5', max_tokens: 1024, output_config: { effort: 'low' },
         messages: [{ role: 'user', content: [
           { type: 'image', source: { type: 'base64', media_type: img.media_type, data: img.data } },
           { type: 'text', text: `Is dit de affiche of flyer van dit evenement: "${ev.titel}" op ${ev.datum}${ev.plaats ? ' in ' + ev.plaats : ''}? ` +
@@ -90,11 +92,12 @@ async function isAfficheVanEvent(key: string, img: { data: string; media_type: s
         ] }],
       }),
     });
-    if (!r.ok) return false;
+    if (!r.ok) { console.error('affiche-ai http', r.status); return false; }
     const j = await r.json();
     const txt = (j?.content || []).map((b: any) => b?.text || '').join('');
+    if (!txt) console.error('affiche-ai leeg', j?.stop_reason);
     return /"affiche"\s*:\s*true/.test(txt);
-  } catch { return false; }
+  } catch (e) { console.error('affiche-ai fout', String(e)); return false; }
 }
 
 // Zoek op de pagina van de organisator naar de affiche van dit event.
