@@ -47,6 +47,16 @@
   .pm-melding--ok { background: #EAF5EE; color: #1F4A2D; }
   .pm-melding--fout { background: #FBEEEE; color: #7A2222; }
   .pm-klein { font-size: 13px; color: #525C56; }
+  .pm-tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 22px; }
+  @media (min-width: 640px) { .pm-tegels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pm-tegel { display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1.5px solid #E3E8E0; border-radius: 14px; background: #FFFFFF; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .pm-tegel:hover { border-color: var(--yg-forest, #3A6B4A); transform: translateY(-2px); }
+  .pm-tegel:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 2px; }
+  .pm-tegel img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .pm-tegel strong { display: block; padding: 10px 12px 2px; font-size: 15px; line-height: 1.25; }
+  .pm-tegel small { display: block; padding: 0 12px 12px; font-size: 13px; color: #525C56; line-height: 1.35; }
+  .pm-kies-kop { font-size: 19px; margin: 0 0 12px; }
+  .pm-terug { background: none; border: 0; padding: 0; margin: 0 0 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--yg-forest, #3A6B4A); cursor: pointer; text-decoration: underline; }
   .pm-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
@@ -71,7 +81,22 @@
 
   <p id="melding" class="pm-melding" role="status" hidden></p>
 
+  <section id="kies" aria-labelledby="kies-kop" hidden>
+    <h2 class="pm-kies-kop" id="kies-kop" data-pm="kiesKop">Wat wil je aanmelden?</h2>
+    <div class="pm-tegels">
+      <button type="button" class="pm-tegel" data-soort="kringloop"><img src="/site/img/sfeer/plek-kringloop.svg" alt="" width="800" height="600"><strong data-pm="t_kringloop"></strong><small data-pm="kringloopUit"></small></button>
+      <button type="button" class="pm-tegel" data-soort="vintage"><img src="/site/img/sfeer/plek-vintage.svg" alt="" width="800" height="600"><strong data-pm="t_vintage"></strong><small data-pm="vintageUit"></small></button>
+      <button type="button" class="pm-tegel" data-soort="markt"><img src="/site/img/sfeer/plek-weekmarkt.svg" alt="" width="800" height="600"><strong data-pm="t_markt"></strong><small data-pm="marktUit"></small></button>
+      <button type="button" class="pm-tegel" data-soort="winkel"><img src="/site/img/sfeer/plek-boer.svg" alt="" width="800" height="600"><strong data-pm="t_winkel"></strong><small data-pm="winkelUit"></small></button>
+      <button type="button" class="pm-tegel" data-soort="automaat"><img src="/site/img/sfeer/plek-automaat.svg" alt="" width="800" height="600"><strong data-pm="t_automaat"></strong><small data-pm="automaatUit"></small></button>
+      <button type="button" class="pm-tegel" data-soort="minibieb"><img src="/site/img/sfeer/plek-minibieb.svg" alt="" width="800" height="600"><strong data-pm="t_minibieb"></strong><small data-pm="minibiebUit"></small></button>
+      <button type="button" class="pm-tegel" data-soort="weggeefkast"><img src="/site/img/sfeer/plek-weggeefkast.svg" alt="" width="800" height="600"><strong data-pm="t_weggeefkast"></strong><small data-pm="weggeefkastUit"></small></button>
+      <a class="pm-tegel" href="/oliebollen/aanmelden"><img src="/site/img/sfeer/plek-oliebollen.svg" alt="" width="800" height="600"><strong data-pm="t_kraam"></strong><small data-pm="kraamUit"></small></a>
+    </div>
+  </section>
+
   <form id="form" class="pm-card" novalidate>
+    <button type="button" class="pm-terug" id="terug" data-pm="terug">‹ Andere keuze</button>
     <fieldset class="pm-soort">
       <legend data-pm="soort">Wat voor plek is het? *</legend>
       <div class="pm-keuzes" id="keuzes">
@@ -81,6 +106,7 @@
         <label class="pm-keuze"><input type="radio" name="soort" value="minibieb"><span><span class="yg-mark yg-mark--ruilkast"></span><span data-i18n="plek.minibieb">Minibieb</span></span></label>
         <label class="pm-keuze"><input type="radio" name="soort" value="weggeefkast"><span><span class="yg-mark yg-mark--ruilkast"></span><span data-i18n="plek.weggeefkast">Weggeefkastje</span></span></label>
         <label class="pm-keuze"><input type="radio" name="soort" value="kringloop"><span><span class="yg-mark yg-mark--winkel"></span><span data-pm="kringloop">Kringloopwinkel</span></span></label>
+        <label class="pm-keuze"><input type="radio" name="soort" value="vintage"><span><span class="yg-mark yg-mark--winkel"></span><span data-pm="vintage">Tweedehands of vintage</span></span></label>
       </div>
     </fieldset>
     <label class="pm-veld"><span><span data-pm="naam">Naam</span> <small data-pm="naamUitleg">(als die er is)</small></span><input id="naam" maxlength="80" autocomplete="organization"></label>
@@ -115,6 +141,7 @@
   // Teksten van deze pagina in vier talen (site.js kiest de taal). Geen em-dashes.
   var T = {
     nl: {
+      kiesKop: 'Wat wil je aanmelden?', terug: '‹ Andere keuze', vintage: 'Tweedehands of vintage', t_kringloop: 'Kringloopwinkel', kringloopUit: 'Kringloop, ressourcerie of goede-doelenwinkel', t_vintage: 'Tweedehands of vintage', vintageUit: 'Vintage, antiek, brocante of tweedehandskleding', t_markt: 'Weekmarkt', marktUit: 'Elke week op dezelfde dag', t_winkel: 'Van de boer', winkelUit: 'Boerderijwinkel of verkoop aan huis', t_automaat: 'Automaat', automaatUit: 'Eieren, zuivel of groente uit de automaat', t_minibieb: 'Minibieb', minibiebUit: 'Boekenkastje: neem een boek, breng een boek', t_weggeefkast: 'Weggeefkast', weggeefkastUit: 'Spullen die je gratis mag meenemen', t_kraam: 'Oliebollenkraam', kraamUit: 'Kraam in de winter, met standplaats en data',
       kop: 'Mis je een plek op de kaart?', lede: 'Meld hem gratis aan. We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart.',
       soort: 'Wat voor plek is het? *', kringloop: 'Kringloopwinkel', naam: 'Naam', naamUitleg: '(als die er is)', adres: 'Straat en huisnummer *', plaats: 'Plaats *',
       land: 'Land', nl: 'Nederland', be: 'België', de: 'Duitsland', tijden: 'Openingstijden', marktdag: 'Marktdag en tijden', tijdenVb: 'ma-za 9:00-18:00', marktVb: 'zaterdag 9:00-13:00',
@@ -127,6 +154,7 @@
       onbekend: 'onbekende fout', titel: 'Plek aanmelden'
     },
     en: {
+      kiesKop: 'What would you like to add?', terug: '‹ Choose something else', vintage: 'Second-hand or vintage', t_kringloop: 'Thrift store', kringloopUit: 'Thrift store, charity shop or reuse centre', t_vintage: 'Second-hand or vintage', vintageUit: 'Vintage, antiques, brocante or second-hand clothing', t_markt: 'Weekly market', marktUit: 'Same day every week', t_winkel: 'Farm shop', winkelUit: 'Farm shop or sales at the farm gate', t_automaat: 'Vending machine', automaatUit: 'Eggs, dairy or vegetables from a machine', t_minibieb: 'Little free library', minibiebUit: 'Take a book, leave a book', t_weggeefkast: 'Give-away box', weggeefkastUit: 'Things you can take for free', t_kraam: 'Oliebollen stall', kraamUit: 'Winter stall, with pitch and dates',
       kop: 'Missing a place on the map?', lede: 'Add it for free. We check your submission and usually put the place on the map within a few days.',
       soort: 'What kind of place is it? *', kringloop: 'Thrift store', naam: 'Name', naamUitleg: '(if it has one)', adres: 'Street and number *', plaats: 'Town *',
       land: 'Country', nl: 'Netherlands', be: 'Belgium', de: 'Germany', tijden: 'Opening hours', marktdag: 'Market day and hours', tijdenVb: 'Mon-Sat 9:00-18:00', marktVb: 'Saturday 9:00-13:00',
@@ -139,6 +167,7 @@
       onbekend: 'unknown error', titel: 'Add a place'
     },
     fr: {
+      kiesKop: 'Que souhaitez-vous signaler ?', terug: '‹ Autre choix', vintage: 'Seconde main ou vintage', t_kringloop: 'Ressourcerie', kringloopUit: 'Ressourcerie, recyclerie ou boutique solidaire', t_vintage: 'Seconde main ou vintage', vintageUit: 'Vintage, antiquités, brocante ou vêtements de seconde main', t_markt: 'Marché hebdomadaire', marktUit: 'Chaque semaine le même jour', t_winkel: 'À la ferme', winkelUit: 'Magasin à la ferme ou vente directe', t_automaat: 'Distributeur', automaatUit: 'Œufs, produits laitiers ou légumes en distributeur', t_minibieb: 'Boîte à livres', minibiebUit: 'Prenez un livre, déposez un livre', t_weggeefkast: 'Boîte à dons', weggeefkastUit: 'Des objets à emporter gratuitement', t_kraam: 'Stand d’oliebollen', kraamUit: 'Stand d’hiver, avec emplacement et dates',
       kop: 'Il manque un lieu sur la carte ?', lede: 'Signalez-le gratuitement. Nous vérifions votre signalement et ajoutons le lieu à la carte, en général en quelques jours.',
       soort: 'Quel type de lieu ? *', kringloop: 'Ressourcerie', naam: 'Nom', naamUitleg: '(s’il en a un)', adres: 'Rue et numéro *', plaats: 'Localité *',
       land: 'Pays', nl: 'Pays-Bas', be: 'Belgique', de: 'Allemagne', tijden: 'Heures d’ouverture', marktdag: 'Jour et heures du marché', tijdenVb: 'lun-sam 9h00-18h00', marktVb: 'samedi 9h00-13h00',
@@ -151,6 +180,7 @@
       onbekend: 'erreur inconnue', titel: 'Signaler un lieu'
     },
     de: {
+      kiesKop: 'Was möchtest du melden?', terug: '‹ Andere Auswahl', vintage: 'Secondhand oder Vintage', t_kringloop: 'Gebrauchtwarenhaus', kringloopUit: 'Sozialkaufhaus, Gebrauchtwarenhaus oder Charity-Laden', t_vintage: 'Secondhand oder Vintage', vintageUit: 'Vintage, Antiquitäten, Trödel oder Secondhand-Kleidung', t_markt: 'Wochenmarkt', marktUit: 'Jede Woche am selben Tag', t_winkel: 'Vom Hof', winkelUit: 'Hofladen oder Verkauf ab Hof', t_automaat: 'Automat', automaatUit: 'Eier, Milch oder Gemüse aus dem Automaten', t_minibieb: 'Bücherschrank', minibiebUit: 'Nimm ein Buch, bring ein Buch', t_weggeefkast: 'Verschenkschrank', weggeefkastUit: 'Dinge zum kostenlosen Mitnehmen', t_kraam: 'Oliebollen-Stand', kraamUit: 'Winterstand, mit Standort und Daten',
       kop: 'Fehlt ein Ort auf der Karte?', lede: 'Melde ihn kostenlos. Wir prüfen deine Meldung und setzen den Ort meist innerhalb weniger Tage auf die Karte.',
       soort: 'Was für ein Ort ist es? *', kringloop: 'Gebrauchtwarenhaus', naam: 'Name', naamUitleg: '(falls vorhanden)', adres: 'Straße und Hausnummer *', plaats: 'Ort *',
       land: 'Land', nl: 'Niederlande', be: 'Belgien', de: 'Deutschland', tijden: 'Öffnungszeiten', marktdag: 'Markttag und Uhrzeit', tijdenVb: 'Mo-Sa 9:00-18:00', marktVb: 'Samstag 9:00-13:00',
@@ -186,6 +216,22 @@
   var vraag = new URLSearchParams(location.search).get('soort');
   var gekozen = vraag && document.querySelector('input[name="soort"][value="' + vraag.replace(/[^a-z]/g, '') + '"]');
   if (gekozen) gekozen.checked = true;
+
+  // Zonder ?soort eerst het keuzescherm met tegels; een tegel kiest de soort en opent het formulier.
+  function toonKeuze(aan) {
+    $('kies').hidden = !aan; $('form').hidden = aan;
+  }
+  toonKeuze(!gekozen);
+  document.querySelectorAll('.pm-tegel[data-soort]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var r = document.querySelector('input[name="soort"][value="' + b.getAttribute('data-soort') + '"]');
+      if (r) { r.checked = true; zetSoort(); }
+      toonKeuze(false);
+      $('form').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      $('naam').focus({ preventScroll: true });
+    });
+  });
+  $('terug').addEventListener('click', function () { toonKeuze(true); $('kies').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   if (/\.be$/.test(location.hostname)) $('land').value = 'BE';
   else if (/\.de$/.test(location.hostname)) $('land').value = 'DE';
 
@@ -200,8 +246,8 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) { $('email').focus(); return melding(tt('vulEmail'), false); }
     var knop = $('verstuur'); knop.disabled = true;
     fetch(URL_ + 'plek_melden', { method: 'POST', headers: H, body: JSON.stringify({
-      p_soort: soort(), p_naam: $('naam').value, p_plaats: $('plaats').value, p_adres: $('adres').value, p_land: $('land').value,
-      p_open: $('tijdenVeld').hidden ? '' : $('tijden').value, p_website: $('website').value, p_email: $('email').value, p_opmerking: $('opmerking').value
+      p_soort: soort() === 'vintage' ? 'kringloop' : soort(), p_naam: $('naam').value, p_plaats: $('plaats').value, p_adres: $('adres').value, p_land: $('land').value,
+      p_open: $('tijdenVeld').hidden ? '' : $('tijden').value, p_website: $('website').value, p_email: $('email').value, p_opmerking: (soort() === 'vintage' ? 'Tweedehands/vintage. ' : '') + $('opmerking').value
     }) }).then(function (r) { return r.json(); }).then(function (j) {
       knop.disabled = false;
       if (!j || !j.ok) return melding(tt('mislukt', { f: (j && (j.fout || j.message)) || tt('onbekend') }), false);

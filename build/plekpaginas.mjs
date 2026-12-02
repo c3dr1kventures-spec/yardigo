@@ -144,7 +144,7 @@ function plaatsPagina(h, template, s, g, groepen, listings, kaartjes) {
   let extra = '';
   if (g.omgeving.length) extra += `<section><h2>Ook binnen ${PLEK_KM} km van ${h.esc(g.plaats)}</h2>${kaartjes(g.omgeving, true)}</section>`;
   if (verkopen.length) extra += `<section><h2>Maak er een dag van: verkopen in de buurt</h2><p>Garagesales, rommelroutes en rommelmarkten binnen 15 km in de komende twee weken.</p>${h.saleCardsHtml(verkopen, g.plaats)}</section>`;
-  extra += `<p><a href="/kaart?laag=${s.pad === 'boerderijwinkel' ? 'boer' : s.pad === 'minibieb' ? 'ruilkast' : s.pad === 'vintage' ? 'kringloop' : s.pad}">Bekijk op de kaart</a> · <a href="/plek-aanmelden?soort=${{ weekmarkt: 'markt', boerderijwinkel: 'winkel', minibieb: 'minibieb', vintage: 'kringloop' }[s.pad] || ''}">Mis je een plek? Meld hem aan</a></p>`;
+  extra += `<p><a href="/kaart?laag=${s.pad === 'boerderijwinkel' ? 'boer' : s.pad === 'minibieb' ? 'ruilkast' : s.pad === 'vintage' ? 'kringloop' : s.pad}">Bekijk op de kaart</a> · <a href="/plek-aanmelden?soort=${{ weekmarkt: 'markt', boerderijwinkel: 'winkel', minibieb: 'minibieb', vintage: 'vintage' }[s.pad] || ''}">Mis je een plek? Meld hem aan</a></p>`;
   extra += OSM_BRON;
   const nearbyHtml = buren.length
     ? `<section><h2>${s.meervoud} in andere plaatsen in de buurt</h2><div class="nearby-grid">`

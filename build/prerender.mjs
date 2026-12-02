@@ -855,6 +855,18 @@ function winkelKaartjesHtml(lijst, metKm) {
   return html + '</div>';
 }
 
+// Blok om een ontbrekende kringloopwinkel aan te melden (opent /plek-aanmelden met kringloop gekozen).
+function kringloopMeldHtml(plaats) {
+  return `<section><div class="yg-plekmeld">
+      <a class="yg-plekmeld__beelden" style="grid-template-columns:1fr 1fr" href="/plek-aanmelden?soort=kringloop" tabindex="-1" aria-hidden="true"><img src="/site/img/sfeer/plek-kringloop.svg" alt="" width="800" height="600" loading="lazy"><img src="/site/img/sfeer/plek-vintage.svg" alt="" width="800" height="600" loading="lazy"></a>
+      <div class="yg-plekmeld__txt">
+        <h2 class="yg-h2">Mis je een kringloopwinkel${plaats ? ' in ' + esc(plaats) : ''}?</h2>
+        <p>Ken je een kringloop-, tweedehands- of vintagewinkel die hier niet tussen staat? Meld hem gratis aan. Wij kijken hem na en zetten hem op de kaart.</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="yg-btn yg-btn--outline" href="/plek-aanmelden?soort=kringloop">Kringloopwinkel aanmelden</a><a class="yg-btn yg-btn--outline" href="/plek-aanmelden">Andere vaste plek</a></p>
+      </div>
+    </div></section>`;
+}
+
 function renderKringloopHtml(template, g, groepen, listings) {
   const canonical = `${g.base}/kringloop/${g.slug}`;
   const vandaag = dagNL(), tot = plusDagen(vandaag, 14);
@@ -865,6 +877,7 @@ function renderKringloopHtml(template, g, groepen, listings) {
   let extra = '';
   if (g.omgeving.length) extra += `<section><h2>Ook binnen ${KRINGLOOP_KM} km van ${esc(g.plaats)}</h2>${winkelKaartjesHtml(g.omgeving, true)}</section>`;
   if (verkopen.length) extra += `<section><h2>Maak er een dag van: verkopen in de buurt</h2><p>Garagesales, rommelroutes en rommelmarkten binnen 15 km in de komende twee weken.</p>${saleCardsHtml(verkopen, g.plaats)}</section>`;
+  extra += kringloopMeldHtml(g.plaats);
   extra += '<p style="font-size:13px;color:#55625A">Winkelgegevens: © OpenStreetMap-bijdragers (ODbL). Klopt er iets niet? Pas het aan op openstreetmap.org.</p>';
   let nearbyHtml = '';
   if (buren.length) {
@@ -922,7 +935,7 @@ function renderKringloopIndexHtml(template, groepen, totaal) {
     breadcrumbHtml: '<a href="/">Home</a> › Kringloopwinkels',
     statsHtml: statsHtml([`🏪 <strong>${totaal}</strong> winkels`, `📍 <strong>${lijst.length}</strong> plaatsen`, '🆓 Gratis te bekijken']),
     listTitle: 'Kies een plaats', listHtml: links,
-    extraHtml: '<p style="font-size:13px;color:#55625A">Winkelgegevens: © OpenStreetMap-bijdragers (ODbL).</p>',
+    extraHtml: kringloopMeldHtml('') + '<p style="font-size:13px;color:#55625A">Winkelgegevens: © OpenStreetMap-bijdragers (ODbL).</p>',
     nearbyHtml: '', labelSingular: 'garagesale',
     h1: 'Kringloopwinkels per plaats',
     intro: 'Kringloop-, tweedehands-, antiek- en goede-doelenwinkels in Nederland en België, met adres en openingstijden. Kies je plaats en zie ook welke garagesales en rommelmarkten er in de buurt zijn.',

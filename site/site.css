@@ -439,6 +439,15 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-org__cedrik { display: none; width: 220px; height: auto; margin-left: auto; margin-bottom: -4px; }
 @media (min-width: 760px) { .yg-org__cedrik { display: block; } }
 
+/* Vaste plek aanmelden (homepagina): sfeerbeelden + knop naar /plek-aanmelden. */
+.yg-plekmeld { display: grid; gap: 18px; align-items: center; padding: 18px; border: 1px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
+.yg-plekmeld__beelden { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.yg-plekmeld__beelden img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.yg-plekmeld__txt { display: grid; gap: 10px; justify-items: start; }
+.yg-plekmeld__txt .yg-h2 { margin: 0; }
+.yg-plekmeld__txt p { margin: 0; color: var(--yg-ink-soft, #55625A); }
+@media (min-width: 760px) { .yg-plekmeld { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); padding: 24px; gap: 28px; } }
+
 /* ── Verkooppagina ───────────────────────────────────────────────────── */
 .yg-det { padding-top: 12px; }
 .yg-det__back { margin: 0 0 12px; font-size: 15px; }
