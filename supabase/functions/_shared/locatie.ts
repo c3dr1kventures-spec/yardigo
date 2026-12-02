@@ -134,6 +134,27 @@ export async function ors(q: string, land?: string | null): Promise<Plek | null>
   return null;
 }
 
+// Photon via ons eigen doorgeefluik op Vercel (api/geocode.js): Photon
+// blokkeert de Supabase-servers, en ORS kent in Duitsland geen straten (geeft
+// dan alleen het plaatscentrum). Alleen treffers op straat-, huis- of
+// gebouwniveau tellen, in het gevraagde land.
+const PHOTON_GROF = new Set(['city', 'district', 'county', 'state', 'country', 'locality']);
+export async function photonVia(q: string, land?: string | null): Promise<Plek | null> {
+  try {
+    const lang = land === 'DE' ? '&lang=de' : land === 'BE' || land === 'FR' || land === 'LU' ? '&lang=fr' : '';
+    const r = await fetch('https://www.yardigo.nl/api/geocode?q=' + encodeURIComponent(q.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim()) + lang,
+      { headers: { 'x-geo-key': Deno.env.get('GEO_PROXY_KEY') ?? '' }, signal: AbortSignal.timeout(9000) });
+    if (!r.ok) { console.log('photonVia', r.status); return null; }
+    const landen = land ? [land.toUpperCase()] : ['NL', 'BE', 'DE', 'LU'];
+    for (const f of (await r.json())?.features || []) {
+      if (!landen.includes(String(f.land || '').toUpperCase()) || PHOTON_GROF.has(f.type)) continue;
+      if (typeof f.lat === 'number' && typeof f.lng === 'number') return { lat: f.lat, lng: f.lng };
+    }
+  } catch (e) { console.log('photonVia', (e as Error).message); }
+  return null;
+}
+const photonIn = (land: string | null) => (q: string) => photonVia(q, land);
+
 const orsIn = (land: string | null) => Object.assign((q: string) => ors(q, land), { ors: true });
 
 // Omschrijvingen als "bij de grote kerk", "naast de Jumbo", "Centrum Nieuwlande"
@@ -169,10 +190,10 @@ export async function zoekPlek(sb: any, adres: string | null, plaats: string | n
   const diensten: Array<(q: string) => Promise<Plek | null>> =
     // Photon alleen als vangnet zonder ORS-sleutel: vanaf de edge geeft het
     // time-outs (8 s per vraag), dat maakte de bot traag en vond niets.
-    land === 'NL' ? [pdok, orsIn('NL')]
-    : land === 'BE' ? [vlaanderen, orsIn('BE')]
-    : land ? [orsIn(land)]
-    : [pdok, vlaanderen, orsIn(null)];
+    land === 'NL' ? [pdok, orsIn('NL'), photonIn('NL')]
+    : land === 'BE' ? [vlaanderen, photonIn('BE'), orsIn('BE')]
+    : land ? [photonIn(land), orsIn(land)]
+    : [pdok, vlaanderen, photonIn(null), orsIn(null)];
   if (!Deno.env.get('ORS_API_KEY')) diensten.push(q => photon(q, land));
   // Eerst het adres zoals het er staat, dan opgeschoonde delen ("bij de grote
   // kerk" → "grote kerk"; "Zaal X, Straat 1" → elk deel), pas daarna de plaats.
@@ -204,7 +225,7 @@ export async function zoekPlek(sb: any, adres: string | null, plaats: string | n
 export async function veiligeGeocode(sb: any, adres: string | null, plaats: string | null): Promise<(Plek & { bij_benadering: boolean }) | null> {
   if (!plaats) return null;
   if (adres && norm(adres) !== norm(plaats)) {
-    for (const zoek of [pdok, vlaanderen, (q: string) => ors(q)]) {
+    for (const zoek of [pdok, vlaanderen, (q: string) => photonVia(q), (q: string) => ors(q)]) {
       const a = await zoek(`${adres}, ${plaats}`);
       if (a && (await toetsPlek(sb, a, plaats)).status === 'ok') return { ...a, bij_benadering: false };
     }
