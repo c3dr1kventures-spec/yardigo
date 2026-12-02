@@ -31,6 +31,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { autoCheck, publishPending } from '../_shared/publish.ts';
+import { herkenVastePlek, meldVastePlek, normVastePlek, VASTE_PLEK_UITLEG } from '../_shared/vasteplek.ts';
 import { bepaalSubtype, SUBTYPES } from '../_shared/subtypes.ts';
 import { borgPlek, norm, ors, toetsPlek, veiligeGeocode } from '../_shared/locatie.ts';
 import { zoekAffiche } from '../_shared/affiche.ts';
@@ -298,7 +299,7 @@ async function lijstRondsnuffelen(vandaag: string, diag: string[]): Promise<Kand
 }
 
 // ── Claude: herschrijven + classificeren ───────────────────────────
-interface AiItem { ref: string; titel?: string; beschrijving?: string; event_subtype?: string; is_particulier?: boolean; past_bij_yardigo?: boolean; gegevens_kloppen?: boolean; }
+interface AiItem { ref: string; titel?: string; beschrijving?: string; event_subtype?: string; is_particulier?: boolean; past_bij_yardigo?: boolean; vaste_plek?: string | null; gegevens_kloppen?: boolean; }
 const AI_BATCH = 8;
 
 async function classify(key: string, items: Item[], diag: string[]): Promise<Map<string, AiItem>> {
@@ -319,7 +320,8 @@ async function classifyBatch(key: string, items: Item[], diag: string[]): Promis
   const system = [
     'Je verwerkt aankondigingen van tweedehands-verkopen voor YardiGo, een kaart met rommelmarkten, vlooienmarkten, opritverkopen en kofferbakverkopen in Nederland en België.',
     'Antwoord UITSLUITEND met één JSON-object: {"items":[...]}, geen tekst erbuiten.',
-    'Per item: {"ref": string, "titel": string, "beschrijving": string, "event_subtype": string, "is_particulier": bool, "past_bij_yardigo": bool, "gegevens_kloppen": bool}',
+    'Per item: {"ref": string, "titel": string, "beschrijving": string, "event_subtype": string, "is_particulier": bool, "past_bij_yardigo": bool, "gegevens_kloppen": bool, "vaste_plek": string | null}',
+    '- ' + VASTE_PLEK_UITLEG,
     '- titel: korte, nette titel (max 70 tekens), zonder datum en zonder hoofdletters-geschreeuw.',
     '- beschrijving: EIGEN formulering in het Nederlands, 1-2 zinnen, max 220 tekens. Nooit zinnen letterlijk overnemen. Geen telefoonnummers, e-mail of URLs, en geen datum of tijden (die staan al apart).',
     '- event_subtype: één van ' + [...SUBTYPES].join(', ') + '. opritverkoop = één huis; rommelroute/buurtverkoop = meerdere adressen in een buurt of dorp; anders de soort markt (snuffelmarkt/vlooienmarkt/jaarmarkt alleen als de bron dat woord gebruikt; kinderbeurs = kinderkleding-/speelgoedbeurs; kledingmarkt = kledingbeurs). Gemengde markt = de eerstgenoemde soort.',
@@ -448,6 +450,20 @@ serve(async (req: Request) => {
   for (const d of items) {
     const a = ai.get(d.ref);
     if (!a) { s.errors.push('ai mist ' + d.ref); continue; }
+    // Vaste plek (kringloop, vintagewinkel, boer, minibieb, oliebollen): niet als
+    // verkoop in de wachtrij, maar als aanmelding in de eigen laag.
+    {
+      const vp = normVastePlek(a.vaste_plek) || herkenVastePlek(a.titel || d.title, a.beschrijving);
+      if (vp) {
+        if (!dryRun) {
+          const r = await meldVastePlek(sb, { soort: vp, naam: a.titel || d.title, plaats: d.city, adres: [d.venue, d.street].filter(Boolean).join(', ') || null,
+            land: d.country, website: d.organizerUrl, email: (d as any).email ?? null, opmerking: 'bron: ' + (d.leadUrl || ''),
+            datum_van: d.dateStart, datum_tot: d.dateEnd, lat: d.lat, lng: d.lng });
+          if (!r.ok) s.errors.push('vaste plek ' + d.ref + ': ' + r.fout);
+        }
+        (s as any).vaste_plekken = ((s as any).vaste_plekken || 0) + 1; nieuwOvergeslagen.push(d.ref); continue;
+      }
+    }
     if (a.past_bij_yardigo === false) { s.geen_markt++; nieuwOvergeslagen.push(d.ref); continue; }
     const titel = (a.titel || d.title).trim();
     const subtype = bepaalSubtype(SUBTYPES.has(a.event_subtype || '') ? a.event_subtype : null, null, titel);

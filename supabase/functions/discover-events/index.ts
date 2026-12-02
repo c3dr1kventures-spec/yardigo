@@ -32,6 +32,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { bepaalSubtype, SUBCATEGORIE_UITLEG } from '../_shared/subtypes.ts';
 import { autoCheck, publishPending } from '../_shared/publish.ts';
 import { borgPlek } from '../_shared/locatie.ts';
+import { herkenVastePlek, meldVastePlek, normVastePlek, VASTE_PLEK_UITLEG } from '../_shared/vasteplek.ts';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +69,7 @@ interface DiscoveryQuery { id: number; query_tekst: string; land: string; laatst
 interface BraveResult    { title: string; url: string; description?: string; }
 interface EventParsed {
   titel: string | null;
+  vaste_plek?: string | null;
   land: string | null;
   event_type: string | null;
   subcategorie?: string | null;
@@ -346,7 +348,8 @@ function buildSystemPrompt(today: string, country: string): string {
     '  "land": "NL"|"BE"|"FR"|"DE" | null,   // land van de LOCATIE van dit event',
     '  "beschrijving": string | null,       // EIGEN korte formulering, max 240 tekens, geen letterlijke overname',
     '  "bron_naam": string | null,',
-    '  "bron_url": string | null',
+    '  "bron_url": string | null,',
+    '  "vaste_plek": string | null',
     '}',
     '',
     'Regels:',
@@ -357,6 +360,7 @@ function buildSystemPrompt(today: string, country: string): string {
     '- "land" is het land waar het event PLAATSVINDT, af te leiden uit plaats/adres. Dat hoeft niet het land van deze website te zijn: een Belgische site kan best een Nederlandse verkoop vermelden. Bij twijfel: null.',
     '- event_type: "opritverkoop" ALLEEN bij één huis/één adres van een particulier. Een garage sale of tuinverkoop met meerdere adressen in een wijk, straat of dorp (ook "XXL garagesale", "dorpsgaragesale", "buurtgaragesale") = "rommelroute". Georganiseerde markt met kramen (ook braderie, kerstmarkt, beurs) = "rommelmarkt".',
     '- ' + SUBCATEGORIE_UITLEG,
+    '- ' + VASTE_PLEK_UITLEG + ' Een vaste plek mag zonder datum in "events" staan.',
     '- Verzin niets. Onduidelijk = null.',
   ].join('\n');
 }
@@ -442,6 +446,16 @@ async function importEvents(
 ): Promise<void> {
   for (const raw of events) {
     summary.events_found++;
+    // Vaste plek (kringloop, vintagewinkel, boer, minibieb, oliebollen): niet
+    // als verkoop, maar als aanmelding in de eigen laag.
+    const vp = normVastePlek(raw.vaste_plek) || herkenVastePlek(raw.titel, raw.beschrijving);
+    if (vp) {
+      const r = await meldVastePlek(sb, { soort: vp, naam: raw.titel, plaats: raw.plaats, adres: raw.adres, land: raw.land || land,
+        website: origineel ? url : (raw.bron_url || null), opmerking: 'bron: ' + url, datum_van: raw.datum });
+      summary.vaste_plekken = (summary.vaste_plekken || 0) + (r.ok && !r.dubbel ? 1 : 0);
+      if (!r.ok && r.fout !== 'geen plaats') summary.errors.push('vaste plek: ' + r.fout);
+      continue;
+    }
     const ne = normalizeEvent(raw);
     if (!ne) continue;
 

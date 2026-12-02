@@ -53,6 +53,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { MARKT_SUBTYPES, SUBCATEGORIE_UITLEG } from '../_shared/subtypes.ts';
+import { normVastePlek, VASTE_PLEK_UITLEG, type VastePlek } from '../_shared/vasteplek.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
 const CORS_HEADERS = {
@@ -99,6 +100,7 @@ interface EventSchema {
   verkooppunten: number | null;
   land: 'NL' | 'BE' | 'DE' | 'LU' | 'FR' | null;
   postcode: string | null;
+  vaste_plek: VastePlek | null;
 }
 
 // Uitvoer voor mode 'organizer'. Volgt de velden van het plaatsingsformulier,
@@ -383,7 +385,8 @@ function buildSystemPrompt(today: string, hintCountry: string, keepAddress = fal
     '  "datums": [{ "datum": "YYYY-MM-DD", "starttijd": "HH:MM" | null, "eindtijd": "HH:MM" | null }],',
     '  "verkooppunten": number | null,',
     '  "land": "NL" | "BE" | "DE" | "LU" | "FR" | null,',
-    '  "postcode": string | null',
+    '  "postcode": string | null,',
+    '  "vaste_plek": string | null',
     '}',
     '',
     'Regels:',
@@ -401,9 +404,10 @@ function buildSystemPrompt(today: string, hintCountry: string, keepAddress = fal
     '- datums = ALLE data die op de affiche of post staan (bv. een reeks markten, of zaterdag én zondag), chronologisch, elk met de tijden van die dag. datum/starttijd/eindtijd = de eerstvolgende daarvan. Bij één datum: datums = [].',
     '- land = het land waar de verkoop is. Let op postcode (NL "1234 AB", BE 4 cijfers, DE 5 cijfers), taal, kenteken, telefoonnummer (+31/+32/+49) en bekende plaatsen. Twijfel: null.',
     '- postcode = de postcode van de verkoop zoals vermeld (ook als die in het adres staat); anders null.',
+    '- ' + VASTE_PLEK_UITLEG + ' Bij een vaste plek mag datum null zijn; vul dan wel titel (de naam), plaats, adres en eventuele website, telefoon en email in.',
     '- taal = de taal waarin de affiche of post zelf geschreven is (nl, fr, de of en). Kijk naar de zinnen, niet naar los geplakte links. Andere taal of twijfel: null.',
     '',
-    'Als de bron GEEN lokaal-verkoop-evenement bevat (onleesbaar, ander onderwerp, alleen een meme, enz.), antwoord dan met EXACT:',
+    'Als de bron GEEN lokaal-verkoop-evenement en ook geen vaste plek (zie vaste_plek) bevat (onleesbaar, ander onderwerp, alleen een meme, enz.), antwoord dan met EXACT:',
     '{"error": "geen event gevonden"}',
   ].join('\n');
 }
@@ -628,6 +632,7 @@ function normalizeEvent(raw: Record<string, unknown>): EventSchema {
     }).slice(0, 30),
     verkooppunten: (() => { const n = Number(raw.verkooppunten); return Number.isFinite(n) && n >= 1 ? Math.round(n) : null; })(),
     land:         (() => { const l = clean(raw.land)?.toUpperCase(); return l && ['NL', 'BE', 'DE', 'LU', 'FR'].includes(l) ? l as EventSchema['land'] : null; })(),
+    vaste_plek:   normVastePlek(raw.vaste_plek),
     postcode:     (() => { const pc = clean(raw.postcode)?.toUpperCase().replace(/^(?:[A-Z]{1,2}-)/, ''); return pc && /^\d{4,5}(?: ?[A-Z]{2})?$/.test(pc) ? pc : null; })(),
   };
 }

@@ -28,6 +28,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { autoCheck, curatorId, publishPending } from '../_shared/publish.ts';
 import { toetsPlek, veiligeGeocode, zoekPlek } from '../_shared/locatie.ts';
 import { bepaalSubtype } from '../_shared/subtypes.ts';
+import { herkenVastePlek, LABEL as PLEK_LABEL, meldVastePlek, normVastePlek } from '../_shared/vasteplek.ts';
 import { advies, adviesContext, adviesIcoon, type Advies, type AdviesContext } from '../_shared/advies.ts';
 
 const SITE = 'https://www.yardigo.nl';
@@ -340,8 +341,20 @@ async function herkeur(sb: any, droog: boolean, max = 100) {
   const r = await sb.from('pending_events').select(PENDING_COLS).eq('status', 'nieuw')
     .gte('date_start', vandaag).order('date_start').limit(max);
   if (r.error) return { error: r.error.message };
-  const live: any[] = [], blijft: any[] = [];
+  const live: any[] = [], blijft: any[] = [], plekken: any[] = [];
   for (const p of r.data || []) {
+    // Kringloop, vintagewinkel enz. die als verkoop binnenkwam: naar de vaste plekken.
+    const vp = herkenVastePlek(p.title, p.description);
+    if (vp) {
+      plekken.push({ id: p.id, titel: p.title, plaats: p.city, soort: vp });
+      if (!droog) {
+        const m = await meldVastePlek(sb, { soort: vp, naam: p.title, plaats: p.city, adres: p.address, land: p.land, website: p.organizer_url,
+          email: p.contact_email, opmerking: 'uit de wachtrij (#p' + p.id + ')', datum_van: p.date_start, datum_tot: p.date_end,
+          lat: p.latitude, lng: p.longitude });
+        if (m.ok) await sb.from('pending_events').update({ status: 'afgewezen', review_notes: 'vaste plek (' + vp + ') → plek-aanmeldingen' }).eq('id', p.id);
+      }
+      continue;
+    }
     const oud: string[] = p.auto_check?.redenen || [];
     const check = autoCheck(p, !oud.includes('past niet bij YardiGo'));
     for (const k of ['bron spreekt zichzelf tegen', 'mogelijk dubbel met live listing']) {
@@ -353,7 +366,7 @@ async function herkeur(sb: any, droog: boolean, max = 100) {
     try { live.push({ ...kort, listing: await publishPending(sb, p, null, check) }); }
     catch (e) { blijft.push({ ...kort, redenen: [(e as Error).message] }); }
   }
-  return { bekeken: (r.data || []).length, live, blijft };
+  return { bekeken: (r.data || []).length, live, blijft, plekken };
 }
 
 // Facebook-link → openbare preview (zoals Telegram/WhatsApp die ook tonen).
@@ -625,6 +638,23 @@ async function maakItem(sb: any, tekst: string, image: { data: string; media_typ
   console.log('parse-event', parseRes.status, JSON.stringify(pj).slice(0, 300));
   if (pj?.ok === false) return { ok: false, msg: '🤷 Ik zie hierin geen rommelmarkt, garage sale of andere verkoop. Is de tekst op de afbeelding goed leesbaar?' };
   const e = pj?.data;
+  // Kringloop, vintagewinkel, boer, minibieb of oliebollenkraam: geen verkoop
+  // voor de wachtrij, maar een aanmelding bij de vaste plekken.
+  const vp = normVastePlek(e?.vaste_plek) || herkenVastePlek(e?.titel, e?.beschrijving);
+  if (vp && e?.titel) {
+    const ct0 = contactUitTekst(tekst);
+    const g = await zoekPlek(sb, e.adres, e.plaats, landVan(e), e.postcode);
+    const r = await meldVastePlek(sb, { soort: vp, naam: e.titel, plaats: e.plaats, adres: e.adres, land: landVan(e),
+      website: ct0.url || e.bron_url, email: ct0.mail || e.email, opmerking: 'via Telegram', datum_van: e.datum,
+      datum_tot: Array.isArray(e.datums) && e.datums.length ? e.datums[e.datums.length - 1].datum : null,
+      lat: g && !g.geschat ? g.lat : null, lng: g && !g.geschat ? g.lng : null });
+    const waar = vp === 'oliebollen' ? 'yardigo.nl/admin → 🍩 Oliebollen' : 'yardigo.nl/admin → 📍 Plekken';
+    return { ok: false, msg: !r.ok ? '⚠️ ' + PLEK_LABEL[vp] + ' herkend, maar opslaan mislukte: ' + esc(r.fout || '')
+      : r.dubbel ? PLEK_LABEL[vp] + ' <b>' + esc(e.titel) + '</b> staat al bij de vaste plekken.'
+      : PLEK_LABEL[vp] + ' herkend: <b>' + esc(e.titel) + '</b>' + (e.plaats ? ' in ' + esc(e.plaats) : '') +
+        '.\nDit is geen verkoop op een datum, dus ik heb hem aangemeld als vaste plek' + (g && !g.geschat ? ' (met pin)' : ' (nog zonder pin)') +
+        '. Goedkeuren: ' + waar + '.' };
+  }
   if (!e?.titel || !e?.datum) return { ok: false, msg: '⚠️ Kon dit niet lezen' + (pj?.error ? ': ' + esc(String(pj.error).slice(0, 200)) : ' (titel of datum ontbreekt).') };
 
   // Contact uit het bericht zelf, anders wat de AI op de affiche las.

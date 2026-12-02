@@ -30,6 +30,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { autoCheck, publishPending } from '../_shared/publish.ts';
+import { herkenVastePlek, meldVastePlek, normVastePlek, VASTE_PLEK_UITLEG } from '../_shared/vasteplek.ts';
 import { bepaalSubtype, SUBTYPES } from '../_shared/subtypes.ts';
 
 const CORS_HEADERS = {
@@ -241,7 +242,7 @@ async function pdok(q: string, plaats: string | null = null): Promise<{ lat: num
 }
 
 // ── Claude: herschrijven + classificeren (één call per batch) ─────
-interface AiItem { ref: string; titel?: string; beschrijving?: string; event_subtype?: string; is_particulier?: boolean; past_bij_yardigo?: boolean; }
+interface AiItem { ref: string; titel?: string; beschrijving?: string; event_subtype?: string; is_particulier?: boolean; past_bij_yardigo?: boolean; vaste_plek?: string | null; }
 
 // In batches van AI_BATCH parallel: één grote batch liep tegen max_tokens aan.
 const AI_BATCH = 8;
@@ -263,7 +264,8 @@ async function classifyBatch(key: string, items: Detail[], diag: string[]): Prom
   const system = [
     'Je verwerkt aankondigingen van tweedehands-verkopen voor YardiGo, een kaart met rommelmarkten, vlooienmarkten, opritverkopen en kofferbakverkopen in Nederland en België.',
     'Antwoord UITSLUITEND met één JSON-object: {"items":[...]}, geen tekst erbuiten.',
-    'Per item: {"ref": string, "titel": string, "beschrijving": string, "event_subtype": string, "is_particulier": bool, "past_bij_yardigo": bool}',
+    'Per item: {"ref": string, "titel": string, "beschrijving": string, "event_subtype": string, "is_particulier": bool, "past_bij_yardigo": bool, "vaste_plek": string | null}',
+    '- ' + VASTE_PLEK_UITLEG,
     '- titel: korte, nette titel (max 70 tekens), zonder datum en zonder hoofdletters-geschreeuw.',
     '- beschrijving: EIGEN formulering in het Nederlands, 1-2 zinnen, max 220 tekens. Nooit zinnen letterlijk overnemen. Geen telefoonnummers, e-mail of URLs, en geen datum of tijden (die staan al apart).',
     '- event_subtype: één van ' + [...SUBTYPES].join(', ') + '. opritverkoop = één huis; rommelroute/buurtverkoop = meerdere adressen in een buurt of dorp; anders de soort markt (snuffelmarkt/vlooienmarkt/jaarmarkt alleen als de bron dat woord gebruikt; kinderbeurs = kinderkleding-/speelgoedbeurs; kledingmarkt = kledingbeurs). Gemengde markt = de eerstgenoemde soort.',
@@ -468,6 +470,20 @@ serve(async (req: Request) => {
     };
     const check = autoCheck({ id: 0, ...row }, a.past_bij_yardigo === true);
     row.auto_check = check;
+    // Vaste plek (kringloop, vintagewinkel, boer, minibieb, oliebollen): als
+    // aanmelding naar de eigen laag. De rij blijft als 'afgewezen' in de
+    // wachtrij staan zodat deze ref niet elke run terugkomt.
+    const vp = normVastePlek(a.vaste_plek) || herkenVastePlek(titel, a.beschrijving);
+    if (vp) {
+      check.ok = false; check.redenen.push('vaste plek: ' + vp);
+      row.status = 'afgewezen'; row.review_notes = 'vaste plek (' + vp + ') → plek-aanmeldingen';
+      (s as any).vaste_plekken = ((s as any).vaste_plekken || 0) + 1;
+      if (!dryRun) {
+        const r = await meldVastePlek(sb, { soort: vp, naam: titel, plaats: d.city, adres, land: d.country, website: d.organizerUrl,
+          email: d.email, opmerking: 'bron: ' + d.leadUrl, datum_van: d.dateStart, datum_tot: d.dateEnd, lat: d.lat, lng: d.lng });
+        if (!r.ok) s.errors.push('vaste plek ' + d.ref + ': ' + r.fout);
+      }
+    }
     if (dryRun) {
       s.ingevoegd++; check.ok ? s.gepubliceerd++ : (isPart ? s.tips++ : s.wachtrij++);
       (s.preview ||= []).push({ ref: d.ref, titel, desc: row.description, subtype, datum: d.dateStart, tijd: [d.timeStart, d.timeEnd],
