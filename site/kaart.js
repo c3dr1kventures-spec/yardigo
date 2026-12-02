@@ -141,7 +141,10 @@
       return lijst;
     }).then(metGemeldeWinkels);
   }
+  // Rijen die wel in het kaartbestand staan maar niet op de kaart horen.
+  var NIET_TONEN = { w3417: 1, w5862: 1, w7718: 1 };
   function metGemeldeWinkels(lijst) {
+    lijst = lijst.filter(function (w) { return !NIET_TONEN[w.id]; });
     return meldingen('kringloop').then(function (m) {
       return lijst.concat(m.map(function (w) {
         return { id: 'm' + w.id, naam: w.naam || '', soort: 'kringloop', lat: w.latitude, lng: w.longitude, plaats: w.plaats || '',

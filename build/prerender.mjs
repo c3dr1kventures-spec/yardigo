@@ -778,6 +778,24 @@ async function fetchWinkels() {
   }
 }
 
+// Extra rijen alleen voor het kaartbestand lagen/kringloop.json (niet voor de
+// pagina's). Afgeschermd met de buildsleutel; lukt het niet, dan zonder.
+async function fetchExtraWinkelRijen() {
+  if (!SEO_BUILD_KEY) return [];
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_lokvogels_build`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_sleutel: SEO_BUILD_KEY }),
+    });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    console.warn('  extra kaartrijen overgeslagen:', e.message);
+    return [];
+  }
+}
+
 // Vaste OSM-plekken (weekmarkt, boer, ruilkast) uit osm_plekken, in porties van 1000.
 // Op Nano is de database soms even traag (time-out); dan één keer opnieuw na 10 s.
 async function fetchPlekken(laag, poging = 1) {
@@ -1293,7 +1311,8 @@ async function main() {
   let kringloop = null;
   if (winkels) {
     // Vóór het groeperen: dat past plaatsnamen aan; de kaart krijgt ze zoals de RPC ze geeft.
-    const bytes = schrijfLaag(PROJECT_ROOT, 'kringloop', winkels.map(winkelRij));
+    const kaartRijen = winkels.concat(await fetchExtraWinkelRijen()).sort((x, y) => x.id - y.id);
+    const bytes = schrijfLaag(PROJECT_ROOT, 'kringloop', kaartRijen.map(winkelRij));
     console.log(`  wrote lagen/kringloop.json (${winkels.length} winkels, ${Math.round(bytes / 1024)} KB)`);
     kringloop = buildKringloopGroepen(winkels);
     for (const [, g] of kringloop) schrijfPagina(`kringloop/${g.slug}`, renderKringloopHtml(landingTemplate, g, kringloop, listings));
