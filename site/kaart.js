@@ -229,7 +229,7 @@
   function vandaagMarkt(p) { return p.soort === 'markt' && p.leesbaar && p.dagen.indexOf(weekdag(vandaagISO())) > -1; }
   function stopPlek(p) {
     return { id: p.id, titel: plekTitel(p), soort: 'winkel', lat: p.lat, lng: p.lng, plaats: p.plaats, sub: plekSoort(p), benadering: false,
-      tijden: (p.soort === 'minibieb' || p.soort === 'weggeefkast') ? null : (p.open || null) };
+      tijden: (p.soort === 'minibieb' || p.soort === 'weggeefkast') ? null : (p.open || null), beeld: plekBeeld(p.soort, false) };
   }
   function plekPopupHtml(p) {
     var route = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
@@ -306,7 +306,7 @@
   function kraamNu(k) { var nu = vandaagISO(); return !k.dagen && (!k.van || k.van <= nu) && (!k.tot || k.tot >= nu); }
   function kraamTitel(k) { return k.naam || YG.t(k.soort === 'actie' ? 'ob.action' : 'ob.stall'); }
   function stopKraam(k) {
-    return { id: k.id, titel: kraamTitel(k), soort: 'winkel', lat: k.lat, lng: k.lng, plaats: k.plaats, sub: YG.t('ob.stall'), benadering: false, tijden: null };
+    return { id: k.id, titel: kraamTitel(k), soort: 'winkel', lat: k.lat, lng: k.lng, plaats: k.plaats, sub: YG.t('ob.stall'), benadering: false, tijden: null, beeld: '/site/img/sfeer/plek-oliebollen.svg' };
   }
   function kraamPopupHtml(k) {
     var route = 'https://www.google.com/maps/dir/?api=1&destination=' + k.lat.toFixed(5) + ',' + k.lng.toFixed(5);
@@ -484,9 +484,16 @@
     return { id: v.id, titel: v.titel, soort: v.soort, lat: v.lat, lng: v.lng, plaats: v.plaats, sub: dagTekst(v), benadering: !!v.benadering,
       van: v.van, tot: v.tot, begin: v.begin || null, eind: v.eind || null };
   }
+  // Sfeerbeeld van een vaste plek (site/img/sfeer/plek-*.svg, build/sfeer-plekken.py).
+  var PLEK_BEELD = { markt: 'weekmarkt', winkel: 'boer', automaat: 'automaat', minibieb: 'minibieb', weggeefkast: 'weggeefkast' };
+  var VINTAGE = { tweedehands: 1, vintage: 1, antiek: 1, platen: 1, boeken: 1 };
+  function plekBeeld(soort, isWinkel) {
+    var n = soort === 'kraam' ? 'oliebollen' : isWinkel ? (VINTAGE[soort] ? 'vintage' : 'kringloop') : (PLEK_BEELD[soort] || 'kringloop');
+    return '/site/img/sfeer/plek-' + n + '.svg';
+  }
   function stopWinkel(w) {
     return { id: w.id, titel: w.naam || winkelSoort(w), soort: 'winkel', lat: w.lat, lng: w.lng, plaats: w.plaats, sub: winkelSoort(w), benadering: false,
-      tijden: w.tijden || null };
+      tijden: w.tijden || null, beeld: plekBeeld(w.soort, true) };
   }
   function routeKnop(stop) { return window.YGRoute ? window.YGRoute.knop(stop) : ''; }
   function winkelPopupHtml(w) {
@@ -794,7 +801,7 @@
     laad: laad, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,
-    plekSoort: plekSoort, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

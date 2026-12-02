@@ -247,7 +247,7 @@
   }
   // Beeld bij een stop: eigen foto, anders de illustratie van de soort.
   function beeldVan(s) {
-    if (s.soort === 'winkel') return '/site/img/winkel.svg';
+    if (s.soort === 'winkel') return s.beeld || '/site/img/winkel.svg';
     var b = beelden[s.id];
     return (b && b.foto) || '/site/img/sfeer/' + ((b && b.sfeer) || s.soort) + '.svg';
   }
