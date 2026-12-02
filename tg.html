@@ -271,7 +271,25 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function haptic(t) { try { tg.HapticFeedback.notificationOccurred(t); } catch (e) {} }
   function tick() { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
-  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+  function photonZoek(adres, plaats) {
+  // Photon (OpenStreetMap) kent ook Duitse en Waalse straten. Alleen treffers
+  // op straat-, huis- of gebouwniveau in NL/BE/DE/LU; probeer ook elk deel
+  // van het adres los ("Eulsetehalle, Marktstr. 5" → "Marktstr. 5").
+  var grof = { city: 1, district: 1, county: 1, state: 1, country: 1, locality: 1 };
+  var delen = [adres].concat(String(adres || '').split(/\s*[,;]\s*/)).filter(function (d, i, a) { return d && d.trim().length > 2 && a.indexOf(d) === i; });
+  var vragen = delen.map(function (d) { return [d, plaats].filter(Boolean).join(', '); });
+  function volgende(i) {
+    if (i >= vragen.length) return Promise.resolve(null);
+    return fetch('https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(vragen[i]))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var f = ((j && j.features) || []).filter(function (x) { var p = x.properties || {}; return ['NL', 'BE', 'DE', 'LU'].indexOf(p.countrycode) >= 0 && !grof[p.type]; })[0];
+        return f ? { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] } : volgende(i + 1);
+      }).catch(function () { return volgende(i + 1); });
+  }
+  return volgende(0);
+}
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, 2400); }
   function dag(d) { return d ? new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) : '?'; }
   function tijd(p) { return p.time_start ? ' · ' + String(p.time_start).slice(0, 5) + (p.time_end ? '–' + String(p.time_end).slice(0, 5) : '') : ''; }
   function domein(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
@@ -758,8 +776,11 @@
     if (t.id === 'geo') {
       t.disabled = true;
       api('geocode', { id: state.current && state.current.id, address: $('f-address').value, city: $('f-city').value }).then(function (r) {
-        if (!r.geo) { toast('Adres niet gevonden — tik zelf op de kaart'); haptic('error'); return; }
-        placeMarker([r.geo.lat, r.geo.lng]); state.map.setView([r.geo.lat, r.geo.lng], 16); haptic('success');
+        // Server vond niets (vooral Duitse straten): Photon vanaf de telefoon zelf proberen.
+        return r.geo ? r.geo : photonZoek($('f-address').value, $('f-city').value);
+      }).then(function (geo) {
+        if (!geo) { toast('Adres niet gevonden — tik zelf op de kaart'); haptic('error'); return; }
+        placeMarker([geo.lat, geo.lng]); state.map.setView([geo.lat, geo.lng], 16); haptic('success');
       }).catch(function (er) { toast(er.message); }).then(function () { t.disabled = false; });
       return;
     }
