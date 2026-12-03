@@ -62,6 +62,20 @@ sitemap-be.xml
 robots.txt
 # Landing pages per plaats+type
 /rommelroute/
+/beurzen/
+/verzamelbeurs/
+/pokemonbeurs/
+/platenbeurs/
+/speelgoedbeurs/
+/modeltreinbeurs/
+/postzegelbeurs/
+/stripbeurs/
+/hobbybeurs/
+/antiekbeurs/
+/mineralenbeurs/
+/kinderbeurs/
+/kledingbeurs/
+/retro-gamebeurs/
 rommelmarkt/
 vlooienmarkt/
 opritverkoop/

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F0F8"/><stop offset="1" stop-color="#E4D6EA"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#s)"/>
+<!-- hal: dakspanten en lichtstraten -->
+<g fill="none" stroke="#CDB8D6" stroke-width="10"><path d="M0 170 Q200 60 400 60 Q600 60 800 170"/><path d="M0 250 Q200 140 400 140 Q600 140 800 250"/></g>
+<g stroke="#CDB8D6" stroke-width="6"><path d="M100 120v110M250 78v100M400 60v80M550 78v100M700 120v110"/></g>
+<g fill="#FFFFFF" opacity=".6"><rect x="300" y="96" width="200" height="26" rx="6"/></g>
+<!-- vlaggetjes -->
+<path d="M40 210 Q400 300 760 210" fill="none" stroke="#9A6DAD" stroke-width="3"/>
+<g fill="#B48BC4"><path d="M90 222l14 34 14-30z"/><path d="M190 244l14 34 14-28z"/><path d="M300 258l14 34 14-30z"/><path d="M470 260l14 34 14-32z"/><path d="M580 248l14 34 14-30z"/><path d="M690 226l14 34 14-32z"/></g>
+<g fill="#E0A458"><path d="M140 234l14 34 14-30z"/><path d="M245 252l14 34 14-30z"/><path d="M385 262l14 34 14-32z"/><path d="M525 256l14 34 14-30z"/><path d="M635 238l14 34 14-30z"/></g>
+<!-- achterste rij tafels -->
+<g fill="#C9AFD4"><rect x="60" y="340" width="300" height="14" rx="3"/><rect x="440" y="340" width="300" height="14" rx="3"/><rect x="60" y="354" width="300" height="40"/><rect x="440" y="354" width="300" height="40"/></g>
+<g fill="#B79BC4"><circle cx="120" cy="312" r="16"/><rect x="104" y="326" width="32" height="20" rx="8"/><circle cx="560" cy="310" r="16"/><rect x="544" y="324" width="32" height="22" rx="8"/><circle cx="690" cy="314" r="15"/><rect x="675" y="327" width="30" height="19" rx="8"/></g>
+<!-- vloer -->
+<rect y="420" width="800" height="180" fill="#D9C6E1"/>
+<g stroke="#CDB8D6" stroke-width="3"><path d="M0 470H800M0 530H800"/></g>
+<!-- voorste tafel links: platen -->
+<rect x="50" y="430" width="320" height="16" rx="3" fill="#7A4E8C"/>
+<rect x="62" y="446" width="10" height="110" fill="#5E3A6E"/><rect x="348" y="446" width="10" height="110" fill="#5E3A6E"/>
+<rect x="72" y="446" width="276" height="54" fill="#8E62A0"/>
+<g><rect x="80" y="372" width="58" height="58" rx="3" fill="#E07B39"/><circle cx="109" cy="401" r="20" fill="#2C2416"/><circle cx="109" cy="401" r="6" fill="#F2A830"/>
+<rect x="148" y="378" width="54" height="52" rx="3" fill="#3A6B4A"/><circle cx="175" cy="404" r="18" fill="#2C2416"/><circle cx="175" cy="404" r="5" fill="#F6F0F8"/>
+<rect x="212" y="384" width="50" height="46" rx="3" fill="#F2A830"/><rect x="272" y="390" width="84" height="40" rx="3" fill="#FFFFFF"/><rect x="282" y="398" width="64" height="6" rx="2" fill="#CDB8D6"/><rect x="282" y="410" width="44" height="6" rx="2" fill="#CDB8D6"/></g>
+<!-- voorste tafel rechts: kaarten en speelgoed -->
+<rect x="430" y="430" width="320" height="16" rx="3" fill="#7A4E8C"/>
+<rect x="442" y="446" width="10" height="110" fill="#5E3A6E"/><rect x="728" y="446" width="10" height="110" fill="#5E3A6E"/>
+<rect x="452" y="446" width="276" height="54" fill="#8E62A0"/>
+<g transform="rotate(-8 480 404)"><rect x="458" y="378" width="40" height="54" rx="4" fill="#FFFFFF"/><rect x="464" y="384" width="28" height="22" rx="2" fill="#F2A830"/><rect x="464" y="412" width="28" height="4" rx="1" fill="#CDB8D6"/></g>
+<g><rect x="502" y="376" width="40" height="54" rx="4" fill="#FFFFFF"/><rect x="508" y="382" width="28" height="22" rx="2" fill="#E07B39"/><rect x="508" y="410" width="28" height="4" rx="1" fill="#CDB8D6"/></g>
+<g transform="rotate(8 566 404)"><rect x="546" y="378" width="40" height="54" rx="4" fill="#FFFFFF"/><rect x="552" y="384" width="28" height="22" rx="2" fill="#3A6B4A"/><rect x="552" y="412" width="28" height="4" rx="1" fill="#CDB8D6"/></g>
+<g fill="#E07B39"><rect x="610" y="404" width="56" height="16" rx="4"/><rect x="618" y="392" width="40" height="14" rx="4"/></g><g fill="#2C2416"><circle cx="624" cy="422" r="8"/><circle cx="652" cy="422" r="8"/></g>
+<g fill="#F2A830"><rect x="680" y="396" width="20" height="34" rx="3"/><rect x="704" y="404" width="20" height="26" rx="3"/></g>
+<!-- bezoekers -->
+<g fill="#5E3A6E"><circle cx="400" cy="372" r="22"/><path d="M366 470q0-74 34-74t34 74z"/></g>
+<g fill="#9A6DAD"><circle cx="268" cy="520" r="20"/><path d="M236 600q0-66 32-66t32 66z"/><circle cx="560" cy="516" r="22"/><path d="M524 600q0-70 36-70t36 70z"/></g>
+</svg>

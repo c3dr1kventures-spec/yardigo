@@ -152,7 +152,9 @@ async function fetchListings() {
       // Rommelroutes staan in de database als rommelmarkt met subsoort
       // rommelroute. Op de site zijn het een eigen soort: ze staan alleen op
       // de rommelroute-pagina's, niet op die van rommelmarkten.
-      paginaCats: String(l.event_subtype || '').toLowerCase() === 'rommelroute' ? ['buurtverkoop'] : [l.category],
+      paginaCats: String(l.event_subtype || '').toLowerCase() === 'rommelroute' ? ['buurtverkoop']
+        : l.category === 'rommelmarkt' && beursSoort(l.event_subtype) ? ['beurs', 'beurs:' + beursSoort(l.event_subtype)]
+        : [l.category],
       type: CATEGORY_TO_TYPE[l.category] || 'particulier',
       event_subtype: l.event_subtype,
       date: l.date_start,
@@ -232,7 +234,7 @@ function buildJsonLd(sale) {
 // Basis is site/verkoop.html (dezelfde pagina die bezoekers krijgen); de build
 // vult de inhoud alvast in, zodat Google alles leest. site/verkoop.js maakt
 // hem daarna interactief (kaartje, route, agenda, delen, maak er een dag van).
-const SOORT_LABEL = { oprit: 'Garagesale', route: 'Rommelroute', markt: 'Markt' };
+const SOORT_LABEL = { oprit: 'Garagesale', route: 'Rommelroute', markt: 'Markt', beurs: 'Beurs' };
 
 function vervangVerplicht(html, oud, nieuw, wat) {
   if (!html.includes(oud)) throw new Error(`verkooppagina: ${wat} niet gevonden in site/verkoop.html`);
@@ -241,16 +243,18 @@ function vervangVerplicht(html, oud, nieuw, wat) {
 
 // Illustratie voor verkopen zonder eigen foto (zelfde keuze als sfeerNaam() in site/kaart.js).
 const SFEER_SUB = [['kerst', 'markt-kerst'], ['boeken', 'markt-boeken'], ['antiek', 'markt-antiek'], ['kinderbeurs', 'markt-kinder'], ['kleding', 'markt-kleding'], ['kofferbak', 'kofferbak']];
+const SFEER_BEURS = [['kinder', 'markt-kinder'], ['kleding', 'markt-kleding'], ['strip', 'markt-boeken'], ['antiek', 'markt-antiek']];
 function sfeerbeeld(soort, category, sub) {
   let naam = soort;
   if (category === 'kofferbakverkoop') naam = 'kofferbak';
+  else if (soort === 'beurs') naam = (SFEER_BEURS.find(([k]) => String(sub || '').toLowerCase().includes(k)) || [, 'beurs'])[1];
   else if (soort === 'markt') naam = (SFEER_SUB.find(([k]) => String(sub || '').toLowerCase().includes(k)) || [, 'markt'])[1];
   return `/site/img/sfeer/${naam}.svg`;
 }
 
 function renderVerkoopHtml(shell, sale, listings) {
   const soort = soortVan(sale);
-  const prive = soort !== 'markt';
+  const prive = soort === 'oprit' || soort === 'route';
   const base = baseFor(sale.land);
   const canonical = `${base}/v/${sale.id}`;
   const city = cityFromAddress(sale.address, sale.city);
@@ -265,7 +269,7 @@ function renderVerkoopHtml(shell, sale, listings) {
   const ogImage = fotos[0] || DEFAULT_OG_IMAGE;
 
   // Maak er een dag van: dezelfde dag, binnen 15 km, garagesales eerst.
-  const volgorde = { oprit: 0, route: 1, markt: 2 };
+  const volgorde = { oprit: 0, route: 1, markt: 2, beurs: 3 };
   const dag = listings.filter(l => l.id !== sale.id && l.date === sale.date && l.lat && sale.lat && distKm(sale, l) <= 15 && l.title !== sale.title)
     .sort((a, b) => (volgorde[soortVan(a)] - volgorde[soortVan(b)]) || distKm(sale, a) - distKm(sale, b)).slice(0, 8);
 
@@ -338,7 +342,36 @@ const CATEGORY_TO_LANDINGS = {
   buurtverkoop: [{ path: 'rommelroute', label: 'Rommelroute', labelPlural: 'rommelroutes', labelSingular: 'rommelroute' }],
   vlooienmarkt: [{ path: 'vlooienmarkt', label: 'Vlooienmarkt', labelPlural: 'vlooienmarkten', labelSingular: 'vlooienmarkt' }],
   rommelmarkt: [{ path: 'rommelmarkt', label: 'Rommelmarkt', labelPlural: 'rommelmarkten', labelSingular: 'rommelmarkt' }],
+  beurs: [{ path: 'beurzen', label: 'Beurzen', labelPlural: 'beurzen', labelSingular: 'beurs', beurs: true }],
 };
+// Beurzen: in de database een markt met een beurs-subtype (zie
+// supabase/functions/_shared/subtypes.ts). Ze staan op /beurzen/ en op de
+// pagina van hun eigen soort, niet bij de rommelmarkten.
+const BEURS_PAGINAS = {
+  verzamelbeurs:   ['verzamelbeurs', 'Verzamelbeurs', 'verzamelbeurzen'],
+  kaartenbeurs:    ['pokemonbeurs', 'Pokémon- en kaartenbeurs', 'Pokémon- en kaartenbeurzen'],
+  platenbeurs:     ['platenbeurs', 'Platen- en cd-beurs', 'platen- en cd-beurzen'],
+  speelgoedbeurs:  ['speelgoedbeurs', 'Speelgoedbeurs', 'speelgoedbeurzen'],
+  modeltreinbeurs: ['modeltreinbeurs', 'Modeltreinbeurs', 'modeltreinbeurzen'],
+  postzegelbeurs:  ['postzegelbeurs', 'Postzegel- en muntenbeurs', 'postzegel- en muntenbeurzen'],
+  stripbeurs:      ['stripbeurs', 'Strip- en boekenbeurs', 'strip- en boekenbeurzen'],
+  hobbybeurs:      ['hobbybeurs', 'Hobbybeurs', 'hobbybeurzen'],
+  antiekbeurs:     ['antiekbeurs', 'Antiekbeurs', 'antiekbeurzen'],
+  mineralenbeurs:  ['mineralenbeurs', 'Mineralenbeurs', 'mineralenbeurzen'],
+  kinderbeurs:     ['kinderbeurs', 'Kinderbeurs', 'kinderbeurzen'],
+  kledingbeurs:    ['kledingbeurs', 'Kledingbeurs', 'kledingbeurzen'],
+  gamebeurs:       ['retro-gamebeurs', 'Retro-gamebeurs', 'retro-gamebeurzen'],
+};
+for (const [k, [path, label, mv]] of Object.entries(BEURS_PAGINAS)) {
+  CATEGORY_TO_LANDINGS['beurs:' + k] = [{ path, label, labelPlural: mv, labelSingular: label.toLowerCase(), beurs: true }];
+}
+// Canonieke beurssoort van een event_subtype, of null als het geen beurs is.
+function beursSoort(sub) {
+  const v = String(sub || '').toLowerCase().trim();
+  if (v === 'kledingmarkt') return 'kledingbeurs';
+  if (BEURS_PAGINAS[v] || v === 'beurs') return v;
+  return null;
+}
 
 // Slugify: zet "'s-Hertogenbosch" om naar "s-hertogenbosch", "Sint-Maartensdijk" → "sint-maartensdijk"
 function slugify(s) {
@@ -423,7 +456,8 @@ function buildLandingGroupsByCategory(listingsWithCat) {
 function soortVan(s) {
   const sub = String(s.event_subtype || '').toLowerCase();
   if (sub === 'rommelroute' || s.type === 'buurt') return 'route';
-  return s.type === 'particulier' ? 'oprit' : 'markt';
+  if (s.type === 'particulier') return 'oprit';
+  return beursSoort(sub) ? 'beurs' : 'markt';
 }
 // "zaterdag 31 oktober, 10:00 tot 15:00"
 function dagEnTijd(s) {
@@ -1130,6 +1164,8 @@ function buildSitemaps(listings, landingGroups, types, provPaginas = [], kringlo
     per[g.base].push({ loc: `${g.base}/${g.path}/${g.citySlug}`, lastmod: g.lastmod, changefreq: 'daily', priority: '0.8' });
   }
   for (const t of types) {
+    // Beurspagina's zonder komende beurs staan op noindex: niet in de sitemap.
+    if (t.beurs && !listings.some(l => hoortBij(t, l) && l.date >= today)) continue;
     per[BASE_URL].push({ loc: `${BASE_URL}/${t.path}/`, lastmod: today, changefreq: 'daily', priority: '0.8' });
     per[BASE_URL].push({ loc: `${BASE_URL}/${t.path}/dit-weekend`, lastmod: today, changefreq: 'daily', priority: '0.8' });
   }

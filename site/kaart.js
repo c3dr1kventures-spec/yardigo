@@ -17,7 +17,7 @@
   var SUPABASE_URL = 'https://fwehqudhwzcnkcuypuqw.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
   var CARTO_KEY = 'cb1_2pvc_1_3258ad842f08e23ffc14ee4e';
-  var CACHE = 'yg-site-listings-2';
+  var CACHE = 'yg-site-listings-3';
   var NL_MIDDEN = { lat: 52.2, lng: 5.3 };
   var GROEP_TOT_ZOOM = 10;
 
@@ -53,12 +53,18 @@
   function uur(t) { if (!t) return ''; var h = parseInt(t.slice(0, 2), 10), m = t.slice(3, 5); return h + ':' + m; }
 
   // ── Data ─────────────────────────────────────────────────────────────
+  // Beurzen: in de database een markt met een beurs-subtype (zie
+  // supabase/functions/_shared/subtypes.ts en YG_SUBTYPES in app.html).
+  var BEURZEN = ['verzamelbeurs', 'kaartenbeurs', 'platenbeurs', 'speelgoedbeurs', 'modeltreinbeurs', 'postzegelbeurs',
+    'stripbeurs', 'hobbybeurs', 'antiekbeurs', 'mineralenbeurs', 'kinderbeurs', 'kledingbeurs', 'kledingmarkt', 'gamebeurs', 'beurs'];
+  function isBeurs(sub) { sub = String(sub || '').toLowerCase().trim(); return BEURZEN.indexOf(sub) > -1 || /beurs\b/.test(sub); }
   function soort(item) {
     var map = { garagesale: 'oprit', garageverkoop: 'oprit', rommelmarkt: 'markt', vlooienmarkt: 'markt', kofferbakverkoop: 'markt', buurtverkoop: 'route', overig: 'oprit' };
     var s = map[item.category] || 'oprit';
     var sub = String(item.event_subtype || '').toLowerCase();
     if (sub === 'rommelroute' || (sub === 'buurtverkoop' && item.placed_by === 'yardigo')) s = 'route';
     else if (['opritverkoop', 'garagesale', 'garageverkoop', 'tuinverkoop'].indexOf(sub) > -1) s = 'oprit';
+    else if (s === 'markt' && isBeurs(sub)) s = 'beurs';
     return s;
   }
 
@@ -372,15 +378,21 @@
   }
 
   // Volgorde van belang: garagesales eerst, dan rommelroutes, dan markten.
-  var VOLGORDE = { oprit: 0, route: 1, markt: 2 };
+  var VOLGORDE = { oprit: 0, route: 1, markt: 2, beurs: 3 };
 
   // Beeld bij een verkoop: de eigen foto of het affiche, anders de illustratie van
   // de soort. Markten met een herkenbare subsoort (kerst, boeken, ...) en
   // kofferbakverkopen hebben een eigen. Zelfde keuze als sfeerbeeld() in
   // build/prerender.mjs.
   var SFEER_SUB = [['kerst', 'markt-kerst'], ['boeken', 'markt-boeken'], ['antiek', 'markt-antiek'], ['kinderbeurs', 'markt-kinder'], ['kleding', 'markt-kleding'], ['kofferbak', 'kofferbak']];
+  var SFEER_BEURS = [['kinder', 'markt-kinder'], ['kleding', 'markt-kleding'], ['strip', 'markt-boeken'], ['antiek', 'markt-antiek']];
   function sfeerNaam(soort, category, sub) {
     if (category === 'kofferbakverkoop') return 'kofferbak';
+    if (soort === 'beurs') {
+      sub = String(sub || '').toLowerCase();
+      for (var j = 0; j < SFEER_BEURS.length; j++) if (sub.indexOf(SFEER_BEURS[j][0]) > -1) return SFEER_BEURS[j][1];
+      return 'beurs';
+    }
     if (soort !== 'markt') return soort;
     sub = String(sub || '').toLowerCase();
     for (var i = 0; i < SFEER_SUB.length; i++) if (sub.indexOf(SFEER_SUB[i][0]) > -1) return SFEER_SUB[i][1];
@@ -390,7 +402,7 @@
   function beeld(v) { return v.foto || sfeer(v); }
 
   // ── Kaartjes met beeld (startpagina, verkooppagina) ────────────────
-  var SOORT_TEKST = { oprit: 'type.driveway', route: 'type.route', markt: 'type.market' };
+  var SOORT_TEKST = { oprit: 'type.driveway', route: 'type.route', markt: 'type.market', beurs: 'type.fair' };
   function soortTekst(v) { return YG.t(SOORT_TEKST[v.soort]); }
   function link(v) { return '/v/' + encodeURIComponent(v.id); }
 
@@ -430,6 +442,14 @@
     stoel: '<path d="M7 3h10v8H7z"/><path d="M5 11h14v3H5z"/><path d="M7 14v7M17 14v7"/>',
     fiets: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h7l2.5 7M9 9l3.5 7H5.5M15 6h2.5"/>',
     plaat: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',
+    ticket: '<path d="M3.5 7.5h17v3a2 2 0 0 0 0 3v3h-17v-3a2 2 0 0 0 0-3z"/><path d="M14.5 7.5v9"/>',
+    kaarten: '<rect x="3.5" y="6" width="10" height="14" rx="1.5" transform="rotate(-10 8.5 13)"/><rect x="10" y="4.5" width="10" height="14" rx="1.5" transform="rotate(8 15 11.5)"/>',
+    trein: '<rect x="5.5" y="3.5" width="13" height="13" rx="3"/><path d="M5.5 10.5h13M8 20.5l2-4M16 20.5l-2-4"/>',
+    zegel: '<path d="M5 4h14v16H5z"/><path d="M8.5 15.5l2.5-3.5 2 2.5 1.5-2 1.5 3"/>',
+    wol: '<circle cx="11" cy="12" r="7.5"/><path d="M5 8.5c4 0 8 2 10 6.5M4.5 13c3.5-.5 7 .5 9.5 5M18.5 12c1.5 2.5 2.5 5 2.5 8"/>',
+    steen: '<path d="M6.5 4.5h11l3.5 5-9 10.5L3 9.5z"/><path d="M3 9.5h18"/>',
+    game: '<path d="M7 8h10a4 4 0 0 1 4 4.5l-.6 3.3a2.2 2.2 0 0 1-3.9.9L15 14.5H9l-1.5 2.2a2.2 2.2 0 0 1-3.9-.9L3 12.5A4 4 0 0 1 7 8z"/><path d="M7.5 10.5v3M6 12h3"/>',
+    doos: '<path d="M3.5 8 12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>',
     blad: '<path d="M12 21v-8"/><path d="M12 13C12 8 15 5 20 5c0 5-3 8-8 8z"/><path d="M12 16c0-3.5-2.5-6-7-6 0 3.5 2.5 6 7 6z"/>',
     automaat: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h5M8 11h5M16 7v4M8 17h8"/>',
     cadeau: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11"/><path d="M12 9C10 5 6.5 5 6.5 7s3 2 5.5 2 5.5 0 5.5-2-3.5-2-5.5 2"/>'
@@ -440,9 +460,16 @@
   // Zelfde volgorde als saleSubKey() in app.html.
   var SUB_ICOON = [['kofferbak', 'auto'], ['kerst', 'boom'], ['boek', 'boek'], ['antiek', 'vaas'], ['curiosa', 'vaas'], ['braderie', 'vlag'],
     ['kinder', 'beer'], ['speelgoed', 'beer'], ['kleding', 'hanger']];
+  var BEURS_ICOON = [['kaarten', 'kaarten'], ['platen', 'plaat'], ['speelgoed', 'beer'], ['kinder', 'beer'], ['modeltrein', 'trein'],
+    ['postzegel', 'zegel'], ['strip', 'boek'], ['hobby', 'wol'], ['antiek', 'vaas'], ['mineralen', 'steen'], ['kleding', 'hanger'],
+    ['game', 'game'], ['verzamel', 'doos']];
   function verkoopIcoon(v) {
     if (v.soort === 'oprit') return 'huis';
     if (v.soort === 'route') return 'route';
+    if (v.soort === 'beurs') {
+      for (var j = 0; j < BEURS_ICOON.length; j++) if ((v.sub || '').indexOf(BEURS_ICOON[j][0]) > -1) return BEURS_ICOON[j][1];
+      return 'ticket';
+    }
     for (var i = 0; i < SUB_ICOON.length; i++) if ((v.sub || '').indexOf(SUB_ICOON[i][0]) > -1) return SUB_ICOON[i][1];
     return 'kraam';
   }
@@ -484,7 +511,7 @@
     vintage: 'shop.vintage', boeken: 'shop.books', platen: 'shop.records', meubels: 'shop.furniture', kinder: 'shop.kids', fietsen: 'shop.bikes' };
   function winkelSoort(w) { return YG.t(WINKEL_TEKST[w.soort] || 'shop.secondhand'); }
   function stopVan(v) {
-    return { id: v.id, titel: v.titel, soort: v.soort, lat: v.lat, lng: v.lng, plaats: v.plaats, sub: dagTekst(v), benadering: !!v.benadering,
+    return { id: v.id, titel: v.titel, soort: v.soort === 'beurs' ? 'markt' : v.soort, lat: v.lat, lng: v.lng, plaats: v.plaats, sub: dagTekst(v), benadering: !!v.benadering,
       van: v.van, tot: v.tot, begin: v.begin || null, eind: v.eind || null };
   }
   // Sfeerbeeld van een vaste plek (site/img/sfeer/plek-*.svg, build/sfeer-plekken.py).
@@ -613,7 +640,7 @@
     function tekenGroepen() {
       if (groepen && groepenVan === versie) return;
       weg();
-      groepen = { winkel: nieuweGroep('winkel'), boer: nieuweGroep('boer'), weekmarkt: nieuweGroep('weekmarkt'), oliebol: nieuweGroep('oliebol'), markt: nieuweGroep('markt'), route: nieuweGroep('route'), oprit: nieuweGroep('oprit') };
+      groepen = { winkel: nieuweGroep('winkel'), boer: nieuweGroep('boer'), weekmarkt: nieuweGroep('weekmarkt'), oliebol: nieuweGroep('oliebol'), markt: nieuweGroep('markt'), beurs: nieuweGroep('beurs'), route: nieuweGroep('route'), oprit: nieuweGroep('oprit') };
       state.lijst.forEach(function (v) {
         var m = L.marker([v.lat, v.lng], {
           icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-dot yg-dot--' + v.soort + '"' + grootAttr(v) + '></span>', iconSize: [0, 0] }),
@@ -627,7 +654,7 @@
       state.plekken.weekmarkt.forEach(function (p) { groepen.weekmarkt.addLayer(plekPin(p, 'weekmarkt')); });
       state.plekken.boer.forEach(function (p) { groepen.boer.addLayer(plekPin(p, 'boer')); });
       // Volgorde = welke bovenop ligt: garagesales boven, vaste plekken onder.
-      ['winkel', 'boer', 'weekmarkt', 'oliebol', 'markt', 'route', 'oprit'].forEach(function (k) { map.addLayer(groepen[k]); });
+      ['winkel', 'boer', 'weekmarkt', 'oliebol', 'markt', 'beurs', 'route', 'oprit'].forEach(function (k) { map.addLayer(groepen[k]); });
       groepenVan = versie;
     }
     function weg() { if (groepen) { Object.keys(groepen).forEach(function (k) { map.removeLayer(groepen[k]); }); groepen = null; groepenVan = null; } }
@@ -692,7 +719,7 @@
         if (vrij) {
           bezet.push(box);
           // Stip links: lichtgroen als er een echt affiche of eigen foto is (hover toont hem groot).
-          var cls = 'yg-tag' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : '') + (v.foto ? ' yg-tag--affiche' : '') + (state.gekozen === v.id ? ' is-selected' : '');
+          var cls = 'yg-tag' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '') + (v.foto ? ' yg-tag--affiche' : '') + (state.gekozen === v.id ? ' is-selected' : '');
           m = L.marker([v.lat, v.lng], {
             icon: L.divIcon({ className: 'yg-pin', html: '<span class="' + cls + '"' + grootAttr(v) + '>' + icoon(verkoopIcoon(v)) + esc(tekst) + '</span>', iconSize: [0, 0] }),
             keyboard: true, title: v.titel, riseOnHover: true, zIndexOffset: state.gekozen === v.id ? 1000 : 500 - i
@@ -700,7 +727,7 @@
         } else {
           m = L.circleMarker([v.lat, v.lng], {
             radius: 6, weight: 2, color: '#FFFFFF', fillOpacity: 1,
-            fillColor: v.soort === 'route' ? '#E07B39' : v.soort === 'oprit' ? '#F2A830' : '#3A6B4A'
+            fillColor: v.soort === 'route' ? '#E07B39' : v.soort === 'oprit' ? '#F2A830' : v.soort === 'beurs' ? '#7A4E8C' : '#3A6B4A'
           });
         }
         m.on('click', function () { if (opties.opKlik) opties.opKlik(v); });

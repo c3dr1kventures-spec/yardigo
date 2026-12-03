@@ -517,6 +517,7 @@ body:not(.is-desktop) .filter-bar>*{flex-shrink:0;}
    donkerder met witte rand, zodat 'gekozen' toch opvalt. */
 .filter-bar .type-pill.e.active{background:var(--forest-dark);color:#fff;border-color:#fff;}
 .filter-bar--inline .type-pill.e.active{background:var(--forest);color:#fff;border-color:var(--forest);}
+.filter-bar .type-pill.bs.active,.filter-bar--inline .type-pill.bs.active{background:#7A4E8C;color:#fff;border-color:#7A4E8C;}
 /* Boven de lijst staat de balk op een lichte achtergrond: de niet-gekozen
    pillen hadden daar witte tekst op wit. */
 .filter-bar--inline .type-pill:not(.active){background:var(--bg2);border-color:var(--border);color:var(--text);}
@@ -1490,7 +1491,10 @@ body.dark .review-card{background:var(--bg2);}
 .ygk-tag svg{width:12px;height:12px;flex:none;}
 .ygk-tag--affiche::before{left:5px;width:8px;height:8px;margin-top:-4px;background:#B5EE4F;box-shadow:0 0 0 1.5px #fff;}
 .ygk-dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#3A6B4A;border:2px solid #fff;box-shadow:0 1px 4px rgba(30,41,34,.3);box-sizing:border-box;}
-.ygk-dot--route{background:#E07B39;}.ygk-dot--oprit{background:#F2A830;}
+.ygk-dot--route{background:#E07B39;}.ygk-dot--oprit{background:#F2A830;}.ygk-dot--beurs{background:#7A4E8C;}
+.ygk-tag--beurs{background:#7A4E8C;color:#fff;}.ygk-tag--beurs::after{border-top-color:#7A4E8C;}.ygk-tag--beurs::before{background:#E6D5EE;}
+.ygk-groep--beurs{background:#7A4E8C;color:#fff;box-shadow:0 0 0 5px rgba(122,78,140,.25),0 2px 6px rgba(30,41,34,.28);}
+.type-pill.bs.active{background:#7A4E8C;border-color:#7A4E8C;color:#fff;}
 .ygk-dot--oprit,.ygk-dot--route{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;}
 .ygk-groep{position:absolute;display:grid;place-items:center;border-radius:50%;border:2.5px solid #fff;color:#fff;font:700 13px/1 'Poppins',Arial,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;background:#3A6B4A;box-sizing:border-box;box-shadow:0 0 0 5px rgba(58,107,74,.25),0 2px 6px rgba(30,41,34,.28);}
 .ygk-groep--route{background:#E07B39;color:#1E2922;box-shadow:0 0 0 5px rgba(224,123,57,.25),0 2px 6px rgba(30,41,34,.28);}
@@ -2195,6 +2199,7 @@ body.dark .bv-addr-row:active { background: var(--bg); }
   <div class="type-pill p" id="leg-particulier" data-type="particulier" onclick="filterType('particulier')">🏠 <span data-i18n="type.particulier">Opritverkoop</span></div>
   <div class="type-pill b" id="leg-buurt" data-type="buurt" onclick="filterType('buurt')">🏘️ <span data-i18n="type.buurt">Rommelroute</span></div>
   <div class="type-pill e" id="leg-evenement" data-type="evenement" onclick="filterType('evenement')">🎪 <span data-i18n="type.evenement">Evenement</span></div>
+  <div class="type-pill bs" id="leg-beurs" data-type="beurs" onclick="filterType('beurs')">🎟️ <span data-i18n="type.beurs">Beurs</span></div>
   <!-- Categorie multi-picker, ook op de Kaart-tab (voorheen alleen bij Lijst) -->
   <div class="cat-picker" style="position:relative">
     <button class="cat-picker-btn" onclick="toggleCatPicker(event)" type="button">
@@ -2294,7 +2299,8 @@ body.dark .bv-addr-row:active { background: var(--bg); }
       <div class="lijst-side-h">TYPE</div>
       <button class="ls-opt" data-type="particulier" onclick="filterType('particulier')">🏠 Opritverkoop</button>
       <button class="ls-opt" data-type="buurt" onclick="filterType('buurt')">🏘️ Rommelroute</button>
-      <button class="ls-opt" data-type="evenement" onclick="filterType('evenement')">🎪 Evenement</button>
+      <button class="ls-opt" data-type="evenement" onclick="filterType('evenement')">🎪 <span data-i18n="type.evenement">Evenement</span></button>
+      <button class="ls-opt" data-type="beurs" onclick="filterType('beurs')">🎟️ <span data-i18n="type.beurs">Beurs</span></button>
       <button class="ls-opt" data-type="all" onclick="filterType('all')">✕ Wis filter</button>
     </div>
   </aside>
@@ -3822,6 +3828,22 @@ body.dark .bv-addr-row:active { background: var(--bg); }
             <option value="Kerstmarkt" data-i18n="event_subtype.kerstmarkt">Kerstmarkt</option>
             <option value="Boekenmarkt" data-i18n="event_subtype.boekenmarkt">Boekenmarkt</option>
             <option value="Antiekmarkt" data-i18n="event_subtype.antiekmarkt">Antiekmarkt</option>
+            <optgroup label="Beurzen" data-i18n-label="event_subtype.groep_beurs">
+              <option value="verzamelbeurs" data-i18n="event_subtype.verzamelbeurs">Verzamelbeurs</option>
+              <option value="kaartenbeurs" data-i18n="event_subtype.kaartenbeurs">Pokémon- en kaartenbeurs</option>
+              <option value="platenbeurs" data-i18n="event_subtype.platenbeurs">Platen- en cd-beurs</option>
+              <option value="speelgoedbeurs" data-i18n="event_subtype.speelgoedbeurs">Speelgoedbeurs</option>
+              <option value="modeltreinbeurs" data-i18n="event_subtype.modeltreinbeurs">Modeltreinbeurs</option>
+              <option value="postzegelbeurs" data-i18n="event_subtype.postzegelbeurs">Postzegel- en muntenbeurs</option>
+              <option value="stripbeurs" data-i18n="event_subtype.stripbeurs">Strip- en boekenbeurs</option>
+              <option value="hobbybeurs" data-i18n="event_subtype.hobbybeurs">Hobbybeurs</option>
+              <option value="antiekbeurs" data-i18n="event_subtype.antiekbeurs">Antiekbeurs</option>
+              <option value="mineralenbeurs" data-i18n="event_subtype.mineralenbeurs">Mineralenbeurs</option>
+              <option value="kinderbeurs" data-i18n="event_subtype.kinderbeurs">Kinderbeurs</option>
+              <option value="kledingbeurs" data-i18n="event_subtype.kledingbeurs">Kledingbeurs</option>
+              <option value="gamebeurs" data-i18n="event_subtype.gamebeurs">Retro-gamebeurs</option>
+              <option value="beurs" data-i18n="event_subtype.beurs">Andere beurs</option>
+            </optgroup>
             <option value="Anders" data-i18n="event_subtype.other">Anders</option>
           </select>
           <div id="evenement-anders-wrap" style="display:none;margin-top:8px">
@@ -5332,6 +5354,22 @@ var I18N = {
     'type.particulier': 'Opritverkoop',
     'type.buurt': 'Rommelroute',
     'type.evenement': 'Evenement',
+    'type.beurs': "Beurs",
+    'event_subtype.groep_beurs': "Beurzen",
+    'event_subtype.verzamelbeurs': "Verzamelbeurs",
+    'event_subtype.kaartenbeurs': "Pokémon- en kaartenbeurs",
+    'event_subtype.platenbeurs': "Platen- en cd-beurs",
+    'event_subtype.speelgoedbeurs': "Speelgoedbeurs",
+    'event_subtype.modeltreinbeurs': "Modeltreinbeurs",
+    'event_subtype.postzegelbeurs': "Postzegel- en muntenbeurs",
+    'event_subtype.stripbeurs': "Strip- en boekenbeurs",
+    'event_subtype.hobbybeurs': "Hobbybeurs",
+    'event_subtype.antiekbeurs': "Antiekbeurs",
+    'event_subtype.mineralenbeurs': "Mineralenbeurs",
+    'event_subtype.kinderbeurs': "Kinderbeurs",
+    'event_subtype.kledingbeurs': "Kledingbeurs",
+    'event_subtype.gamebeurs': "Retro-gamebeurs",
+    'event_subtype.beurs': "Andere beurs",
     // Detail view
     'detail.route': '🧭 Route',
     'detail.fav': '☆ Favoriet',
@@ -6134,6 +6172,22 @@ var I18N = {
     'type.particulier': 'Driveway sale',
     'type.buurt': 'Yard sale route',
     'type.evenement': 'Event',
+    'type.beurs': "Fair",
+    'event_subtype.groep_beurs': "Fairs",
+    'event_subtype.verzamelbeurs': "Collectors fair",
+    'event_subtype.kaartenbeurs': "Pokémon & trading card fair",
+    'event_subtype.platenbeurs': "Record & CD fair",
+    'event_subtype.speelgoedbeurs': "Toy fair",
+    'event_subtype.modeltreinbeurs': "Model train fair",
+    'event_subtype.postzegelbeurs': "Stamp & coin fair",
+    'event_subtype.stripbeurs': "Comic & book fair",
+    'event_subtype.hobbybeurs': "Craft fair",
+    'event_subtype.antiekbeurs': "Antiques fair",
+    'event_subtype.mineralenbeurs': "Mineral fair",
+    'event_subtype.kinderbeurs': "Children's fair",
+    'event_subtype.kledingbeurs': "Clothing fair",
+    'event_subtype.gamebeurs': "Retro gaming fair",
+    'event_subtype.beurs': "Other fair",
     // Detail view
     'detail.route': '🧭 Route',
     'detail.fav': '☆ Favorite',
@@ -6936,6 +6990,22 @@ var I18N = {
     'type.particulier': 'Vente sur allée',
     'type.buurt': 'Circuit brocante',
     'type.evenement': 'Événement',
+    'type.beurs': "Bourse",
+    'event_subtype.groep_beurs': "Bourses et salons",
+    'event_subtype.verzamelbeurs': "Bourse aux collectionneurs",
+    'event_subtype.kaartenbeurs': "Bourse Pokémon et cartes",
+    'event_subtype.platenbeurs': "Bourse aux disques",
+    'event_subtype.speelgoedbeurs': "Bourse aux jouets",
+    'event_subtype.modeltreinbeurs': "Bourse de trains miniatures",
+    'event_subtype.postzegelbeurs': "Bourse timbres et monnaies",
+    'event_subtype.stripbeurs': "Bourse BD et livres",
+    'event_subtype.hobbybeurs': "Salon loisirs créatifs",
+    'event_subtype.antiekbeurs': "Salon d'antiquités",
+    'event_subtype.mineralenbeurs': "Bourse aux minéraux",
+    'event_subtype.kinderbeurs': "Bourse aux vêtements enfants",
+    'event_subtype.kledingbeurs': "Bourse aux vêtements",
+    'event_subtype.gamebeurs': "Bourse jeux vidéo rétro",
+    'event_subtype.beurs': "Autre bourse",
     // Detail view
     'detail.route': '🧭 Itinéraire',
     'detail.fav': '☆ Favori',
@@ -7733,6 +7803,22 @@ var I18N = {
     'type.particulier': 'Garagenverkauf',
     'type.buurt': 'Hofflohmarkt',
     'type.evenement': 'Veranstaltung',
+    'type.beurs': "Börse",
+    'event_subtype.groep_beurs': "Börsen",
+    'event_subtype.verzamelbeurs': "Sammlerbörse",
+    'event_subtype.kaartenbeurs': "Pokémon- und Sammelkartenbörse",
+    'event_subtype.platenbeurs': "Schallplatten- und CD-Börse",
+    'event_subtype.speelgoedbeurs': "Spielzeugbörse",
+    'event_subtype.modeltreinbeurs': "Modellbahnbörse",
+    'event_subtype.postzegelbeurs': "Briefmarken- und Münzbörse",
+    'event_subtype.stripbeurs': "Comic- und Bücherbörse",
+    'event_subtype.hobbybeurs': "Hobby- und Kreativmesse",
+    'event_subtype.antiekbeurs': "Antikmesse",
+    'event_subtype.mineralenbeurs': "Mineralienbörse",
+    'event_subtype.kinderbeurs': "Kinderbasar",
+    'event_subtype.kledingbeurs': "Kleiderbörse",
+    'event_subtype.gamebeurs': "Retro-Gaming-Börse",
+    'event_subtype.beurs': "Andere Börse",
     'detail.route': '🧭 Route',
     'detail.fav': '☆ Favorit',
     'detail.share': '↑ Teilen',
@@ -8135,6 +8221,11 @@ function applyLang() {
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
       var t = i18n(el.getAttribute('data-i18n-placeholder'), null);
       if (t != null) el.placeholder = t;
+    });
+    // data-i18n-label → label-attribuut (optgroup)
+    document.querySelectorAll('[data-i18n-label]').forEach(function(el){
+      var t = i18n(el.getAttribute('data-i18n-label'), null);
+      if (t != null) el.label = t;
     });
     // data-i18n-title → title-attribuut
     document.querySelectorAll('[data-i18n-title]').forEach(function(el){
@@ -8594,15 +8685,18 @@ function getSaleIcon(sale) {
 }
 
 // ── Soort + subcategorie ──────────────────────────────────────────
-// Drie soorten met elk een eigen kleur (kaart-pins, lijstkaartjes):
+// Vier soorten met elk een eigen kleur (kaart-pins, lijstkaartjes):
 //   markt (groen)  = rommelmarkten en overige markten (met subcategorie)
+//   beurs (paars)  = beurzen; in de database een markt met een beurs-subtype
+//                    (zie supabase/functions/_shared/subtypes.ts)
 //   route (oranje) = rommelroutes / buurtverkopen
 //   oprit (amber)  = opritverkoop van een particulier
 // Subcategorieën krijgen een eigen simpel lijn-icoon (wit op de kleur).
 var YG_KIND_COLORS = {
   markt: { base: '#3A6B4A', light: '#4F8A61' },
   route: { base: '#E07B39', light: '#EC9A5E' },
-  oprit: { base: '#F2A830', light: '#F6BF5A' }
+  oprit: { base: '#F2A830', light: '#F6BF5A' },
+  beurs: { base: '#7A4E8C', light: '#9A6DAD' }
 };
 var YG_SUBTYPES = {
   rommelmarkt:  { label: 'Rommelmarkt',  icon: 'stall',  emoji: '🧺' },
@@ -8614,26 +8708,62 @@ var YG_SUBTYPES = {
   antiekmarkt:  { label: 'Antiekmarkt',  icon: 'vase',   emoji: '🏺' },
   kerstmarkt:   { label: 'Kerstmarkt',   icon: 'tree',   emoji: '🎄' },
   braderie:     { label: 'Braderie',     icon: 'flags',  emoji: '🏪' },
-  kinderbeurs:  { label: 'Kinderbeurs',  icon: 'bear',   emoji: '🧸' },
-  kledingmarkt: { label: 'Kledingmarkt', icon: 'hanger', emoji: '👗' }
+  verzamelbeurs:   { label: 'Verzamelbeurs',   icon: 'box',    emoji: '🗃️', beurs: true },
+  kaartenbeurs:    { label: 'Pokémon- en kaartenbeurs', icon: 'cards', emoji: '🃏', beurs: true },
+  platenbeurs:     { label: 'Platen- en cd-beurs', icon: 'disc', emoji: '💿', beurs: true },
+  speelgoedbeurs:  { label: 'Speelgoedbeurs',  icon: 'bear',   emoji: '🪀', beurs: true },
+  modeltreinbeurs: { label: 'Modeltreinbeurs', icon: 'train',  emoji: '🚂', beurs: true },
+  postzegelbeurs:  { label: 'Postzegel- en muntenbeurs', icon: 'stamp', emoji: '✉️', beurs: true },
+  stripbeurs:      { label: 'Strip- en boekenbeurs', icon: 'book', emoji: '📖', beurs: true },
+  hobbybeurs:      { label: 'Hobbybeurs',      icon: 'yarn',   emoji: '🧶', beurs: true },
+  antiekbeurs:     { label: 'Antiekbeurs',     icon: 'vase',   emoji: '🏺', beurs: true },
+  mineralenbeurs:  { label: 'Mineralenbeurs',  icon: 'gem',    emoji: '💎', beurs: true },
+  kinderbeurs:     { label: 'Kinderbeurs',     icon: 'bear',   emoji: '🧸', beurs: true },
+  kledingbeurs:    { label: 'Kledingbeurs',    icon: 'hanger', emoji: '👗', beurs: true },
+  gamebeurs:       { label: 'Retro-gamebeurs', icon: 'game',   emoji: '🎮', beurs: true },
+  beurs:           { label: 'Beurs',           icon: 'ticket', emoji: '🎟️', beurs: true }
 };
-function saleKind(s) {
-  return s && s.type === 'buurt' ? 'route' : (s && s.type === 'particulier' ? 'oprit' : 'markt');
+// Label in de taal van de app (event_subtype.<key>), anders het Nederlandse.
+function ygSubLabel(k) {
+  var t = YG_SUBTYPES[k]; if (!t) return '';
+  return (typeof i18n === 'function' ? i18n('event_subtype.' + k, t.label) : t.label) || t.label;
 }
+function saleKind(s) {
+  if (s && s.type === 'buurt') return 'route';
+  if (s && s.type === 'particulier') return 'oprit';
+  var k = saleSubKey(s);
+  return YG_SUBTYPES[k] && YG_SUBTYPES[k].beurs ? 'beurs' : 'markt';
+}
+// Voor het soortfilter: beurzen zijn een eigen keuze naast evenement.
+function saleFilterType(s) { return saleKind(s) === 'beurs' ? 'beurs' : s.type; }
 function saleSubKey(s) {
   var v = String((s && s.event_subtype) || '').toLowerCase().trim();
   if (!v) return '';
+  if (YG_SUBTYPES[v]) return v;
+  if (v === 'kledingmarkt') return 'kledingbeurs';
+  if (/pok[eé]mon|ruilkaart|trading ?card|tcg|yu-?gi|kaartenbeurs/.test(v)) return 'kaartenbeurs';
+  if (/platen|vinyl|cd-?beurs|record/.test(v)) return 'platenbeurs';
+  if (/modeltrein|modelspoor|treinen/.test(v)) return 'modeltreinbeurs';
+  if (/postzegel|munten|filatel|numismat/.test(v)) return 'postzegelbeurs';
+  if (/strip|comic/.test(v)) return 'stripbeurs';
+  if (/hobby|creatie|handwerk/.test(v)) return 'hobbybeurs';
+  if (/mineral|fossiel|edelste/.test(v)) return 'mineralenbeurs';
+  if (/game|console/.test(v)) return 'gamebeurs';
+  if (/antiek.*beurs|brocantebeurs/.test(v)) return 'antiekbeurs';
+  if (/verzamel|ruilbeurs/.test(v)) return 'verzamelbeurs';
+  if (/speelgoed/.test(v) && v.indexOf('kinder') < 0) return 'speelgoedbeurs';
   if (v.indexOf('kofferbak') >= 0) return 'kofferbak';
   if (v.indexOf('kerst') >= 0) return 'kerstmarkt';
   if (v.indexOf('boek') >= 0) return 'boekenmarkt';
   if (v.indexOf('antiek') >= 0 || v.indexOf('curiosa') >= 0) return 'antiekmarkt';
   if (v.indexOf('braderie') >= 0) return 'braderie';
   if (v.indexOf('kinder') >= 0 || v.indexOf('speelgoed') >= 0) return 'kinderbeurs';
-  if (v.indexOf('kleding') >= 0) return 'kledingmarkt';
+  if (v.indexOf('kleding') >= 0) return 'kledingbeurs';
   if (v.indexOf('snuffel') >= 0) return 'snuffelmarkt';
   if (v.indexOf('vlooien') >= 0) return 'vlooienmarkt';
   if (v.indexOf('jaarmarkt') >= 0) return 'jaarmarkt';
   if (v.indexOf('rommelmarkt') >= 0) return 'rommelmarkt';
+  if (/beurs$|beurs\b|\bfair\b/.test(v)) return 'beurs';
   return v;
 }
 // Leesbaar label voor chip/popup: bekende subcategorie netjes, anders het
@@ -8641,7 +8771,7 @@ function saleSubKey(s) {
 function saleSubLabel(s) {
   var k = saleSubKey(s);
   if (!k || k === 'overig') return '';
-  if (YG_SUBTYPES[k]) return YG_SUBTYPES[k].label;
+  if (YG_SUBTYPES[k]) return ygSubLabel(k);
   var raw = String(s.event_subtype).trim();
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
@@ -8662,7 +8792,16 @@ var YG_KIND_ICON_PATHS = {
   vase:   '<path d="M9 3.5h6M10 3.5v2.8C7.6 7.6 6.5 9.8 6.5 12.6c0 4.2 2.4 7.9 5.5 7.9s5.5-3.7 5.5-7.9c0-2.8-1.1-5-3.5-6.3V3.5"/><path d="M8.2 12h7.6"/>',
   flags:  '<path d="M2.5 5.5c6 3.6 13 3.6 19 0"/><path d="M5 6.9l1.4 5.3 2.1-4.4M10.6 8.2l1.4 5.3 1.4-5.3M15.5 7.8l2.1 4.4L19 6.9"/><path d="M4 20h16M7 20v-3M17 20v-3"/>',
   bear:   '<circle cx="12" cy="13.5" r="6.2"/><circle cx="6.6" cy="6.8" r="2.2"/><circle cx="17.4" cy="6.8" r="2.2"/><path d="M10.2 12.4h.01M13.8 12.4h.01M10.5 15.8c.9.7 2.1.7 3 0"/>',
-  hanger: '<path d="M12 8.5V7.6c1.2-.3 2-1.3 2-2.5a2 2 0 0 0-4 0"/><path d="M12 8.5 3.2 15.6c-.6.5-.3 1.4.5 1.4h16.6c.8 0 1.1-.9.5-1.4z"/>'
+  hanger: '<path d="M12 8.5V7.6c1.2-.3 2-1.3 2-2.5a2 2 0 0 0-4 0"/><path d="M12 8.5 3.2 15.6c-.6.5-.3 1.4.5 1.4h16.6c.8 0 1.1-.9.5-1.4z"/>',
+  ticket: '<path d="M3.5 7.5h17v3a2 2 0 0 0 0 3v3h-17v-3a2 2 0 0 0 0-3z"/><path d="M14.5 7.5v9" stroke-dasharray="1.6 2"/>',
+  box:    '<path d="M3.5 8 12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>',
+  cards:  '<rect x="3.5" y="6" width="10" height="14" rx="1.5" transform="rotate(-10 8.5 13)"/><rect x="10" y="4.5" width="10" height="14" rx="1.5" transform="rotate(8 15 11.5)"/>',
+  disc:   '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 6.2a5.8 5.8 0 0 1 5.8 5.8"/>',
+  train:  '<rect x="5.5" y="3.5" width="13" height="13" rx="3"/><path d="M5.5 10.5h13M9 13.5h.01M15 13.5h.01M8 20.5l2-4M16 20.5l-2-4"/>',
+  stamp:  '<path d="M5 4h14v16H5z" stroke-dasharray="2 1.6"/><path d="M8.5 15.5l2.5-3.5 2 2.5 1.5-2 1.5 3"/><circle cx="14.5" cy="8.5" r="1.3"/>',
+  yarn:   '<circle cx="11" cy="12" r="7.5"/><path d="M5 8.5c4 0 8 2 10 6.5M4.5 13c3.5-.5 7 .5 9.5 5M8 5.3c3 1.2 6 4.5 7 9.2M18.5 12c1.5 2.5 2.5 5 2.5 8"/>',
+  gem:    '<path d="M6.5 4.5h11l3.5 5-9 10.5L3 9.5z"/><path d="M3 9.5h18M9 4.5l-1 5 4 10.5 4-10.5-1-5"/>',
+  game:   '<path d="M7 8h10a4 4 0 0 1 4 4.5l-.6 3.3a2.2 2.2 0 0 1-3.9.9L15 14.5H9l-1.5 2.2a2.2 2.2 0 0 1-3.9-.9L3 12.5A4 4 0 0 1 7 8z"/><path d="M7.5 10.5v3M6 12h3M15.5 11.2h.01M17.3 12.8h.01"/>'
 };
 function ygKindIconSvg(name, color, size) {
   return '<svg viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" fill="none" stroke="' + (color || '#fff')
@@ -10650,21 +10789,21 @@ function _soortGroepenWeg() {
 function _soortGroepenTonen() {
   if (_soortGroepen) return;
   _soortGroepen = {};
-  ['markt', 'route', 'oprit'].forEach(function(k) {
+  ['markt', 'beurs', 'route', 'oprit'].forEach(function(k) {
     _soortGroepen[k] = L.markerClusterGroup({
       disableClusteringAtZoom: YG_GROEP_TOT_ZOOM, maxClusterRadius: k === 'markt' ? 55 : 45, chunkedLoading: true,
       showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true, removeOutsideVisibleBounds: true,
       iconCreateFunction: _groepIcoonVoor(k)
     });
   });
-  var per = { markt: [], route: [], oprit: [] };
+  var per = { markt: [], beurs: [], route: [], oprit: [] };
   _losseVerkopen.forEach(function(s) {
     var m = L.marker([s.lat, s.lng], { icon: L.divIcon({ className: 'ygk-pin', iconSize: [0, 0], html: '<span class="ygk-dot ygk-dot--' + saleKind(s) + '"></span>' }), title: s.title || '' });
     m.on('click', function() { _openSalePopup(s); });
     per[saleKind(s)].push(m);
   });
   // Volgorde = wat bovenop ligt: garagesales boven.
-  ['markt', 'route', 'oprit'].forEach(function(k) { _soortGroepen[k].addLayers(per[k]); map.addLayer(_soortGroepen[k]); });
+  ['markt', 'beurs', 'route', 'oprit'].forEach(function(k) { _soortGroepen[k].addLayers(per[k]); map.addLayer(_soortGroepen[k]); });
 }
 
 // Tekst op het kaartje: "za 9:00" bij een korte periode, "za 14 nov" als alles getoond wordt.
@@ -10908,7 +11047,7 @@ function saleMatchesFilters(s) {
   // Pending/declined/expired buurt-adressen verbergen op publieke views
   // (organisator ziet ze wel in "Mijn verkopen")
   if (s.confirmation_status && s.confirmation_status !== 'confirmed') return false;
-  if (activeFilters.size > 0 && !activeFilters.has(s.type)) return false;
+  if (activeFilters.size > 0 && !activeFilters.has(saleFilterType(s))) return false;
   // Categoriefilter: verkoop moet de geselecteerde categorie in zijn tags hebben
   // Multi-cat filter: listing past als ÉÉN van zijn tags in de active set zit.
   // Legacy activeCatFilter wordt nog ondersteund (single-cat) voor het geval
@@ -11004,7 +11143,7 @@ function applyFilters() { renderMarkers(); renderList(); }
 function filterType(type) {
   if (type === 'all') { activeFilters.clear(); }
   else { if (activeFilters.has(type)) activeFilters.delete(type); else activeFilters.add(type); }
-  ['all','particulier','buurt','evenement'].forEach(function(t) {
+  ['all','particulier','buurt','evenement','beurs'].forEach(function(t) {
     var isActive = t === 'all' ? activeFilters.size === 0 : activeFilters.has(t);
     var el = document.getElementById('leg-' + t);
     if (el) el.classList.toggle('active', isActive);
@@ -11376,7 +11515,7 @@ function renderList() {
       var outsideRadius = sales.filter(function(s) {
         if (!s.lat || !s.lng) return false;
         // Type-filter
-        if (activeFilters.size > 0 && !activeFilters.has(s.type)) return false;
+        if (activeFilters.size > 0 && !activeFilters.has(saleFilterType(s))) return false;
         // Date-filter (reuse bestaande getDateRange)
         if (activeDateFilter === 'nu') {
           if (!saleNuOpen(s)) return false;
@@ -11652,7 +11791,7 @@ function saleNaarStop(s) {
   for (var d = van; d && d <= tot && dagen.length < 14; d = YGKaart.plus(d, 1)) dagen.push(d);
   if (!dagen.length && van) dagen = [van];
   var stop = YGKaart.stopVan({
-    id: String(s.id), titel: s.title || '', soort: saleKind(s), lat: s.lat, lng: s.lng,
+    id: String(s.id), titel: s.title || '', soort: saleKind(s) === 'beurs' ? 'markt' : saleKind(s), lat: s.lat, lng: s.lng,
     plaats: (s.city || (s.address || '').split(',').slice(-1)[0] || '').trim(),
     van: van, tot: tot, begin: s.from ? s.from + ':00' : null, eind: s.till ? s.till + ':00' : null,
     benadering: !!s.location_approx, dagen: dagen

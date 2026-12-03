@@ -92,7 +92,7 @@
     $('wanneer').textContent = K.dagTekst(v);
     $('waar').textContent = v.adres ? v.adres + ', ' + v.plaats : v.plaats;
 
-    var prive = v.soort !== 'markt';
+    var prive = v.soort === 'oprit' || v.soort === 'route';
     var info = '';
     if (!v.adres && prive) {
       var vanaf = v.adresVanaf && new Date(v.adresVanaf) > new Date() ? new Date(v.adresVanaf) : null;

@@ -52,7 +52,7 @@
 // (zie ai-parse-usage-setup.sql in de repo-root).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { MARKT_SUBTYPES, SUBCATEGORIE_UITLEG } from '../_shared/subtypes.ts';
+import { MARKT_SUBTYPES, BEURS_SUBTYPES, SUBCATEGORIE_UITLEG } from '../_shared/subtypes.ts';
 import { normVastePlek, VASTE_PLEK_UITLEG, type VastePlek } from '../_shared/vasteplek.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
@@ -396,7 +396,7 @@ function buildSystemPrompt(today: string, hintCountry: string, keepAddress = fal
     '- beschrijving = EIGEN korte formulering (max 240 tekens), feitelijk. NIET de brontekst letterlijk overnemen.',
     '- verkooppunten = bij hoeveel huizen/adressen er verkocht wordt: 1 bij één huis of één gezin; het aantal als de bron het noemt of opsomt ("15 adressen", een lijst of plattegrond met nummers); 2 als de bron alleen zegt dat er meerdere huizen, deelnemers of straten meedoen; null bij een markt met kramen of als het onbekend is.',
     '- Het woord op de affiche beslist NIET de soort. Een "garagesale", "garageverkoop", "tuinverkoop" of "opritverkoop" in een hele straat, wijk, buurt of dorp, met deelnemers, een deelnemerslijst of een plattegrond = "rommelroute". Alleen één huis of één gezin = "opritverkoop". Een verkoop op één plek met tafels of kramen die je kunt huren (ook in een zaal, school of kerk, ook voor een goed doel) = "rommelmarkt".',
-    '- event_type: "opritverkoop" bij één huis / eigen oprit, "rommelroute" bij meerdere adressen in een buurt, "rommelmarkt" bij georganiseerde markt met kramen, "buurtverkoop" bij aangekondigde buurt-actie, anders "overig". Elke georganiseerde markt (ook kerstmarkt, boekenmarkt, braderie, kofferbakverkoop, kleding-/kinderbeurs) = "rommelmarkt".',
+    '- event_type: "opritverkoop" bij één huis / eigen oprit, "rommelroute" bij meerdere adressen in een buurt, "rommelmarkt" bij georganiseerde markt met kramen, "buurtverkoop" bij aangekondigde buurt-actie, anders "overig". Elke georganiseerde markt of beurs (ook kerstmarkt, boekenmarkt, braderie, kofferbakverkoop, verzamel-, Pokémon-, platen- of kinderbeurs) = "rommelmarkt".',
     '- ' + SUBCATEGORIE_UITLEG,
     '- Ontbrekend veld = null. Verzin niets.',
     '- bron_url alleen als er een URL zichtbaar is; anders null.',
@@ -610,7 +610,7 @@ function normalizeEvent(raw: Record<string, unknown>): EventSchema {
   return {
     titel:        clean(raw.titel),
     event_type:   (type && ALLOWED_TYPES.has(type)) ? (type as EventSchema['event_type']) : null,
-    subcategorie: (() => { const s = clean(raw.subcategorie as string)?.toLowerCase(); return s && MARKT_SUBTYPES.includes(s) ? s : null; })(),
+    subcategorie: (() => { const s = clean(raw.subcategorie as string)?.toLowerCase(); return s && (MARKT_SUBTYPES.includes(s) || BEURS_SUBTYPES.includes(s)) ? s : null; })(),
     datum:        (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) ? dt : null,
     starttijd:    (st && /^\d{1,2}:\d{2}$/.test(st)) ? padTime(st) : null,
     eindtijd:     (en && /^\d{1,2}:\d{2}$/.test(en)) ? padTime(en) : null,

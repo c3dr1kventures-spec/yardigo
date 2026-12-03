@@ -22,6 +22,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { isCronCall } from '../_shared/cron-auth.ts';
 import { toetsPlek } from '../_shared/locatie.ts';
+import { isBeursSubtype } from '../_shared/subtypes.ts';
 
 const SITE = 'https://www.yardigo.nl';
 const STRAAL_KM = 25;
@@ -42,12 +43,16 @@ const SOORT: Record<string, string> = {
   opritverkoop: 'Opritverkoop', rommelroute: 'Rommelroute', buurtverkoop: 'Buurtverkoop',
   rommelmarkt: 'Rommelmarkt', vlooienmarkt: 'Vlooienmarkt', snuffelmarkt: 'Snuffelmarkt', jaarmarkt: 'Jaarmarkt',
   kofferbak: 'Kofferbakverkoop', boekenmarkt: 'Boekenmarkt', antiekmarkt: 'Antiekmarkt', kerstmarkt: 'Kerstmarkt',
-  braderie: 'Braderie', kinderbeurs: 'Kinderbeurs', kledingmarkt: 'Kledingmarkt',
+  braderie: 'Braderie', kinderbeurs: 'Kinderbeurs', kledingmarkt: 'Kledingbeurs', kledingbeurs: 'Kledingbeurs',
+  verzamelbeurs: 'Verzamelbeurs', kaartenbeurs: 'Pokémon- en kaartenbeurs', platenbeurs: 'Platen- en cd-beurs', speelgoedbeurs: 'Speelgoedbeurs',
+  modeltreinbeurs: 'Modeltreinbeurs', postzegelbeurs: 'Postzegel- en muntenbeurs', stripbeurs: 'Strip- en boekenbeurs', hobbybeurs: 'Hobbybeurs',
+  antiekbeurs: 'Antiekbeurs', mineralenbeurs: 'Mineralenbeurs', gamebeurs: 'Retro-gamebeurs', beurs: 'Beurs',
 };
-// Zelfde kleuren als de kaart: oprit amber, route oranje, markten groen.
+// Zelfde kleuren als de kaart: oprit amber, route oranje, beurzen paars, markten groen.
 function kleur(sub: string | null, cat: string | null): string {
   if (sub === 'opritverkoop' || cat === 'garagesale') return '#F2A830';
   if (sub === 'rommelroute' || sub === 'buurtverkoop' || cat === 'buurtverkoop') return '#E07B39';
+  if (sub && isBeursSubtype(sub === 'kledingmarkt' ? 'kledingbeurs' : sub)) return '#7A4E8C';
   return '#3A6B4A';
 }
 

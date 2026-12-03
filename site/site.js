@@ -18,7 +18,7 @@
     nl: {
       'nav.map': 'Kaart', 'nav.agenda': 'Agenda', 'nav.routes': 'Rommelroutes', 'nav.driveway': 'Opritverkoop', 'nav.shops': 'Winkels',
       'nav.organisers': 'Voor organisatoren', 'nav.post': 'Verkoop aanmelden', 'nav.menu': 'Menu', 'nav.home': 'YardiGo, naar de startpagina',
-      'type.market': 'Markt', 'type.markets': 'Markten', 'type.route': 'Rommelroute', 'type.driveway': 'Opritverkoop', 'type.shop': 'Winkel', 'type.shops': 'Winkels',
+      'type.market': 'Markt', 'type.markets': 'Markten', 'type.fair': 'Beurs', 'type.fairs': 'Beurzen', 'type.route': 'Rommelroute', 'type.driveway': 'Opritverkoop', 'type.shop': 'Winkel', 'type.shops': 'Winkels',
       'shop.thrift': 'Kringloop', 'shop.secondhand': 'Tweedehands', 'shop.antique': 'Antiek en brocante', 'shop.charity': 'Goed doel', 'shop.vintage': 'Vintage',
       'shop.books': 'Tweedehands boeken', 'shop.records': 'Tweedehands platen', 'shop.furniture': 'Tweedehands meubels', 'shop.kids': 'Tweedehands voor kinderen', 'shop.bikes': 'Tweedehands fietsen',
       'when.weekend': 'Dit weekend', 'when.all': 'Alles', 'img.stock': 'Sfeerbeeld', 'home.listSoon': 'Binnenkort', 'home.listSoonNear': 'Binnenkort rond {p}', 'when.today': 'Vandaag', 'when.date': 'Datum', 'when.now': 'Nu',
@@ -33,7 +33,7 @@
     en: {
       'nav.map': 'Map', 'nav.agenda': 'Calendar', 'nav.routes': 'Yard sale routes', 'nav.driveway': 'Driveway sales', 'nav.shops': 'Shops',
       'nav.organisers': 'For organisers', 'nav.post': 'List a sale', 'nav.menu': 'Menu', 'nav.home': 'YardiGo, go to the home page',
-      'type.market': 'Market', 'type.markets': 'Markets', 'type.route': 'Yard sale route', 'type.driveway': 'Driveway sale', 'type.shop': 'Shop', 'type.shops': 'Shops',
+      'type.market': 'Market', 'type.markets': 'Markets', 'type.fair': 'Fair', 'type.fairs': 'Fairs', 'type.route': 'Yard sale route', 'type.driveway': 'Driveway sale', 'type.shop': 'Shop', 'type.shops': 'Shops',
       'shop.thrift': 'Thrift store', 'shop.secondhand': 'Second-hand', 'shop.antique': 'Antiques and brocante', 'shop.charity': 'Charity shop', 'shop.vintage': 'Vintage',
       'shop.books': 'Second-hand books', 'shop.records': 'Second-hand records', 'shop.furniture': 'Second-hand furniture', 'shop.kids': 'Second-hand for kids', 'shop.bikes': 'Second-hand bikes',
       'when.weekend': 'This weekend', 'when.all': 'All', 'img.stock': 'Stock photo', 'home.listSoon': 'Coming up', 'home.listSoonNear': 'Coming up around {p}', 'when.today': 'Today', 'when.date': 'Date', 'when.now': 'Now',
@@ -48,7 +48,7 @@
     fr: {
       'nav.map': 'Carte', 'nav.agenda': 'Agenda', 'nav.routes': 'Circuits brocante', 'nav.driveway': 'Ventes sur allée', 'nav.shops': 'Boutiques',
       'nav.organisers': 'Pour les organisateurs', 'nav.post': 'Annoncer une vente', 'nav.menu': 'Menu', 'nav.home': 'YardiGo, vers la page d’accueil',
-      'type.market': 'Marché', 'type.markets': 'Marchés', 'type.route': 'Circuit brocante', 'type.driveway': 'Vente sur allée', 'type.shop': 'Boutique', 'type.shops': 'Boutiques',
+      'type.market': 'Marché', 'type.markets': 'Marchés', 'type.fair': 'Bourse', 'type.fairs': 'Bourses', 'type.route': 'Circuit brocante', 'type.driveway': 'Vente sur allée', 'type.shop': 'Boutique', 'type.shops': 'Boutiques',
       'shop.thrift': 'Ressourcerie', 'shop.secondhand': 'Seconde main', 'shop.antique': 'Antiquités et brocante', 'shop.charity': 'Boutique solidaire', 'shop.vintage': 'Vintage',
       'shop.books': 'Livres d’occasion', 'shop.records': 'Disques d’occasion', 'shop.furniture': 'Meubles d’occasion', 'shop.kids': 'Seconde main pour enfants', 'shop.bikes': 'Vélos d’occasion',
       'when.weekend': 'Ce week-end', 'when.all': 'Tout', 'img.stock': 'Photo d’illustration', 'home.listSoon': 'Bientôt', 'home.listSoonNear': 'Bientôt autour de {p}', 'when.today': 'Aujourd’hui', 'when.date': 'Date', 'when.now': 'Maintenant',
@@ -63,7 +63,7 @@
     de: {
       'nav.map': 'Karte', 'nav.agenda': 'Kalender', 'nav.routes': 'Hofflohmärkte', 'nav.driveway': 'Garagenverkäufe', 'nav.shops': 'Läden',
       'nav.organisers': 'Für Veranstalter', 'nav.post': 'Verkauf eintragen', 'nav.menu': 'Menü', 'nav.home': 'YardiGo, zur Startseite',
-      'type.market': 'Markt', 'type.markets': 'Märkte', 'type.route': 'Hofflohmarkt', 'type.driveway': 'Garagenverkauf', 'type.shop': 'Laden', 'type.shops': 'Läden',
+      'type.market': 'Markt', 'type.markets': 'Märkte', 'type.fair': 'Börse', 'type.fairs': 'Börsen', 'type.route': 'Hofflohmarkt', 'type.driveway': 'Garagenverkauf', 'type.shop': 'Laden', 'type.shops': 'Läden',
       'shop.thrift': 'Gebrauchtwarenhaus', 'shop.secondhand': 'Second Hand', 'shop.antique': 'Antiquitäten und Trödel', 'shop.charity': 'Sozialkaufhaus', 'shop.vintage': 'Vintage',
       'shop.books': 'Gebrauchte Bücher', 'shop.records': 'Gebrauchte Schallplatten', 'shop.furniture': 'Gebrauchte Möbel', 'shop.kids': 'Second Hand für Kinder', 'shop.bikes': 'Gebrauchte Fahrräder',
       'when.weekend': 'Dieses Wochenende', 'when.all': 'Alle', 'img.stock': 'Symbolbild', 'home.listSoon': 'Demnächst', 'home.listSoonNear': 'Demnächst um {p}', 'when.today': 'Heute', 'when.date': 'Datum', 'when.now': 'Jetzt',

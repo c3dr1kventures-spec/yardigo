@@ -5,7 +5,7 @@
   'use strict';
 
   var K, kaart, popup, alles = [];
-  var state = { plek: null, wanneer: 'alles', lagen: { oprit: true, route: true, markt: true } };
+  var state = { plek: null, wanneer: 'alles', lagen: { oprit: true, route: true, markt: true, beurs: true } };
   var STRAAL_KM = 50;
   var GARAGE_DAGEN = 90;
   var $ = function (id) { return document.getElementById(id); };
@@ -51,7 +51,7 @@
     var v = K.vandaagISO(), tot = new Date(Date.now() + GARAGE_DAGEN * 864e5).toISOString().slice(0, 10);
     var lijst = [];
     alles.forEach(function (x) {
-      if (x.soort === 'markt' || x.tot < v || x.van > tot || !inGebied(x)) return;
+      if (x.soort === 'markt' || x.soort === 'beurs' || x.tot < v || x.van > tot || !inGebied(x)) return;
       var eerste = x.van < v ? v : x.van;
       var dagen = x.tot > eerste ? [eerste, K.plus(eerste, 1)] : [eerste];
       var dub = lijst.find(function (u) {
@@ -84,7 +84,7 @@
   }
 
   function lagen(wk) {
-    var per = { oprit: 0, route: 0, markt: 0 };
+    var per = { oprit: 0, route: 0, markt: 0, beurs: 0 };
     wk.forEach(function (v) { per[v.soort]++; });
     document.querySelectorAll('#lagen button[data-s]').forEach(function (b) {
       var s = b.getAttribute('data-s');

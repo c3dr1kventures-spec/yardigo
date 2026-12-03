@@ -32,7 +32,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { autoCheck, publishPending } from '../_shared/publish.ts';
 import { herkenVastePlek, meldVastePlek, normVastePlek, VASTE_PLEK_UITLEG } from '../_shared/vasteplek.ts';
-import { bepaalSubtype, SUBTYPES } from '../_shared/subtypes.ts';
+import { bepaalSubtype, SUBTYPES, SUBCATEGORIE_UITLEG } from '../_shared/subtypes.ts';
 import { borgPlek, norm, ors, toetsPlek, veiligeGeocode } from '../_shared/locatie.ts';
 import { zoekAffiche } from '../_shared/affiche.ts';
 
@@ -324,7 +324,7 @@ async function classifyBatch(key: string, items: Item[], diag: string[]): Promis
     '- ' + VASTE_PLEK_UITLEG,
     '- titel: korte, nette titel (max 70 tekens), zonder datum en zonder hoofdletters-geschreeuw.',
     '- beschrijving: EIGEN formulering in het Nederlands, 1-2 zinnen, max 220 tekens. Nooit zinnen letterlijk overnemen. Geen telefoonnummers, e-mail of URLs, en geen datum of tijden (die staan al apart).',
-    '- event_subtype: één van ' + [...SUBTYPES].join(', ') + '. opritverkoop = één huis; rommelroute/buurtverkoop = meerdere adressen in een buurt of dorp; anders de soort markt (snuffelmarkt/vlooienmarkt/jaarmarkt alleen als de bron dat woord gebruikt; kinderbeurs = kinderkleding-/speelgoedbeurs; kledingmarkt = kledingbeurs). Gemengde markt = de eerstgenoemde soort.',
+    '- event_subtype: één van ' + [...SUBTYPES].join(', ') + '. opritverkoop = één huis; rommelroute/buurtverkoop = meerdere adressen in een buurt of dorp; anders de soort markt of beurs. ' + SUBCATEGORIE_UITLEG,
     '- is_particulier: true als het een verkoop door een privépersoon bij huis is (garage sale, opruiming, verhuisverkoop, tuinverkoop). false bij een vereniging, kerk, school, bedrijf, gemeente of beroepsorganisator. Ook false bij een buurt-, wijk- of dorpsbrede garage sale of rommelroute met meerdere adressen.',
     '- past_bij_yardigo: true bij verkoop van tweedehands spullen door particulieren of op een markt (rommelmarkt, vlooienmarkt, brocante, kofferbak, kleding-/speelgoedbeurs, boekenmarkt, garage sale). false bij winkels, webshops, kringloopwinkels met gewone openingsdagen, verzamel-/platenbeurzen voor handelaren, kunstmarkten met nieuw werk, kermissen, braderieën zonder tweedehands, veilingen.',
     '- gegevens_kloppen: false als de gegevens elkaar tegenspreken, bijvoorbeeld titel of tekst noemen een andere plaats of zaal dan plaats/locatie/adres, of een andere datum dan datum. Anders true. De titel mag dan geen plaatsnaam bevatten die niet bij plaats hoort.',

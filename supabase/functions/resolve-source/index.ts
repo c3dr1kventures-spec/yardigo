@@ -42,10 +42,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { autoCheck, publishPending } from '../_shared/publish.ts';
-import { bepaalSubtype, MARKT_SUBTYPES } from '../_shared/subtypes.ts';
+import { bepaalSubtype, MARKT_SUBTYPES, BEURS_SUBTYPES } from '../_shared/subtypes.ts';
 import { toetsPlek } from '../_shared/locatie.ts';
 
-const PASSENDE_SUBTYPES = new Set([...MARKT_SUBTYPES, 'rommelroute', 'buurtverkoop']);
+const PASSENDE_SUBTYPES = new Set([...MARKT_SUBTYPES, ...BEURS_SUBTYPES, 'rommelroute', 'buurtverkoop']);
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',

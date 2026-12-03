@@ -321,7 +321,7 @@ async function geocode(address: string | null, city: string | null, country: str
 // ── Anthropic beoordeling ─────────────────────────────────────────
 function buildSystemPrompt(today: string, country: string): string {
   return [
-    'Je beoordeelt een webpagina als potentiële bron voor lokale-verkoop-evenementen (rommelmarkten, rommelroutes, opritverkoop, buurtverkopen, brocantes, Flohmärkte, vide-greniers).',
+    'Je beoordeelt een webpagina als potentiële bron voor lokale-verkoop-evenementen (rommelmarkten, rommelroutes, opritverkoop, buurtverkopen, brocantes, Flohmärkte, vide-greniers, en beurzen voor tweedehands spullen en verzamelaars: verzamel-, Pokémon/ruilkaarten-, platen-, speelgoed-, modeltrein-, postzegel-, strip-, hobby-, kinderkleding- en kledingbeurzen; geen vakbeurzen of consumentenbeurzen voor nieuwe producten).',
     `Vandaag is ${today}. Context land: ${country}.`,
     '',
     'Antwoord UITSLUITEND met één JSON-object, geen uitleg buiten JSON, geen markdown-fences.',

@@ -625,6 +625,22 @@ textarea.setting-input{min-height:72px;resize:vertical;}
               <option value="boekenmarkt">📚 Boekenmarkt</option>
               <option value="kofferbak">🚗 Kofferbakverkoop</option>
               <option value="rommelroute">🏘️ Rommelroute / Hofflohmarkt</option>
+              <optgroup label="Beurzen">
+                <option value="verzamelbeurs">🗃️ Verzamelbeurs</option>
+                <option value="kaartenbeurs">🃏 Pokémon- en kaartenbeurs</option>
+                <option value="platenbeurs">💿 Platen- en cd-beurs</option>
+                <option value="speelgoedbeurs">🪀 Speelgoedbeurs</option>
+                <option value="modeltreinbeurs">🚂 Modeltreinbeurs</option>
+                <option value="postzegelbeurs">✉️ Postzegel- en muntenbeurs</option>
+                <option value="stripbeurs">📖 Strip- en boekenbeurs</option>
+                <option value="hobbybeurs">🧶 Hobbybeurs</option>
+                <option value="antiekbeurs">🏺 Antiekbeurs</option>
+                <option value="mineralenbeurs">💎 Mineralenbeurs</option>
+                <option value="kinderbeurs">🧸 Kinderbeurs</option>
+                <option value="kledingbeurs">👗 Kledingbeurs</option>
+                <option value="gamebeurs">🎮 Retro-gamebeurs</option>
+                <option value="beurs">🎟️ Andere beurs</option>
+              </optgroup>
             </select>
           </div>
 
@@ -3789,7 +3805,7 @@ function curatedGenerateTemplate() {
     kerstmarkt:'kerstmarkt', antiekmarkt:'antiekmarkt', boekenmarkt:'boekenmarkt',
     kofferbak:'kofferbakverkoop', rommelroute:'rommelroute'
   };
-  var typeLabel = typeMap[type] || 'evenement';
+  var typeLabel = typeMap[type] || (/beurs$/.test(type) ? type : 'evenement');
   var city = document.getElementById('cu-city').value.trim() || '[plaats]';
   var date = document.getElementById('cu-date').value;
   var dateStr = date ? new Date(date+'T00:00:00').toLocaleDateString('nl-NL', { weekday:'long', day:'numeric', month:'long' }) : '[datum]';
@@ -4173,7 +4189,10 @@ async function loadCurated() {
     return;
   }
   var iconMap = { rommelmarkt:'🛒', vlooienmarkt:'🎪', braderie:'🏪', kerstmarkt:'🎄',
-                  antiekmarkt:'🏺', boekenmarkt:'📚', kofferbak:'🚗', rommelroute:'🏘️' };
+                  antiekmarkt:'🏺', boekenmarkt:'📚', kofferbak:'🚗', rommelroute:'🏘️',
+                  verzamelbeurs:'🗃️', kaartenbeurs:'🃏', platenbeurs:'💿', speelgoedbeurs:'🪀', modeltreinbeurs:'🚂',
+                  postzegelbeurs:'✉️', stripbeurs:'📖', hobbybeurs:'🧶', antiekbeurs:'🏺', mineralenbeurs:'💎',
+                  kinderbeurs:'🧸', kledingbeurs:'👗', gamebeurs:'🎮', beurs:'🎟️' };
   el.innerHTML = rows.map(function(r) {
     var icon = iconMap[r.event_subtype] || '📍';
     var dateStr = r.date_start ? new Date(r.date_start+'T00:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}) : '—';

@@ -6,7 +6,7 @@
   'use strict';
 
   var K, kaart, alles = [], popup;
-  var state = { plek: null, wanneer: 'alles', soorten: { markt: true, route: true, oprit: true }, gekozen: null };
+  var state = { plek: null, wanneer: 'alles', soorten: { markt: true, beurs: true, route: true, oprit: true }, gekozen: null };
   var MAX_RIJEN = 60;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -61,7 +61,7 @@
     ol.innerHTML = '';
     rijen.slice(0, MAX_RIJEN).forEach(function (v) {
       var li = document.createElement('li');
-      var cls = 'yg-tag yg-tag--inline' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : '');
+      var cls = 'yg-tag yg-tag--inline' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '');
       li.innerHTML = '<a class="yg-row' + (state.gekozen === v.id ? ' is-hot' : '') + '" href="' + K.link(v) + '" data-id="' + K.esc(v.id) + '"' + (v.foto ? ' data-groot="' + K.esc(v.foto) + '"' : '') + '>' +
         '<span class="' + cls + '">' + K.esc(metDatum() ? K.label(v, true) : v.dagen.map(K.dagKort).join(' + ')) + '</span>' +
         '<span style="min-width:0"><strong>' + K.esc(v.titel) + '</strong><span class="yg-meta">' + K.esc([v.plaats, K.tijden(v)].filter(Boolean).join(', ')) + '</span></span>' +
