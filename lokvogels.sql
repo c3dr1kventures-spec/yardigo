@@ -24,3 +24,12 @@ begin
 end $$;
 revoke all on function public.get_lokvogels_build(text) from public;
 grant execute on function public.get_lokvogels_build(text) to anon, authenticated;
+
+-- Maandelijkse check (1e van de maand, 9:00 UTC): edge function lokvogel-check
+-- zoekt de namen via Brave en meldt het in Telegram. Ingepland 3 dec 2026:
+-- select cron.schedule('yardigo-lokvogel-check', '0 9 1 * *', $$
+--   select net.http_post(url := 'https://fwehqudhwzcnkcuypuqw.supabase.co/functions/v1/lokvogel-check',
+--     headers := jsonb_build_object('Content-Type', 'application/json',
+--                                   'x-cron-secret', (select value from public.app_config where key = 'cron_secret')),
+--     body := '{}'::jsonb, timeout_milliseconds := 60000);
+-- $$);
