@@ -88,7 +88,7 @@ export function bepaalSubtype(eventType: string | null | undefined, subcategorie
   if (/opritverkoop|garage ?sale|tuinverkoop/i.test(t) && (!st || st === 'overig')) return 'opritverkoop';
 
   // Markt: subcategorie van de AI, anders wat er al stond.
-  if (MARKT_SUBTYPES.includes(sub)) st = sub;
+  if (MARKT_SUBTYPES.includes(sub) || isBeursSubtype(sub)) st = sub;
   if (!SUBTYPES.has(st)) st = 'overig';
 
   // Algemene of onduidelijke soort → kijk naar de titel.

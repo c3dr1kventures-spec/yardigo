@@ -1038,6 +1038,8 @@ async function knop(sb: any, chat: string, cq: any) {
       await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Ontbreekt: ' + ontbreekt.join(', '), show_alert: true });
       return;
     }
+    // Telegram wil binnen ~15 s antwoord op een knop; publiceren duurt soms langer.
+    await tg('answerCallbackQuery', { callback_query_id: cq.id, text: '⏳ Bezig met publiceren…' });
     try {
       const reviewer = await curatorId(sb);
       const listingId = await publishPending(sb, p, reviewer, null);
@@ -1045,10 +1047,9 @@ async function knop(sb: any, chat: string, cq: any) {
       const st = (await sb.from('listings').select('event_subtype').eq('id', listingId).maybeSingle()).data?.event_subtype ?? null;
       await tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', disable_web_page_preview: true,
         text: `✅ <b>${esc(p.title)}</b> staat live\n🏷 Soort: ${soortNaam(st)}\n${d.url}`, reply_markup: soortKnoppen(listingId, st) });
-      await fbBericht(chat, d.fb);
-      return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Gepubliceerd' });
+      return fbBericht(chat, d.fb);
     } catch (e) {
-      return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Mislukt: ' + (e as Error).message.slice(0, 150), show_alert: true });
+      return send(chat, '⚠️ Publiceren mislukt: ' + esc((e as Error).message.slice(0, 150)), { reply_to_message_id: msg.message_id });
     }
   }
   return tg('answerCallbackQuery', { callback_query_id: cq.id });
