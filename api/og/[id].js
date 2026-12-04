@@ -99,7 +99,7 @@ function truncateForTitle(s, maxChars) {
 }
 
 const CACHE_HEADERS = {
-  'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+  'cache-control': 'public, s-maxage=604800, stale-while-revalidate=2592000',
 };
 
 export default async function handler(req) {

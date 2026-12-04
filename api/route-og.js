@@ -55,7 +55,7 @@ function kaart(stops, B, H) {
   return h('div', { style: { position: 'relative', display: 'flex', width: B, height: H, borderRadius: 28, background: C.land, overflow: 'hidden' } }, decor, ...pins);
 }
 
-const CACHE = { 'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400' };
+const CACHE = { 'cache-control': 'public, s-maxage=604800, stale-while-revalidate=2592000' };
 
 export default async function handler(req) {
   const url = new URL(req.url);

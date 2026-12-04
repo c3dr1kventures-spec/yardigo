@@ -232,7 +232,7 @@ export default async function handler(req) {
     headers: {
       'content-type': 'text/html; charset=utf-8',
       // Langere cache voor crawlers — Supabase wordt niet per share-hit geraakt
-      'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'cache-control': 'public, s-maxage=86400, stale-while-revalidate=604800',
     },
   });
 }
