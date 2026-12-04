@@ -106,6 +106,57 @@
     bewaarInLink();
   }
 
+  // Telefoon: de lijn tussen kaart en lijst is te verslepen (Christian, 4 dec 2026).
+  // Ver weg van de standaardverhouding verschijnt een knop met pijltjes die
+  // terugzet; dubbeltikken op de greep doet hetzelfde. De keuze wordt onthouden.
+  var STANDAARD = 46, MIN = 15, MAX = 85;
+  function greep() {
+    var g = $('greep'), terug = $('greep-terug'), split = document.querySelector('.yg-split');
+    if (!g || !split) return;
+    var telefoon = window.matchMedia('(max-width: 959px)');
+    var pct = STANDAARD, raf = 0;
+    function herteken() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; kaart.map.invalidateSize({ pan: false }); }); }
+    function zet(p, bewaar) {
+      pct = Math.max(MIN, Math.min(MAX, p));
+      split.style.setProperty('--yg-kaart-h', pct.toFixed(1) + '%');
+      g.setAttribute('aria-valuenow', String(Math.round(pct)));
+      var ver = Math.abs(pct - STANDAARD) > 12;
+      terug.hidden = !ver;
+      terug.classList.toggle('is-omhoog', pct > STANDAARD);
+      herteken();
+      if (bewaar) { try { localStorage.setItem('yg-kaart-h', pct === STANDAARD ? '' : String(Math.round(pct))); } catch (e) {} }
+    }
+    g.setAttribute('aria-valuemin', String(MIN)); g.setAttribute('aria-valuemax', String(MAX));
+    var bewaard = NaN;
+    try { bewaard = parseFloat(localStorage.getItem('yg-kaart-h')); } catch (e) {}
+    if (telefoon.matches && isFinite(bewaard)) zet(bewaard, false); else g.setAttribute('aria-valuenow', String(STANDAARD));
+
+    var sleept = false;
+    g.addEventListener('pointerdown', function (e) {
+      if (!telefoon.matches) return;
+      sleept = true; g.classList.add('is-bezig');
+      try { g.setPointerCapture(e.pointerId); } catch (x) {}
+      e.preventDefault();
+    });
+    g.addEventListener('pointermove', function (e) {
+      if (!sleept) return;
+      var r = split.getBoundingClientRect();
+      zet((e.clientY - r.top) / r.height * 100, false);
+    });
+    function los() { if (!sleept) return; sleept = false; g.classList.remove('is-bezig'); zet(pct, true); }
+    g.addEventListener('pointerup', los);
+    g.addEventListener('pointercancel', los);
+    g.addEventListener('dblclick', function () { zet(STANDAARD, true); });
+    g.addEventListener('keydown', function (e) {
+      var stap = { ArrowUp: -5, ArrowDown: 5 }[e.key];
+      if (stap) { e.preventDefault(); zet(pct + stap, true); }
+      else if (e.key === 'Home' || e.key === 'Enter') { e.preventDefault(); zet(STANDAARD, true); }
+    });
+    terug.addEventListener('click', function () { zet(STANDAARD, true); });
+    // Naar breed scherm en terug: op de computer staan lijst en kaart naast elkaar.
+    telefoon.addEventListener && telefoon.addEventListener('change', function () { herteken(); });
+  }
+
   function fout(t) { $('fout').textContent = t || ''; $('fout').hidden = !t; }
 
   function start() {
@@ -139,6 +190,7 @@
 
     // Je route als genummerde stops op de kaart (site/route.js).
     if (window.YGRoute) YGRoute.opKaart(kaart.map);
+    greep();
 
     // Extra lagen (kringloop, weekmarkt, boer, minibieb): standaard uit, zodat
     // de verkopen voorop staan (Christian, 1 dec 2026). Aanzetten wordt

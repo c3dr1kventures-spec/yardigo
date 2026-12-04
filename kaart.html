@@ -87,6 +87,7 @@
     <p class="yg-meta" id="meer" hidden></p>
     <p class="yg-meta" style="margin-top:12px"><a href="/plek-aanmelden" data-i18n="map.meldPlek">Mis je een plek? Meld hem aan</a></p>
   </section>
+  <div class="yg-greep" id="greep" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-aria="map.resize" aria-label="Sleep om de kaart groter of kleiner te maken"><span></span></div>
   <section class="yg-split__map" aria-label="Kaart" data-i18n-aria="map.map">
     <div class="yg-kaart" id="kaart"></div>
     <div class="yg-mapctl">
@@ -94,6 +95,7 @@
       <button type="button" id="uit" data-i18n-aria="map.zoomOut" aria-label="Uitzoomen">−</button>
       <button type="button" id="hier" data-i18n-aria="map.locate" aria-label="Mijn locatie"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E2922" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#1E2922"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     </div>
+    <button type="button" class="yg-greep__terug" id="greep-terug" hidden data-i18n-aria="map.resetSplit" aria-label="Kaart en lijst terugzetten"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg></button>
     <div class="yg-legend">
       <span><span class="yg-mark yg-mark--oprit"></span><span data-i18n="type.driveway">Opritverkoop</span></span>
       <span><span class="yg-mark yg-mark--route"></span><span data-i18n="type.route">Rommelroute</span></span>

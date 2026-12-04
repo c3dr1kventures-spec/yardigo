@@ -683,15 +683,25 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-toolbar::-webkit-scrollbar { display: none; }
 .yg-toolbar .yg-chip { flex: none; }
 .yg-toolbar__sep { flex: none; width: 1px; height: 28px; background: var(--yg-line); margin: 0 4px; }
-.yg-split { flex: 1; min-height: 0; display: grid; grid-template-rows: 46% minmax(0, 1fr); }
-.yg-split__map { position: relative; order: 1; }
+.yg-split { flex: 1; min-height: 0; display: grid; grid-template-rows: var(--yg-kaart-h, 46%) 0 minmax(0, 1fr); }
+.yg-split__map { position: relative; order: 1; overflow: hidden; }
 .yg-split__map .yg-kaart { position: absolute !important; inset: 0; }
-.yg-split__list { order: 2; overflow: auto; border-top: 1px solid var(--yg-line); padding: 12px 16px 24px; }
+.yg-split__list { order: 3; overflow: auto; border-top: 1px solid var(--yg-line); padding: 12px 16px 24px; }
 @media (min-width: 960px) {
   .yg-split { grid-template-rows: none; grid-template-columns: 460px minmax(0, 1fr); }
   .yg-split__list { order: 1; border-top: 0; border-right: 1px solid var(--yg-line); padding: 16px 20px 24px; }
   .yg-split__map { order: 2; }
 }
+/* Telefoon: sleepgreep op de lijn tussen kaart en lijst (kaartpagina.js). */
+.yg-greep { order: 2; position: relative; z-index: 650; height: 0; cursor: row-resize; touch-action: none; -webkit-user-select: none; user-select: none; outline: none; }
+.yg-greep::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 28px; }
+.yg-greep span { position: absolute; left: 50%; top: -9px; margin-left: -28px; width: 56px; height: 18px; border-radius: 9px; background: var(--yg-paper); border: 1px solid var(--yg-line); box-shadow: 0 2px 6px rgba(30, 41, 34, .14); }
+.yg-greep span::after { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 4px; margin: -2px 0 0 -13px; border-radius: 2px; background: var(--yg-muted); }
+.yg-greep:focus-visible span, .yg-greep.is-bezig span { border-color: var(--yg-ink); }
+.yg-greep__terug { position: absolute; z-index: 650; left: 50%; bottom: 24px; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--yg-ink); color: var(--yg-paper); box-shadow: 0 3px 10px rgba(30, 41, 34, .25); display: grid; place-items: center; cursor: pointer; }
+.yg-greep__terug.is-omhoog svg { transform: rotate(180deg); }
+.yg-greep__terug[hidden] { display: none; }
+@media (min-width: 960px) { .yg-greep, .yg-greep__terug { display: none !important; } }
 .yg-split__list h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
 .yg-mapctl { position: absolute; z-index: 600; right: 12px; top: 12px; display: grid; gap: 6px; }
 .yg-mapctl button { width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--yg-paper); box-shadow: 0 3px 10px rgba(30, 41, 34, .16); font-size: 22px; display: grid; place-items: center; cursor: pointer; color: var(--yg-ink); }
