@@ -88,15 +88,36 @@
     kaart.kies(v.id);
     var dagen = v.dagen.map(K.dagLang).join(' ' + YG.t('time.and') + ' ');
     var route = 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat.toFixed(5) + ',' + v.lng.toFixed(5);
-    var html = '<h3>' + K.esc(v.titel) + '</h3><p>' + K.esc(dagen) + (v.begin ? ', ' + K.esc(K.tijden(v)) : '') + '<br>' + K.esc(v.plaats) +
+    // Affiche of eigen foto bovenin; tik = schermvullend (Christian, 4 dec 2026).
+    // Plaatje groeit mee met de kaart, zodat het popupje op de telefoon past.
+    var kaartH = kaart.map.getSize().y, klein = kaartH < 420;
+    var fotoH = Math.round(Math.max(64, Math.min(160, kaartH - 215)));
+    var foto = v.foto ? '<button type="button" class="yg-popup__foto" aria-label="' + K.esc(YG.t('img.enlarge')) + '"><img style="height:' + fotoH + 'px" src="' + K.esc(v.foto) + '" alt="' + K.esc(YG.t('home.poster', { t: v.titel })) + '"></button>' : '';
+    var html = foto + '<h3>' + K.esc(v.titel) + '</h3><p>' + K.esc(dagen) + (v.begin ? ', ' + K.esc(K.tijden(v)) : '') + '<br>' + K.esc(v.plaats) +
       (v.benadering ? '<br>' + K.esc(YG.t('map.approx')) : '') + '</p>' +
       '<div class="yg-btns"><a class="yg-btn yg-btn--primary" href="' + K.link(v) + '">' + K.esc(YG.t('map.view')) + '</a>' + K.routeKnop(K.stopVan(v)) +
       '</div>';
-    popup = L.popup({ className: 'yg-popup', offset: [0, -30], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 }).setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
-    if (centreer) kaart.map.panTo([v.lat, v.lng]);
+    // Eerst centreren, dan openen: het popupje schuift de kaart daarna zelf bij.
+    if (centreer) kaart.map.panTo([v.lat, v.lng], { animate: false });
+    popup = L.popup({ className: 'yg-popup', offset: [0, -30], autoPanPaddingTopLeft: [20, klein ? 8 : 70], autoPanPaddingBottomRight: [20, klein ? 8 : 20], maxWidth: 300 }).setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
     document.querySelectorAll('.yg-row.is-hot').forEach(function (x) { x.classList.remove('is-hot'); });
     var rij = document.querySelector('.yg-row[data-id="' + v.id + '"]');
     if (rij) { rij.classList.add('is-hot'); rij.scrollIntoView({ block: 'nearest' }); }
+  }
+
+  // Schermvullend beeld; tik ergens of Escape sluit weer.
+  function vergroot(src, alt) {
+    var laag = document.createElement('div');
+    laag.className = 'yg-lightbox';
+    laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', alt);
+    laag.innerHTML = '<img src="' + K.esc(src) + '" alt="' + K.esc(alt) + '"><button type="button" class="yg-lightbox__dicht" aria-label="' + K.esc(YG.t('img.close')) + '">×</button>';
+    var terug = document.activeElement;
+    function dicht() { document.removeEventListener('keydown', toets); laag.remove(); if (terug && terug.focus) terug.focus(); }
+    function toets(e) { if (e.key === 'Escape') dicht(); }
+    laag.addEventListener('click', dicht);
+    document.addEventListener('keydown', toets);
+    document.body.appendChild(laag);
+    laag.querySelector('button').focus();
   }
 
   function zetPlek(p, zoom) {
@@ -186,6 +207,15 @@
         popup = L.popup({ className: 'yg-popup', offset: [0, -8], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
           .setLatLng([p.lat, p.lng]).setContent(K.plekPopupHtml(p)).openOn(kaart.map);
       }
+    });
+
+    // Tik op het affiche in een popupje: schermvullend. Via de kaart zelf, want
+    // Leaflet zet de inhoud van een popup soms opnieuw neer.
+    kaart.map.getContainer().addEventListener('click', function (e) {
+      var knop = e.target.closest && e.target.closest('.yg-popup__foto');
+      if (!knop) return;
+      var img = knop.querySelector('img');
+      vergroot(img.getAttribute('src'), img.getAttribute('alt'));
     });
 
     // Je route als genummerde stops op de kaart (site/route.js).

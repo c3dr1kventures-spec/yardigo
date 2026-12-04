@@ -179,7 +179,7 @@
     'home.garNone': 'Nog geen garagesales in de buurt. Ken je er een, of houd je er zelf een?',
     'home.garPost': 'Garagesale aanmelden', 'home.garPostTxt': 'Gratis. Zet er foto\'s van je spullen bij, dan weten kopers wat ze kunnen verwachten.',
     'home.allGar': 'Alle garagesales', 'home.plekTitle': 'Ken je een vaste plek die nog niet op de kaart staat?', 'home.plekTxt': 'Een kringloopwinkel, weekmarkt, boerderijwinkel, minibieb of oliebollenkraam: meld hem gratis aan. Wij kijken hem na en zetten hem op de kaart.', 'nav.plekPost': 'Vaste plek aanmelden', 'home.marketPost': 'Markt aanmelden',
-    'home.photos': '{n} foto\'s', 'home.poster': 'Affiche van {t}', 'home.byType': 'Garagesales eerst'
+    'home.photos': '{n} foto\'s', 'home.poster': 'Affiche van {t}', 'img.enlarge': 'Affiche groot bekijken', 'img.close': 'Sluiten', 'home.byType': 'Garagesales eerst'
   });
   Object.assign(T.en, {
     'nav.driveway': 'Garage sales', 'nav.markets': 'Flea markets', 'nav.thrift': 'Thrift stores', 'type.driveway': 'Garage sale',
@@ -196,7 +196,7 @@
     'home.garNone': 'No garage sales nearby yet. Know of one, or holding one yourself?',
     'home.garPost': 'List a garage sale', 'home.garPostTxt': 'Free. Add photos of your items so buyers know what to expect.',
     'home.allGar': 'All garage sales', 'home.plekTitle': 'Know a place that is not on the map yet?', 'home.plekTxt': 'A thrift store, weekly market, farm shop, little free library or oliebollen stall: add it for free. We check it and put it on the map.', 'nav.plekPost': 'Add a place', 'home.marketPost': 'List a market',
-    'home.photos': '{n} photos', 'home.poster': 'Poster for {t}', 'home.byType': 'Garage sales first'
+    'home.photos': '{n} photos', 'home.poster': 'Poster for {t}', 'img.enlarge': 'View poster full size', 'img.close': 'Close', 'home.byType': 'Garage sales first'
   });
   Object.assign(T.fr, {
     'nav.driveway': 'Ventes de garage', 'nav.markets': 'Brocantes', 'nav.thrift': 'Ressourceries', 'type.driveway': 'Vente de garage',
@@ -213,7 +213,7 @@
     'home.garNone': 'Pas encore de vente de garage près d’ici. Vous en connaissez une, ou vous en organisez une ?',
     'home.garPost': 'Annoncer une vente de garage', 'home.garPostTxt': 'Gratuit. Ajoutez des photos de vos objets pour que les acheteurs sachent à quoi s’attendre.',
     'home.allGar': 'Toutes les ventes de garage', 'home.plekTitle': 'Vous connaissez un lieu qui manque sur la carte ?', 'home.plekTxt': 'Une ressourcerie, un marché, un magasin à la ferme, une boîte à livres ou un stand d’oliebollen : signalez-le gratuitement. Nous le vérifions et l’ajoutons à la carte.', 'nav.plekPost': 'Signaler un lieu', 'home.marketPost': 'Annoncer un marché',
-    'home.photos': '{n} photos', 'home.poster': 'Affiche de {t}', 'home.byType': 'Ventes de garage d’abord'
+    'home.photos': '{n} photos', 'home.poster': 'Affiche de {t}', 'img.enlarge': 'Voir l’affiche en grand', 'img.close': 'Fermer', 'home.byType': 'Ventes de garage d’abord'
   });
   Object.assign(T.de, {
     'nav.driveway': 'Garagenverkäufe', 'nav.markets': 'Flohmärkte', 'nav.thrift': 'Gebrauchtwarenläden', 'type.driveway': 'Garagenverkauf',
@@ -230,7 +230,7 @@
     'home.garNone': 'Noch keine Garagenverkäufe in der Nähe. Kennst du einen oder machst du selbst einen?',
     'home.garPost': 'Garagenverkauf eintragen', 'home.garPostTxt': 'Kostenlos. Füg Fotos deiner Sachen hinzu, damit Käufer wissen, was sie erwartet.',
     'home.allGar': 'Alle Garagenverkäufe', 'home.plekTitle': 'Du kennst einen Ort, der noch nicht auf der Karte ist?', 'home.plekTxt': 'Ein Gebrauchtwarenhaus, Wochenmarkt, Hofladen, Bücherschrank oder Oliebollen-Stand: melde ihn kostenlos. Wir prüfen ihn und setzen ihn auf die Karte.', 'nav.plekPost': 'Ort melden', 'home.marketPost': 'Markt eintragen',
-    'home.photos': '{n} Fotos', 'home.poster': 'Plakat für {t}', 'home.byType': 'Garagenverkäufe zuerst'
+    'home.photos': '{n} Fotos', 'home.poster': 'Plakat für {t}', 'img.enlarge': 'Plakat groß ansehen', 'img.close': 'Schließen', 'home.byType': 'Garagenverkäufe zuerst'
   });
 
   // Pagina van één verkoop (/v/{id}).
