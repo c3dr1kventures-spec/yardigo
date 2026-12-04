@@ -1404,18 +1404,31 @@ serve(async (req: Request) => {
 
   const upd = await req.json().catch(() => null);
   if (!upd) return json({ ok: true });
+  // Telegram stuurt een update opnieuw als we niet binnen ~een minuut antwoorden.
+  // Daarom: elke update maar één keer verwerken, en meteen antwoorden; het werk loopt op de achtergrond.
+  if (upd.update_id != null) {
+    const { error } = await sb.from('telegram_updates').insert({ update_id: upd.update_id });
+    if (error?.code === '23505') { console.log('dubbele update', upd.update_id); return json({ ok: true }); }
+    if (error) console.error('telegram_updates', error.message);
+  }
   const admin = await cfg(sb, 'telegram_admin_chat');
+  const werk = verwerkUpdate(sb, upd, admin);
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(werk); else await werk;
+  return json({ ok: true });
+});
 
+async function verwerkUpdate(sb: any, upd: any, admin: string | null) {
   try {
     if (upd.callback_query) {
       const chat = String(upd.callback_query.message?.chat?.id ?? '');
-      if (!admin || chat !== admin) return json({ ok: true });
+      if (!admin || chat !== admin) return;
       await knop(sb, chat, upd.callback_query);
-      return json({ ok: true });
+      return;
     }
 
     const m = upd.message;
-    if (!m) return json({ ok: true });
+    if (!m) return;
     console.log('update', JSON.stringify({ text: !!m.text, caption: !!m.caption, photo: m.photo?.length ?? 0,
       doc: m.document ? { mime: m.document.mime_type, size: m.document.file_size } : null, group: m.media_group_id ?? null }));
     const chat = String(m.chat.id);
@@ -1433,11 +1446,11 @@ serve(async (req: Request) => {
       } else if (chat !== admin) {
         await send(chat, 'Dit is een privé-bot van YardiGo. Kijk op ' + SITE + ' 🗺');
       }
-      return json({ ok: true });
+      return;
     }
     if (!admin || chat !== admin) {
       await send(chat, 'Dit is een privé-bot van YardiGo. Kijk op ' + SITE + ' 🗺');
-      return json({ ok: true });
+      return;
     }
 
     if (/^\/stats\b/.test(tekst)) {
@@ -1497,5 +1510,5 @@ serve(async (req: Request) => {
     const c = String(upd.message?.chat?.id ?? upd.callback_query?.message?.chat?.id ?? '');
     if (admin && c === admin) await send(c, '⚠️ Fout: ' + esc((e as Error).message.slice(0, 200)));
   }
-  return json({ ok: true });
-});
+}
+
