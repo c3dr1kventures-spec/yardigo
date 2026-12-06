@@ -910,3 +910,14 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-shp__datum strong { display: block; font-size: 20px; line-height: 1.1; }
 .yg-shp__cta { margin-top: 32px; }
 @media (max-width: 480px) { .yg-shp__kop { flex-direction: column; align-items: flex-start; } .yg-shp__logo { width: 92px; height: 92px; } }
+
+/* Omslagfoto (standhouders) */
+.ygf-cover { aspect-ratio: 3 / 1; border-radius: 12px; overflow: hidden; background: var(--yg-land); border: 1.5px solid var(--yg-line); display: grid; place-items: center; font-size: 13px; color: var(--yg-muted); margin: 0 0 8px; }
+.ygf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ygf-cover__knoppen { display: flex; gap: 14px; align-items: center; }
+.yg-shp__cover { margin: -24px -16px 0; aspect-ratio: 3 / 1; max-height: 300px; overflow: hidden; background: var(--yg-land); }
+.yg-shp__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yg-shp.heeft-cover .yg-shp__kop { margin-top: -48px; position: relative; align-items: flex-start; }
+.yg-shp.heeft-cover .yg-shp__kop > div { padding-top: 58px; }
+@media (min-width: 792px) { .yg-shp__cover { margin: 0 0 0; border-radius: 0 0 var(--yg-radius-m) var(--yg-radius-m); } .yg-shp.heeft-cover { padding-top: 0; } }
+@media (max-width: 480px) { .yg-shp.heeft-cover .yg-shp__kop > div { padding-top: 0; } }

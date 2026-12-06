@@ -39,7 +39,7 @@
     return sb.rpc(naam, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; });
   }
 
-  // Foto verkleinen (lange kant max. 1200 px, JPEG) en in je eigen map zetten.
+  // Foto verkleinen (lange kant standaard max. 1200 px, JPEG) en in je eigen map zetten.
   function verklein(file, max) {
     return new Promise(function (ok, nee) {
       var img = new Image(), url = URL.createObjectURL(file);
@@ -57,10 +57,10 @@
       img.src = url;
     });
   }
-  function upload(file, map) {
+  function upload(file, map, max) {
     return gebruiker().then(function (u) {
       if (!u) throw new Error('Log eerst in.');
-      return verklein(file, 1200).then(function (blob) {
+      return verklein(file, max || 1200).then(function (blob) {
         var pad = u.id + '/' + (map || 'standhouder') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
         return sb.storage.from('listings').upload(pad, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
           if (r.error) throw r.error;

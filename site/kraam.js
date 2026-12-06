@@ -6,6 +6,7 @@
   'use strict';
   var A, K, mijn = null, markten = null;
   var nieuweLogo = null, fotos = [];          // fotos: [{url} of {file, voorbeeld}]
+  var nieuweCover = null, coverUrl = null;   // omslagfoto: nieuw bestand of de bewaarde url
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var vandaag = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -146,12 +147,17 @@
     $('f-toestemming').checked = true;
     zetVinkjes('soort', s.soorten); zetVinkjes('kenmerk', s.kenmerken); zetVinkjes('betalen', s.betalen); zetVinkjes('provincie', s.provincies);
     nieuweLogo = null; toonLogo(s.logo_url);
+    nieuweCover = null; coverUrl = s.cover_url || null; toonCover(coverUrl);
     fotos = (s.fotos || []).map(function (u) { return { url: u }; }); toonFotos();
     teller();
   }
   function toonLogo(src) {
     $('f-logo-voorbeeld').innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span>Nog geen logo</span>';
     $('f-logo-voorbeeld').setAttribute('data-heeft', src ? '1' : '');
+  }
+  function toonCover(src) {
+    $('f-cover-voorbeeld').innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span>Nog geen omslagfoto</span>';
+    $('f-cover-weg').hidden = !src;
   }
   function toonFotos() {
     $('f-fotos-lijst').innerHTML = fotos.map(function (f, i) {
@@ -185,10 +191,11 @@
     if (!$('f-toestemming').checked) return melding('Zet het vinkje voor het openbare profiel aan.', 'fout');
     var knop = $('k-opslaan'); knop.disabled = true; knop.setAttribute('aria-busy', 'true');
     var logoKlaar = nieuweLogo ? A.upload(nieuweLogo) : Promise.resolve(mijn && mijn.logo_url);
+    var coverKlaar = nieuweCover ? A.upload(nieuweCover, 'standhouder', 1600) : Promise.resolve(coverUrl);
     var fotosKlaar = Promise.all(fotos.map(function (f) { return f.url ? f.url : A.upload(f.file); }));
-    Promise.all([logoKlaar, fotosKlaar]).then(function (r) {
+    Promise.all([logoKlaar, fotosKlaar, coverKlaar]).then(function (r) {
       return A.rpc('standhouder_opslaan', { p: {
-        naam: $('f-naam').value.trim(), soorten: soorten, omschrijving: $('f-omschrijving').value.trim(), logo_url: r[0], fotos: r[1],
+        naam: $('f-naam').value.trim(), soorten: soorten, omschrijving: $('f-omschrijving').value.trim(), logo_url: r[0], fotos: r[1], cover_url: r[2] || null,
         kenmerken: vinkjes('kenmerk'), betalen: vinkjes('betalen'), plaats: $('f-plaats').value.trim(), provincies: vinkjes('provincie'),
         website: socialLink($('f-website').value, 'https://'), instagram: socialLink($('f-instagram').value, 'https://www.instagram.com/'),
         facebook: socialLink($('f-facebook').value, 'https://www.facebook.com/'), tiktok: socialLink($('f-tiktok').value, 'https://www.tiktok.com/@'),
@@ -217,6 +224,11 @@
       var f = this.files && this.files[0]; if (!f) return;
       nieuweLogo = f; toonLogo(URL.createObjectURL(f));
     });
+    $('f-cover').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      nieuweCover = f; toonCover(URL.createObjectURL(f)); this.value = '';
+    });
+    $('f-cover-weg').addEventListener('click', function () { nieuweCover = null; coverUrl = null; toonCover(null); });
     $('f-fotos').addEventListener('change', function () {
       Array.prototype.slice.call(this.files || [], 0, 6 - fotos.length).forEach(function (f) { fotos.push({ file: f, voorbeeld: URL.createObjectURL(f) }); });
       this.value = ''; toonFotos();

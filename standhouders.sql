@@ -265,3 +265,8 @@ grant execute on function public.get_standhouders_voor_listing(uuid), public.get
 -- Supabase geeft anon standaard execute; expliciet dichtzetten.
 revoke execute on function public.standhouder_opslaan(jsonb), public.mijn_standhouder(), public.standhouder_meld(uuid, date[]), public.standhouder_trek_in(uuid) from anon;
 revoke execute on function public.sh_meld_bot(text, jsonb) from anon, authenticated;
+
+-- 6 dec 2026: omslagfoto (cover_url). standhouder_opslaan en get_standhouder_publiek
+-- zijn daarvoor opnieuw aangemaakt (migratie standhouders_omslagfoto): cover is
+-- optioneel, moet in de eigen map staan en telt mee voor de melding "gewijzigd".
+alter table public.standhouders add column if not exists cover_url text;

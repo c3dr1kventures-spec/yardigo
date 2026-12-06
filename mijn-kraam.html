@@ -94,9 +94,14 @@
       <fieldset class="ygf-groep"><legend>Wat verkoop je? * <small>(één of twee)</small></legend><div class="ygf-chips"><label class="ygf-chip"><input type="checkbox" name="soort" value="snoep"><span>Snoep en koek</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="eten"><span>Eten en drinken</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="foodtruck"><span>Foodtruck</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="oliebollen"><span>Oliebollen</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="tweedehands"><span>Tweedehands en vintage</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="ambacht"><span>Ambacht en handgemaakt</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="planten"><span>Planten en bloemen</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="speelgoed"><span>Speelgoed</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="boeken"><span>Boeken</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="kleding"><span>Kleding</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="overig"><span>Iets anders</span></label></div></fieldset>
       <label class="ygf-veld"><span>In één zin <small id="f-teller">0/160</small></span><textarea id="f-omschrijving" rows="2" maxlength="160" placeholder="Bijv. Ouderwets snoep en stroopwafels vers van de plaat"></textarea></label>
 
-      <div class="ygf-veld"><span class="ygf-label">Logo of foto van je kraam *</span>
+      <div class="ygf-veld"><span class="ygf-label">Profielfoto of logo * <small>(rond, bij je naam)</small></span>
         <div class="ygf-logo"><div class="ygf-logo__voorbeeld" id="f-logo-voorbeeld"><span>Nog geen logo</span></div>
           <label class="yg-btn yg-btn--outline ygf-klein">Kies een foto<input type="file" id="f-logo" accept="image/*" class="yg-sr"></label></div>
+      </div>
+      <div class="ygf-veld"><span class="ygf-label">Omslagfoto <small>(optioneel, brede foto bovenaan je pagina, bijv. je kraam op een markt)</small></span>
+        <div class="ygf-cover" id="f-cover-voorbeeld"><span>Nog geen omslagfoto</span></div>
+        <div class="ygf-cover__knoppen"><label class="yg-btn yg-btn--outline ygf-klein">Kies een foto<input type="file" id="f-cover" accept="image/*" class="yg-sr"></label>
+        <button type="button" class="ygf-link" id="f-cover-weg" hidden>Weghalen</button></div>
       </div>
       <div class="ygf-veld"><span class="ygf-label">Foto's van je aanbod <small>(optioneel, max. 6)</small></span>
         <ul class="ygf-fotos" id="f-fotos-lijst"></ul>
