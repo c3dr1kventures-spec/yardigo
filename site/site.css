@@ -814,7 +814,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-wrap { max-width: 680px; margin: 0 auto; padding: 28px 16px 64px; }
 .ygf-h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.15; margin: 0 0 8px; }
 .ygf-h2 { font-size: 21px; margin: 0 0 12px; }
-.ygf-h3 { font-size: 17px; margin: 20px 0 10px; }
+.ygf-h3 { font-size: 18px; margin: 20px 0 10px; }
 .ygf-h3 small, .ygf-veld small, .ygf-groep small { font-weight: 400; color: var(--yg-muted); }
 .ygf-lede { color: var(--yg-muted); margin: 0 0 20px; font-size: 17px; }
 .ygf-card { background: var(--yg-paper); border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); padding: 18px; margin: 0 0 18px; }
@@ -860,7 +860,8 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-uitklap[open] > summary::after { content: "▴"; }
 .ygf-uitklap[open] > summary { margin-bottom: 14px; }
 .ygf-logo { display: flex; align-items: center; gap: 14px; }
-.ygf-logo__voorbeeld { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; background: var(--yg-land); display: grid; place-items: center; font-size: 12px; color: var(--yg-muted); text-align: center; flex: none; border: 1.5px solid var(--yg-line); }
+.ygf-logo__voorbeeld { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; background: var(--yg-land); display: grid; place-items: center; font-size: 12px; padding: 12px; box-sizing: border-box; color: var(--yg-muted); text-align: center; flex: none; border: 1.5px solid var(--yg-line); }
+.ygf-logo__voorbeeld:has(img) { padding: 0; }
 .ygf-logo__voorbeeld img { width: 100%; height: 100%; object-fit: cover; }
 .ygf-fotos { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .ygf-fotos li { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; }
