@@ -999,12 +999,90 @@ async function afficheKnop(sb: any, chat: string, cq: any, listingId: string) {
   return tg('answerCallbackQuery', { callback_query_id: cq.id, text: '🖼 Affiche is nu de hoofdfoto' });
 }
 
+// ── Standhouders (standhouders.sql): nieuw profiel goedkeuren, meldingen "klopt niet" ──
+const SH_SOORT: Record<string, string> = {
+  snoep: 'Snoep en koek', eten: 'Eten en drinken', foodtruck: 'Foodtruck', oliebollen: 'Oliebollen', tweedehands: 'Tweedehands en vintage',
+  ambacht: 'Ambacht en handgemaakt', planten: 'Planten en bloemen', speelgoed: 'Speelgoed', boeken: 'Boeken', kleding: 'Kleding', overig: 'Overig',
+};
+function shTekst(s: any, kop: string): string {
+  const links = [s.website, s.instagram, s.facebook, s.tiktok].filter(Boolean).map((u: string) => esc(u)).join('\n');
+  return `${kop}\n\n<b>${esc(s.naam)}</b> · ${esc((s.soorten || []).map((x: string) => SH_SOORT[x] || x).join(', '))}\n` +
+    `“${esc(s.omschrijving)}”\n📍 ${esc(s.plaats)}${s.provincies?.length ? ' · ' + esc(s.provincies.join(', ')) : ''}` +
+    `${s.kvk ? `\nKvK ${esc(s.kvk)}` : ''}${links ? `\n${links}` : ''}` +
+    `${s.fotos?.length ? `\n🖼 ${s.fotos.length} extra foto('s)` : ''}`;
+}
+async function stuurStandhouder(sb: any, chat: string, id: string, wat: string) {
+  const { data: s } = await sb.from('standhouders').select('*').eq('id', id).maybeSingle();
+  if (!s) return false;
+  const nieuw = wat !== 'gewijzigd';
+  const kop = nieuw ? '🧺 <b>Nieuwe standhouder</b> wil op YardiGo' : `✏️ <b>Standhouder aangepast</b> (staat al live): ${SITE}/standhouder/${esc(s.slug)}`;
+  const knoppen = nieuw
+    ? [[{ text: '✅ Goedkeuren', callback_data: `sho:${s.id}` }, { text: '❌ Weigeren', callback_data: `shw:${s.id}` }]]
+    : [[{ text: '👍 Prima', callback_data: `shk:${s.id}` }, { text: '🚫 Blokkeren', callback_data: `shb:${s.id}` }]];
+  const r = await tg('sendPhoto', { chat_id: chat, photo: s.logo_url, caption: shTekst(s, kop).slice(0, 1020), parse_mode: 'HTML', reply_markup: { inline_keyboard: knoppen } });
+  if (!r?.ok) await send(chat, shTekst(s, kop) + `\n🖼 ${esc(s.logo_url)}`, { reply_markup: { inline_keyboard: knoppen } });
+  return true;
+}
+async function stuurStandhouderMelding(sb: any, chat: string, id: number) {
+  const { data: m } = await sb.from('standhouder_meldingen').select('id,reden,deelname_id').eq('id', id).maybeSingle();
+  if (!m) return false;
+  const { data: d } = await sb.from('standhouder_deelnames').select('id,listing_id,standhouder_id').eq('id', m.deelname_id).maybeSingle();
+  if (!d) return false;
+  const [{ data: s }, l] = await Promise.all([sb.from('standhouders').select('naam,slug').eq('id', d.standhouder_id).maybeSingle(), listingKort(sb, d.listing_id)]);
+  await send(chat, `🚩 <b>Klopt niet:</b> standhouder op een markt\n💬 “${esc(m.reden)}”\n\n🧺 <b>${esc(s?.naam)}</b> ${SITE}/standhouder/${esc(s?.slug)}\nop\n${l ? listingRegel(l) : esc(d.listing_id)}`, {
+    reply_markup: { inline_keyboard: [[
+      { text: '🗑 Van deze markt halen', callback_data: `shx:${d.id}` },
+      { text: '👍 Klopt wel', callback_data: `shm:${m.id}` },
+    ]] } });
+  return true;
+}
+async function standhouderKnop(sb: any, chat: string, cq: any, actie: string, id: string) {
+  const msg = cq.message;
+  const nu = new Date().toISOString();
+  const knoppenWeg = () => tg('editMessageReplyMarkup', { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
+  const naschrift = (t: string) => msg.photo
+    ? tg('editMessageCaption', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', caption: (msg.caption ? esc(msg.caption).slice(0, 900) + '\n\n' : '') + t, reply_markup: { inline_keyboard: [] } })
+    : tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', disable_web_page_preview: true, text: (msg.text ? esc(msg.text).slice(0, 3500) + '\n\n' : '') + t, reply_markup: { inline_keyboard: [] } });
+  if (actie === 'sho' || actie === 'shw' || actie === 'shb' || actie === 'shk') {
+    const { data: s } = await sb.from('standhouders').select('id,naam,slug,status').eq('id', id).maybeSingle();
+    if (!s) return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Niet gevonden' });
+    if (actie === 'shk') { await knoppenWeg(); return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Genoteerd' }); }
+    if (actie === 'sho') {
+      await sb.from('standhouders').update({ status: 'actief', goedgekeurd_at: nu, weiger_reden: null, updated_at: nu }).eq('id', id);
+      await naschrift(`✅ <b>Goedgekeurd</b> — live op ${SITE}/standhouder/${esc(s.slug)}`);
+      return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Goedgekeurd' });
+    }
+    if (actie === 'shw') {
+      await sb.from('standhouders').update({ status: 'geweigerd', weiger_reden: 'Je profiel is nog niet goedgekeurd. Controleer naam, omschrijving en logo, en sla het opnieuw op.', updated_at: nu }).eq('id', id);
+      await naschrift('❌ <b>Geweigerd</b> — de standhouder kan het aanpassen en opnieuw insturen.');
+      return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Geweigerd' });
+    }
+    await sb.from('standhouders').update({ status: 'geblokkeerd', updated_at: nu }).eq('id', id);
+    await naschrift('🚫 <b>Geblokkeerd</b> — profiel en al zijn markten zijn van de site.');
+    return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Geblokkeerd' });
+  }
+  if (actie === 'shx') {
+    const dId = parseInt(id, 10);
+    await sb.from('standhouder_deelnames').update({ status: 'verwijderd', updated_at: nu }).eq('id', dId);
+    await sb.from('standhouder_meldingen').update({ status: 'opgelost' }).eq('deelname_id', dId).eq('status', 'open');
+    await naschrift('🗑 <b>Van deze markt gehaald</b> — de standhouder kan zich hier niet opnieuw melden.');
+    return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Verwijderd' });
+  }
+  if (actie === 'shm') {
+    await sb.from('standhouder_meldingen').update({ status: 'genegeerd' }).eq('id', parseInt(id, 10));
+    await naschrift('👍 <b>Klopt wel</b> — blijft staan.');
+    return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Genoteerd' });
+  }
+  return tg('answerCallbackQuery', { callback_query_id: cq.id });
+}
+
 async function knop(sb: any, chat: string, cq: any) {
   const [actie, idStr, extra] = String(cq.data || '').split(':');
   if (actie === 'sv') return soortKnop(sb, chat, cq, idStr, extra);
   if (['lo', 'lb', 'lk', 'qok', 'qno', 'lpc', 'lpo'].includes(actie)) return kwaliteitKnop(sb, chat, cq, actie, idStr);
   if (actie === 'sa' || actie === 'sx') return bronKnop(sb, chat, cq, actie, parseInt(idStr, 10));
   if (actie === 'pv') return afficheKnop(sb, chat, cq, idStr);
+  if (['sho', 'shw', 'shb', 'shk', 'shx', 'shm'].includes(actie)) return standhouderKnop(sb, chat, cq, actie, idStr);
   const id = parseInt(idStr, 10);
   const msg = cq.message;
   const { data: p } = await sb.from('pending_events').select(PENDING_COLS).eq('id', id).maybeSingle();
@@ -1382,6 +1460,13 @@ serve(async (req: Request) => {
       const n = await digest(sb, chat, true);
       if (t.onverstuurd > n) await send(chat, `Nog ${t.onverstuurd - n} — stuur /meer voor de volgende.`);
       return json({ ok: true, verstuurd: n });
+    }
+    if (action === 'standhouder' || action === 'standhouder_melding') {
+      const chat = await cfg(sb, 'telegram_admin_chat');
+      if (!chat) return json({ ok: false, error: 'geen gekoppelde chat' });
+      const body = await req.json().catch(() => ({}));
+      if (action === 'standhouder') return json({ ok: await stuurStandhouder(sb, chat, String(body?.id || ''), String(body?.wat || 'nieuw')) });
+      return json({ ok: await stuurStandhouderMelding(sb, chat, Number(body?.id)) });
     }
     if (action === 'report' || action === 'watchdog' || action === 'sample' || action === 'locaties' || action === 'herlocatie' || action === 'herkeur') {
       const chat = await cfg(sb, 'telegram_admin_chat');
