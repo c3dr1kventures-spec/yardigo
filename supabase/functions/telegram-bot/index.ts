@@ -1009,6 +1009,7 @@ function shTekst(s: any, kop: string): string {
   return `${kop}\n\n<b>${esc(s.naam)}</b> · ${esc((s.soorten || []).map((x: string) => SH_SOORT[x] || x).join(', '))}\n` +
     `“${esc(s.omschrijving)}”\n📍 ${esc(s.plaats)}${s.provincies?.length ? ' · ' + esc(s.provincies.join(', ')) : ''}` +
     `${s.kvk ? `\nKvK ${esc(s.kvk)}` : ''}${links ? `\n${links}` : ''}` +
+    `${s.cover_url ? `\n🌄 Omslagfoto: ${esc(s.cover_url)}` : ''}` +
     `${s.fotos?.length ? `\n🖼 ${s.fotos.length} extra foto('s)` : ''}`;
 }
 async function stuurStandhouder(sb: any, chat: string, id: string, wat: string) {
