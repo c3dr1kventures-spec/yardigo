@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,follow">
+<title>Inloggen of account maken | YardiGo</title>
+<meta name="description" content="Log in op YardiGo of maak gratis een account. Hetzelfde account werkt op de website en in de app.">
+<link rel="canonical" href="https://www.yardigo.nl/account">
+<meta name="theme-color" content="#3A6B4A">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/site.js" defer></script>
+<script src="/vendor/supabase.min.js" defer></script>
+<script src="/site/account.js" defer></script>
+</head>
+<body>
+
+<a class="yg-skip" href="#inhoud-start" data-i18n="nav.skip">Naar de inhoud</a>
+<header class="yg-header">
+  <div class="yg-wrap yg-header__bar">
+    <a class="yg-logo" href="/" data-i18n-aria="nav.home" aria-label="YardiGo, naar de startpagina">
+      <img src="/site/logo.svg" alt="" width="22" height="28">
+      <span>Yard<span class="yg-i">i</span><span class="yg-go">Go</span></span>
+    </a>
+    <nav class="yg-nav" aria-label="Hoofdmenu">
+      <a href="/kaart" data-i18n="nav.map">Kaart</a>
+      <a href="/route" data-i18n="nav.planner">Routeplanner</a>
+      <a href="/opritverkoop" data-i18n="nav.driveway">Garagesales</a>
+      <a href="/rommelroute" data-i18n="nav.routes">Rommelroutes</a>
+      <a href="/rommelmarkt" data-i18n="nav.markets">Rommelmarkten</a>
+      <a href="/kringloop/" data-i18n="nav.thrift">Kringloopwinkels</a>
+      <a href="/rommelmarkt/dit-weekend" data-i18n="nav.agenda">Agenda</a>
+    </nav>
+    <div class="yg-header__end">
+      <nav class="yg-nav" aria-label="Organiseren"><a href="/organisatoren" data-i18n="nav.organisers">Voor organisatoren</a></nav>
+      <a class="yg-btn yg-btn--primary" href="/aanmelden" data-i18n="nav.post">Verkoop aanmelden</a>
+      <button class="yg-menu-btn" type="button" aria-expanded="false" aria-controls="yg-menu" data-i18n-aria="nav.menu" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="yg-wrap yg-menu" id="yg-menu">
+    <a href="/kaart" data-i18n="nav.map">Kaart</a>
+    <a href="/route" data-i18n="nav.planner">Routeplanner</a>
+    <a href="/opritverkoop" data-i18n="nav.driveway">Garagesales</a>
+    <a href="/rommelroute" data-i18n="nav.routes">Rommelroutes</a>
+    <a href="/rommelmarkt" data-i18n="nav.markets">Rommelmarkten</a>
+      <a href="/kringloop/" data-i18n="nav.thrift">Kringloopwinkels</a>
+    <a href="/rommelmarkt/dit-weekend" data-i18n="nav.agenda">Agenda</a>
+    <a href="/organisatoren" data-i18n="nav.organisers">Voor organisatoren</a>
+  </div>
+</header>
+
+<main class="ygf-wrap" id="inhoud-start">
+  <div id="acc">
+    <p class="yg-meta" id="acc-laden" role="status">Even kijken of je bent ingelogd…</p>
+
+    <section id="acc-uit" hidden>
+      <h1 class="ygf-h1">Je YardiGo-account</h1>
+      <p class="ygf-lede">Eén account voor de website en de app. Bewaar je routes, zet je verkoop op de kaart of meld je kraam aan.</p>
+      <p class="ygf-melding ygf-melding--info" id="acc-reden" hidden>Log in of maak een account om je kraam aan te melden. Daarna ga je meteen verder.</p>
+      <div class="ygf-tabs" role="tablist">
+        <button type="button" role="tab" id="tab-login" aria-selected="true">Inloggen</button>
+        <button type="button" role="tab" id="tab-nieuw" aria-selected="false">Account maken</button>
+      </div>
+      <p class="ygf-melding" id="acc-melding" role="status" hidden></p>
+      <form id="form-login" class="ygf-card" novalidate>
+        <label class="ygf-veld"><span>E-mailadres</span><input id="login-mail" type="email" autocomplete="email" required></label>
+        <label class="ygf-veld"><span>Wachtwoord</span><input id="login-pass" type="password" autocomplete="current-password" required></label>
+        <button class="yg-btn yg-btn--primary ygf-vol" type="submit" id="login-knop">Inloggen</button>
+        <button class="ygf-link" type="button" id="vergeten">Wachtwoord vergeten?</button>
+      </form>
+      <form id="form-nieuw" class="ygf-card" novalidate hidden>
+        <label class="ygf-veld"><span>Je naam</span><input id="nieuw-naam" maxlength="60" autocomplete="name" required></label>
+        <label class="ygf-veld"><span>E-mailadres</span><input id="nieuw-mail" type="email" autocomplete="email" required></label>
+        <label class="ygf-veld"><span>Wachtwoord <small>(minstens 6 tekens)</small></span><input id="nieuw-pass" type="password" autocomplete="new-password" minlength="6" required></label>
+        <label class="ygf-vink"><input type="checkbox" id="nieuw-akkoord"><span>Ik ga akkoord met de <a href="/voorwaarden" target="_blank">voorwaarden</a> en de <a href="/privacy" target="_blank">privacyverklaring</a>.</span></label>
+        <button class="yg-btn yg-btn--primary ygf-vol" type="submit" id="nieuw-knop">Gratis account maken</button>
+      </form>
+    </section>
+
+    <section id="acc-in" hidden>
+      <h1 class="ygf-h1">Hoi <span id="acc-naam"></span></h1>
+      <p class="ygf-lede">Ingelogd als <span id="acc-mail"></span>. Dit account werkt ook in de app.</p>
+      <nav class="ygf-tegels" aria-label="Je account">
+        <a class="ygf-tegel" href="/mijn-kraam"><strong>Mijn kraam</strong><small>Sta je met een kraam op markten? Laat zien waar je staat.</small></a>
+        <a class="ygf-tegel" href="/app"><strong>Mijn verkopen</strong><small>Je garagesale of markt beheren, in de app.</small></a>
+        <a class="ygf-tegel" href="/route"><strong>Mijn routes</strong><small>Je bewaarde routes langs verkopen.</small></a>
+        <a class="ygf-tegel" href="/aanmelden"><strong>Verkoop aanmelden</strong><small>Zet een garagesale, rommelroute of markt op de kaart.</small></a>
+      </nav>
+      <button class="yg-btn yg-btn--outline" type="button" id="uitloggen">Uitloggen</button>
+    </section>
+  </div>
+</main>
+
+<footer class="yg-footer">
+  <div class="yg-wrap">
+    <div class="yg-footer__grid">
+      <div>
+        <a class="yg-logo" href="/" data-i18n-aria="nav.home" aria-label="YardiGo, naar de startpagina"><img src="/site/logo.svg" alt="" width="22" height="28"><span>Yard<span class="yg-i">i</span><span class="yg-go">Go</span></span></a>
+        <p data-i18n="foot.nocookies">Geen cookiemuur: YardiGo volgt je niet.</p>
+      </div>
+      <nav aria-labelledby="f-ontdek"><h2 id="f-ontdek" data-i18n="foot.discover">Ontdekken</h2>
+        <ul><li><a href="/kaart" data-i18n="nav.map">Kaart</a></li><li><a href="/route" data-i18n="nav.planner">Routeplanner</a></li><li><a href="/opritverkoop" data-i18n="nav.driveway">Garagesales</a></li><li><a href="/rommelroute" data-i18n="nav.routes">Rommelroutes</a></li><li><a href="/rommelmarkt" data-i18n="nav.markets">Rommelmarkten</a></li>
+<li><a href="/beurzen/" data-i18n="type.fairs">Beurzen</a></li><li><a href="/kringloop/" data-i18n="nav.thrift">Kringloopwinkels</a></li><li><a href="/rommelmarkt/dit-weekend" data-i18n="nav.agenda">Agenda</a></li></ul>
+      </nav>
+      <nav aria-labelledby="f-org"><h2 id="f-org" data-i18n="foot.organise">Organiseren</h2>
+        <ul><li><a href="/verkoop" data-i18n="home.garPost">Garagesale aanmelden</a></li><li><a href="/aanmelden" data-i18n="nav.post">Verkoop aanmelden</a></li><li><a href="/organisatoren" data-i18n="act.startRoute">Rommelroute starten</a></li><li><a href="/plek-aanmelden" data-i18n="nav.plekPost">Vaste plek aanmelden</a></li><li><a href="/organisatoren" data-i18n="nav.organisers">Voor organisatoren</a></li></ul>
+      </nav>
+      <nav aria-labelledby="f-yg"><h2 id="f-yg" data-i18n="foot.about">YardiGo</h2>
+        <ul><li><a href="/app" data-i18n="foot.app">De app</a></li><li><a href="/privacy" data-i18n="foot.privacy">Privacy</a></li><li><a href="/voorwaarden" data-i18n="foot.terms">Voorwaarden</a></li></ul>
+      </nav>
+    </div>
+    <div class="yg-footer__base">
+      <span data-i18n="foot.domains">yardigo.nl, yardigo.be en yardigo.de</span>
+      <nav class="yg-lang" aria-label="Taal" data-i18n-aria="foot.lang">
+        <a data-lang="nl" href="?lang=nl">NL</a><a data-lang="en" href="?lang=en">EN</a><a data-lang="fr" href="?lang=fr">FR</a><a data-lang="de" href="?lang=de">DE</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

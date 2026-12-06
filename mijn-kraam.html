@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,follow">
+<title>Mijn kraam | YardiGo</title>
+<meta name="description" content="Sta je met een kraam op rommelmarkten en markten? Laat op YardiGo zien waar je staat.">
+<link rel="canonical" href="https://www.yardigo.nl/mijn-kraam">
+<meta name="theme-color" content="#3A6B4A">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/site.js" defer></script>
+<script src="/site/kaart.js" defer></script>
+<script src="/vendor/supabase.min.js" defer></script>
+<script src="/site/account.js" defer></script>
+<script src="/site/kraam.js" defer></script>
+</head>
+<body>
+
+<a class="yg-skip" href="#inhoud-start" data-i18n="nav.skip">Naar de inhoud</a>
+<header class="yg-header">
+  <div class="yg-wrap yg-header__bar">
+    <a class="yg-logo" href="/" data-i18n-aria="nav.home" aria-label="YardiGo, naar de startpagina">
+      <img src="/site/logo.svg" alt="" width="22" height="28">
+      <span>Yard<span class="yg-i">i</span><span class="yg-go">Go</span></span>
+    </a>
+    <nav class="yg-nav" aria-label="Hoofdmenu">
+      <a href="/kaart" data-i18n="nav.map">Kaart</a>
+      <a href="/route" data-i18n="nav.planner">Routeplanner</a>
+      <a href="/opritverkoop" data-i18n="nav.driveway">Garagesales</a>
+      <a href="/rommelroute" data-i18n="nav.routes">Rommelroutes</a>
+      <a href="/rommelmarkt" data-i18n="nav.markets">Rommelmarkten</a>
+      <a href="/kringloop/" data-i18n="nav.thrift">Kringloopwinkels</a>
+      <a href="/rommelmarkt/dit-weekend" data-i18n="nav.agenda">Agenda</a>
+    </nav>
+    <div class="yg-header__end">
+      <nav class="yg-nav" aria-label="Organiseren"><a href="/organisatoren" data-i18n="nav.organisers">Voor organisatoren</a></nav>
+      <a class="yg-btn yg-btn--primary" href="/aanmelden" data-i18n="nav.post">Verkoop aanmelden</a>
+      <button class="yg-menu-btn" type="button" aria-expanded="false" aria-controls="yg-menu" data-i18n-aria="nav.menu" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="yg-wrap yg-menu" id="yg-menu">
+    <a href="/kaart" data-i18n="nav.map">Kaart</a>
+    <a href="/route" data-i18n="nav.planner">Routeplanner</a>
+    <a href="/opritverkoop" data-i18n="nav.driveway">Garagesales</a>
+    <a href="/rommelroute" data-i18n="nav.routes">Rommelroutes</a>
+    <a href="/rommelmarkt" data-i18n="nav.markets">Rommelmarkten</a>
+      <a href="/kringloop/" data-i18n="nav.thrift">Kringloopwinkels</a>
+    <a href="/rommelmarkt/dit-weekend" data-i18n="nav.agenda">Agenda</a>
+    <a href="/organisatoren" data-i18n="nav.organisers">Voor organisatoren</a>
+  </div>
+</header>
+
+<main class="ygf-wrap" id="inhoud-start">
+  <p class="yg-meta" id="k-laden" role="status">Laden…</p>
+
+  <section id="k-intro" hidden>
+    <h1 class="ygf-h1">Sta je met een kraam op markten?</h1>
+    <p class="ygf-lede">Snoep, oliebollen, een foodtruck of handgemaakte spullen: laat bezoekers zien op welke rommelmarkten en markten je staat. Gratis.</p>
+    <ul class="ygf-voordelen">
+      <li><strong>Op de pagina van de markt.</strong> Bezoekers zien vooraf dat jij er staat.</li>
+      <li><strong>Je eigen pagina met je agenda.</strong> Deel hem op Instagram of Facebook: "hier sta ik binnenkort".</li>
+      <li><strong>Eén keer aanmaken.</strong> Daarna voeg je met één tik een markt toe.</li>
+    </ul>
+    <div id="k-uit" hidden>
+      <p><a class="yg-btn yg-btn--primary" id="k-nieuw" href="/account?nieuw=1">Gratis account maken</a> <a class="yg-btn yg-btn--outline" id="k-login" href="/account">Inloggen</a></p>
+      <p class="ygf-klein">Heb je de YardiGo-app? Dan kun je met hetzelfde account inloggen.</p>
+    </div>
+  </section>
+
+  <p class="ygf-melding" id="k-status" role="status" hidden></p>
+  <p class="ygf-melding" id="k-melding" role="status" hidden></p>
+
+  <section id="k-markten" class="ygf-card" hidden aria-labelledby="k-markten-kop">
+    <h2 class="ygf-h2" id="k-markten-kop">Mijn markten</h2>
+    <ul class="ygf-markten" id="k-lijst"></ul>
+    <p class="ygf-klein" id="k-geweest"></p>
+    <h3 class="ygf-h3">Markt toevoegen</h3>
+    <label class="ygf-veld"><span>Zoek op naam van de markt of plaats</span><input id="k-zoek" type="search" autocomplete="off" placeholder="Bijv. kerstmarkt Lommel"></label>
+    <p class="ygf-melding" id="k-zoek-melding" role="status" hidden></p>
+    <ul class="ygf-markten" id="k-resultaten"></ul>
+  </section>
+
+  <details class="ygf-card ygf-uitklap" id="k-form-wrap">
+    <summary><h2 class="ygf-h2" id="k-form-kop">Je kraam aanmelden</h2></summary>
+    <form id="k-form" novalidate>
+      <label class="ygf-veld"><span>Naam van je kraam *</span><input id="f-naam" maxlength="60" autocomplete="organization" placeholder="Bijv. De Koekenbakker"></label>
+      <fieldset class="ygf-groep"><legend>Wat verkoop je? * <small>(één of twee)</small></legend><div class="ygf-chips"><label class="ygf-chip"><input type="checkbox" name="soort" value="snoep"><span>Snoep en koek</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="eten"><span>Eten en drinken</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="foodtruck"><span>Foodtruck</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="oliebollen"><span>Oliebollen</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="tweedehands"><span>Tweedehands en vintage</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="ambacht"><span>Ambacht en handgemaakt</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="planten"><span>Planten en bloemen</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="speelgoed"><span>Speelgoed</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="boeken"><span>Boeken</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="kleding"><span>Kleding</span></label><label class="ygf-chip"><input type="checkbox" name="soort" value="overig"><span>Iets anders</span></label></div></fieldset>
+      <label class="ygf-veld"><span>In één zin <small id="f-teller">0/160</small></span><textarea id="f-omschrijving" rows="2" maxlength="160" placeholder="Bijv. Ouderwets snoep en stroopwafels vers van de plaat"></textarea></label>
+
+      <div class="ygf-veld"><span class="ygf-label">Logo of foto van je kraam *</span>
+        <div class="ygf-logo"><div class="ygf-logo__voorbeeld" id="f-logo-voorbeeld"><span>Nog geen logo</span></div>
+          <label class="yg-btn yg-btn--outline ygf-klein">Kies een foto<input type="file" id="f-logo" accept="image/*" class="yg-sr"></label></div>
+      </div>
+      <div class="ygf-veld"><span class="ygf-label">Foto's van je aanbod <small>(optioneel, max. 6)</small></span>
+        <ul class="ygf-fotos" id="f-fotos-lijst"></ul>
+        <button type="button" class="yg-btn yg-btn--outline ygf-klein" id="f-fotos-knop">Foto's toevoegen</button>
+        <input type="file" id="f-fotos" accept="image/*" multiple class="yg-sr" tabindex="-1" aria-hidden="true">
+      </div>
+
+      <div class="ygf-rij">
+        <label class="ygf-veld"><span>Je plaats *</span><input id="f-plaats" maxlength="60" autocomplete="address-level2"><small class="ygf-klein">Alleen de plaats, nooit je adres.</small></label>
+      </div>
+      <fieldset class="ygf-groep"><legend>Waar sta je meestal? <small>(optioneel)</small></legend><div class="ygf-chips ygf-chips--klein"><label class="ygf-chip"><input type="checkbox" name="provincie" value="Groningen"><span>Groningen</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Friesland"><span>Friesland</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Drenthe"><span>Drenthe</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Overijssel"><span>Overijssel</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Flevoland"><span>Flevoland</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Gelderland"><span>Gelderland</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Utrecht"><span>Utrecht</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Noord-Holland"><span>Noord-Holland</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Zuid-Holland"><span>Zuid-Holland</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Zeeland"><span>Zeeland</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Noord-Brabant"><span>Noord-Brabant</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Limburg (NL)"><span>Limburg (NL)</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Antwerpen"><span>Antwerpen</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Limburg (BE)"><span>Limburg (BE)</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Oost-Vlaanderen"><span>Oost-Vlaanderen</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="West-Vlaanderen"><span>West-Vlaanderen</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Vlaams-Brabant"><span>Vlaams-Brabant</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Brussel"><span>Brussel</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Henegouwen"><span>Henegouwen</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Luik"><span>Luik</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Luxemburg"><span>Luxemburg</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Namen"><span>Namen</span></label><label class="ygf-chip"><input type="checkbox" name="provincie" value="Waals-Brabant"><span>Waals-Brabant</span></label></div></fieldset>
+      <fieldset class="ygf-groep"><legend>Kenmerken <small>(optioneel)</small></legend><div class="ygf-chips"><label class="ygf-chip"><input type="checkbox" name="kenmerk" value="handgemaakt"><span>Handgemaakt</span></label><label class="ygf-chip"><input type="checkbox" name="kenmerk" value="vegan"><span>Vegan</span></label><label class="ygf-chip"><input type="checkbox" name="kenmerk" value="glutenvrij"><span>Glutenvrij</span></label><label class="ygf-chip"><input type="checkbox" name="kenmerk" value="biologisch"><span>Biologisch</span></label><label class="ygf-chip"><input type="checkbox" name="kenmerk" value="lokaal"><span>Lokaal</span></label><label class="ygf-chip"><input type="checkbox" name="kenmerk" value="kindvriendelijk"><span>Kindvriendelijk</span></label></div></fieldset>
+      <fieldset class="ygf-groep"><legend>Betalen <small>(optioneel)</small></legend><div class="ygf-chips"><label class="ygf-chip"><input type="checkbox" name="betalen" value="contant"><span>Contant</span></label><label class="ygf-chip"><input type="checkbox" name="betalen" value="pin"><span>Pin</span></label><label class="ygf-chip"><input type="checkbox" name="betalen" value="tikkie"><span>Tikkie</span></label></div></fieldset>
+
+      <h3 class="ygf-h3">Links <small>(optioneel)</small></h3>
+      <div class="ygf-rij">
+        <label class="ygf-veld"><span>Instagram</span><input id="f-instagram" maxlength="200" placeholder="@jouwkraam"></label>
+        <label class="ygf-veld"><span>Facebook</span><input id="f-facebook" maxlength="200" placeholder="facebook.com/jouwkraam"></label>
+        <label class="ygf-veld"><span>TikTok</span><input id="f-tiktok" maxlength="200" placeholder="@jouwkraam"></label>
+        <label class="ygf-veld"><span>Website</span><input id="f-website" maxlength="200" placeholder="jouwkraam.nl"></label>
+      </div>
+      <h3 class="ygf-h3">Contact voor bezoekers <small>(optioneel, komt op je pagina)</small></h3>
+      <div class="ygf-rij">
+        <label class="ygf-veld"><span>E-mail</span><input id="f-email" type="email" maxlength="100"></label>
+        <label class="ygf-veld"><span>Telefoon</span><input id="f-telefoon" type="tel" maxlength="30"></label>
+      </div>
+      <label class="ygf-veld"><span>KvK-nummer <small>(optioneel, alleen voor YardiGo, niet openbaar)</small></span><input id="f-kvk" inputmode="numeric" maxlength="8"></label>
+
+      <label class="ygf-vink"><input type="checkbox" id="f-toestemming"><span>Mijn kraam, foto's en de markten waar ik sta mogen openbaar op YardiGo staan. Ik kan mijn kraam altijd weer verwijderen. *</span></label>
+      <button class="yg-btn yg-btn--primary ygf-vol" type="submit" id="k-opslaan">Kraam aanmelden</button>
+      <p class="ygf-klein">We kijken elke nieuwe kraam na voordat hij zichtbaar wordt. Je woonadres vragen we nooit. Lees de <a href="/privacy">privacyverklaring</a>.</p>
+    </form>
+  </details>
+</main>
+
+<footer class="yg-footer">
+  <div class="yg-wrap">
+    <div class="yg-footer__grid">
+      <div>
+        <a class="yg-logo" href="/" data-i18n-aria="nav.home" aria-label="YardiGo, naar de startpagina"><img src="/site/logo.svg" alt="" width="22" height="28"><span>Yard<span class="yg-i">i</span><span class="yg-go">Go</span></span></a>
+        <p data-i18n="foot.nocookies">Geen cookiemuur: YardiGo volgt je niet.</p>
+      </div>
+      <nav aria-labelledby="f-ontdek"><h2 id="f-ontdek" data-i18n="foot.discover">Ontdekken</h2>
+        <ul><li><a href="/kaart" data-i18n="nav.map">Kaart</a></li><li><a href="/route" data-i18n="nav.planner">Routeplanner</a></li><li><a href="/opritverkoop" data-i18n="nav.driveway">Garagesales</a></li><li><a href="/rommelroute" data-i18n="nav.routes">Rommelroutes</a></li><li><a href="/rommelmarkt" data-i18n="nav.markets">Rommelmarkten</a></li>
+<li><a href="/beurzen/" data-i18n="type.fairs">Beurzen</a></li><li><a href="/kringloop/" data-i18n="nav.thrift">Kringloopwinkels</a></li><li><a href="/rommelmarkt/dit-weekend" data-i18n="nav.agenda">Agenda</a></li></ul>
+      </nav>
+      <nav aria-labelledby="f-org"><h2 id="f-org" data-i18n="foot.organise">Organiseren</h2>
+        <ul><li><a href="/verkoop" data-i18n="home.garPost">Garagesale aanmelden</a></li><li><a href="/aanmelden" data-i18n="nav.post">Verkoop aanmelden</a></li><li><a href="/organisatoren" data-i18n="act.startRoute">Rommelroute starten</a></li><li><a href="/plek-aanmelden" data-i18n="nav.plekPost">Vaste plek aanmelden</a></li><li><a href="/organisatoren" data-i18n="nav.organisers">Voor organisatoren</a></li></ul>
+      </nav>
+      <nav aria-labelledby="f-yg"><h2 id="f-yg" data-i18n="foot.about">YardiGo</h2>
+        <ul><li><a href="/app" data-i18n="foot.app">De app</a></li><li><a href="/privacy" data-i18n="foot.privacy">Privacy</a></li><li><a href="/voorwaarden" data-i18n="foot.terms">Voorwaarden</a></li></ul>
+      </nav>
+    </div>
+    <div class="yg-footer__base">
+      <span data-i18n="foot.domains">yardigo.nl, yardigo.be en yardigo.de</span>
+      <nav class="yg-lang" aria-label="Taal" data-i18n-aria="foot.lang">
+        <a data-lang="nl" href="?lang=nl">NL</a><a data-lang="en" href="?lang=en">EN</a><a data-lang="fr" href="?lang=fr">FR</a><a data-lang="de" href="?lang=de">DE</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

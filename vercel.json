@@ -19,6 +19,7 @@
     { "source": "/v/:id", "has": [{ "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|facebookcatalog|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Slack-ImgProxy|Discordbot|Googlebot|bingbot|Pinterest|Applebot|redditbot|SkypeUriPreview|Iframely|vkShare|Embedly|Signal).*" }], "destination": "/api/share/:id" },
     { "source": "/v/:id", "destination": "/site/verkoop" },
     { "source": "/s/:code", "destination": "/api/s/:code" },
+    { "source": "/standhouder/:slug", "destination": "/standhouder" },
     { "source": "/route/:code", "destination": "/route.html" }
   ],
   "headers": [

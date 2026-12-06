@@ -130,6 +130,40 @@
     $('terug').href = $('dag-kaart').href = '/kaart?lat=' + v.lat.toFixed(4) + '&lng=' + v.lng.toFixed(4) + '&p=' + encodeURIComponent(v.plaats);
   }
 
+  // Standhouders die zelf hebben gemeld dat ze hier staan (standhouders.sql).
+  // Niet bij een garagesale; daar staan geen kramen.
+  function standhouders() {
+    if (v.soort === 'oprit') return;
+    $('sh-meld').href = '/mijn-kraam?markt=' + encodeURIComponent(v.id);
+    $('standhouders').hidden = false;
+    fetch(K.SUPABASE_URL + '/rest/v1/rpc/get_standhouders_voor_listing', {
+      method: 'POST', headers: { apikey: K.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + K.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_listing_id: v.id })
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (lijst) {
+      lijst = lijst || [];
+      $('sh-n').textContent = lijst.length ? '(' + lijst.length + ')' : '';
+      $('sh-info').hidden = !lijst.length;
+      $('sh-lijst').innerHTML = lijst.map(function (s) {
+        var soort = (s.soorten || []).map(function (x) { return YG.t('sh.type.' + x); }).join(' · ');
+        var dagen = s.dagen && s.dagen.length && v.dagen.length > 1 ? '<span>' + K.esc(YG.t('sh.onDays', { d: s.dagen.map(K.dagLang).join(', ') })) + '</span>' : '';
+        return '<li class="yg-sh"><img class="yg-sh__logo" src="' + K.esc(s.logo_url) + '" alt="" width="56" height="56" loading="lazy">' +
+          '<div class="yg-sh__tekst"><a href="/standhouder/' + encodeURIComponent(s.slug) + '">' + K.esc(s.naam) + '</a><span class="yg-meta">' + K.esc(soort) + '</span>' +
+          '<p>' + K.esc(s.omschrijving) + '</p><div class="yg-sh__onder"><span class="yg-sh__self">' + K.esc(YG.t('sh.self')) + '</span>' + dagen +
+          '<button type="button" data-fout="' + s.deelname_id + '">' + K.esc(YG.t('sh.report')) + '</button></div></div></li>';
+      }).join('');
+      $('sh-lijst').querySelectorAll('[data-fout]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var reden = window.prompt(YG.t('sh.reportAsk'));
+          if (!reden || reden.trim().length < 2) return;
+          fetch(K.SUPABASE_URL + '/rest/v1/rpc/meld_standhouder_fout', {
+            method: 'POST', headers: { apikey: K.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + K.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_deelname_id: +b.getAttribute('data-fout'), p_reden: reden.trim().slice(0, 300) })
+          }).then(function () { b.textContent = YG.t('sh.reportThanks'); b.disabled = true; });
+        });
+      });
+    }).catch(function () { /* blok blijft met alleen de aanmeldknop */ });
+  }
+
   // Wat er dezelfde dag dichtbij is: garagesales eerst, dan dichtstbij.
   function dag(alles) {
     var d = v.dagen[0];
@@ -158,6 +192,7 @@
       if (!x) { fout(YG.t('det.notFound')); return; }
       v = x;
       vulIn();
+      standhouders();
       // Lukt de lijst niet, dan blijft de verkoop staan; alleen het dagblok valt weg.
       K.laad().then(dag).catch(function (e) { console.error(e); $('dag').hidden = true; });
     }).catch(function (e) { console.error(e); fout(YG.t('det.notFound')); });

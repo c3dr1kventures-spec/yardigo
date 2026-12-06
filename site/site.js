@@ -16,6 +16,7 @@
 
   var T = {
     nl: {
+    'acc.login': 'Inloggen', 'acc.mine': 'Mijn account', 'sh.title': 'Standhouders', 'sh.self': 'Zelf aangemeld', 'sh.selfInfo': 'Deze standhouders hebben zelf gemeld dat ze hier staan. De organisator heeft dat niet bevestigd.', 'sh.join': 'Sta jij hier ook met een kraam? Laat bezoekers weten dat je er bent.', 'sh.joinBtn': 'Meld je kraam aan', 'sh.report': 'Klopt niet?', 'sh.reportAsk': 'Wat klopt er niet aan deze standhouder op deze markt?', 'sh.reportThanks': 'Bedankt, we kijken ernaar.', 'sh.onDays': 'Alleen op {d}', 'sh.upcoming': 'Hier sta ik binnenkort', 'sh.none': 'Nog geen markten gepland. Kijk later nog eens.', 'sh.been1': 'Stond al op 1 markt', 'sh.beenN': 'Stond al op {n} markten', 'sh.since': 'Op YardiGo sinds {d}', 'sh.ok': 'Gecontroleerd door YardiGo', 'sh.pay': 'Betalen', 'sh.contact': 'Contact', 'sh.offer': 'Aanbod', 'sh.links': 'Volg ons', 'sh.notFound': 'Deze kraam staat (nog) niet op YardiGo.', 'sh.loading': 'Kraam laden…', 'sh.cta': 'Heb je zelf een kraam?', 'sh.ctaBtn': 'Maak gratis je eigen pagina', 'sh.where': 'Staat meestal in', 'sh.type.snoep': 'Snoep en koek', 'sh.type.eten': 'Eten en drinken', 'sh.type.foodtruck': 'Foodtruck', 'sh.type.oliebollen': 'Oliebollen', 'sh.type.tweedehands': 'Tweedehands en vintage', 'sh.type.ambacht': 'Ambacht en handgemaakt', 'sh.type.planten': 'Planten en bloemen', 'sh.type.speelgoed': 'Speelgoed', 'sh.type.boeken': 'Boeken', 'sh.type.kleding': 'Kleding', 'sh.type.overig': 'Overig', 'sh.feat.handgemaakt': 'Handgemaakt', 'sh.feat.vegan': 'Vegan', 'sh.feat.glutenvrij': 'Glutenvrij', 'sh.feat.biologisch': 'Biologisch', 'sh.feat.lokaal': 'Lokaal', 'sh.feat.kindvriendelijk': 'Kindvriendelijk', 'sh.pay.contant': 'Contant', 'sh.pay.pin': 'Pin', 'sh.pay.tikkie': 'Tikkie',
       'nav.map': 'Kaart', 'nav.agenda': 'Agenda', 'nav.routes': 'Rommelroutes', 'nav.driveway': 'Opritverkoop', 'nav.shops': 'Winkels',
       'nav.organisers': 'Voor organisatoren', 'nav.post': 'Verkoop aanmelden', 'nav.menu': 'Menu', 'nav.home': 'YardiGo, naar de startpagina',
       'type.market': 'Markt', 'type.markets': 'Markten', 'type.fair': 'Beurs', 'type.fairs': 'Beurzen', 'type.route': 'Rommelroute', 'type.driveway': 'Opritverkoop', 'type.shop': 'Winkel', 'type.shops': 'Winkels',
@@ -31,6 +32,7 @@
       'foot.domains': 'yardigo.nl, yardigo.be en yardigo.de', 'foot.lang': 'Taal'
     },
     en: {
+    'acc.login': 'Log in', 'acc.mine': 'My account', 'sh.title': 'Stallholders', 'sh.self': 'Self-registered', 'sh.selfInfo': 'These stallholders said themselves that they will be here. The organiser has not confirmed this.', 'sh.join': 'Do you have a stall here too? Let visitors know you are there.', 'sh.joinBtn': 'Add your stall', 'sh.report': 'Not right?', 'sh.reportAsk': 'What is wrong about this stallholder at this market?', 'sh.reportThanks': 'Thanks, we will look into it.', 'sh.onDays': 'Only on {d}', 'sh.upcoming': 'Where to find me soon', 'sh.none': 'No markets planned yet. Check back later.', 'sh.been1': 'Has been at 1 market', 'sh.beenN': 'Has been at {n} markets', 'sh.since': 'On YardiGo since {d}', 'sh.ok': 'Checked by YardiGo', 'sh.pay': 'Payment', 'sh.contact': 'Contact', 'sh.offer': 'What we sell', 'sh.links': 'Follow us', 'sh.notFound': 'This stall is not on YardiGo (yet).', 'sh.loading': 'Loading stall…', 'sh.cta': 'Do you have a stall yourself?', 'sh.ctaBtn': 'Create your own page for free', 'sh.where': 'Usually found in', 'sh.type.snoep': 'Sweets and biscuits', 'sh.type.eten': 'Food and drinks', 'sh.type.foodtruck': 'Food truck', 'sh.type.oliebollen': 'Oliebollen', 'sh.type.tweedehands': 'Second-hand and vintage', 'sh.type.ambacht': 'Crafts and handmade', 'sh.type.planten': 'Plants and flowers', 'sh.type.speelgoed': 'Toys', 'sh.type.boeken': 'Books', 'sh.type.kleding': 'Clothing', 'sh.type.overig': 'Other', 'sh.feat.handgemaakt': 'Handmade', 'sh.feat.vegan': 'Vegan', 'sh.feat.glutenvrij': 'Gluten-free', 'sh.feat.biologisch': 'Organic', 'sh.feat.lokaal': 'Local', 'sh.feat.kindvriendelijk': 'Kid-friendly', 'sh.pay.contant': 'Cash', 'sh.pay.pin': 'Card', 'sh.pay.tikkie': 'Tikkie',
       'nav.map': 'Map', 'nav.agenda': 'Calendar', 'nav.routes': 'Yard sale routes', 'nav.driveway': 'Driveway sales', 'nav.shops': 'Shops',
       'nav.organisers': 'For organisers', 'nav.post': 'List a sale', 'nav.menu': 'Menu', 'nav.home': 'YardiGo, go to the home page',
       'type.market': 'Market', 'type.markets': 'Markets', 'type.fair': 'Fair', 'type.fairs': 'Fairs', 'type.route': 'Yard sale route', 'type.driveway': 'Driveway sale', 'type.shop': 'Shop', 'type.shops': 'Shops',
@@ -46,6 +48,7 @@
       'foot.domains': 'yardigo.nl, yardigo.be and yardigo.de', 'foot.lang': 'Language'
     },
     fr: {
+    'acc.login': 'Se connecter', 'acc.mine': 'Mon compte', 'sh.title': 'Exposants', 'sh.self': 'Inscrit lui-même', 'sh.selfInfo': 'Ces exposants ont indiqué eux-mêmes qu’ils seront présents. L’organisateur ne l’a pas confirmé.', 'sh.join': 'Vous avez aussi un stand ici ? Faites-le savoir aux visiteurs.', 'sh.joinBtn': 'Inscrire votre stand', 'sh.report': 'Pas correct ?', 'sh.reportAsk': 'Qu’est-ce qui n’est pas correct pour cet exposant sur ce marché ?', 'sh.reportThanks': 'Merci, nous allons vérifier.', 'sh.onDays': 'Seulement le {d}', 'sh.upcoming': 'Où me trouver bientôt', 'sh.none': 'Aucun marché prévu pour le moment.', 'sh.been1': 'A déjà participé à 1 marché', 'sh.beenN': 'A déjà participé à {n} marchés', 'sh.since': 'Sur YardiGo depuis {d}', 'sh.ok': 'Vérifié par YardiGo', 'sh.pay': 'Paiement', 'sh.contact': 'Contact', 'sh.offer': 'Ce que nous vendons', 'sh.links': 'Suivez-nous', 'sh.notFound': 'Ce stand n’est pas (encore) sur YardiGo.', 'sh.loading': 'Chargement du stand…', 'sh.cta': 'Vous avez vous-même un stand ?', 'sh.ctaBtn': 'Créez gratuitement votre page', 'sh.where': 'Présent surtout en', 'sh.type.snoep': 'Bonbons et biscuits', 'sh.type.eten': 'Boissons et restauration', 'sh.type.foodtruck': 'Food truck', 'sh.type.oliebollen': 'Beignets (oliebollen)', 'sh.type.tweedehands': 'Seconde main et vintage', 'sh.type.ambacht': 'Artisanat et fait main', 'sh.type.planten': 'Plantes et fleurs', 'sh.type.speelgoed': 'Jouets', 'sh.type.boeken': 'Livres', 'sh.type.kleding': 'Vêtements', 'sh.type.overig': 'Autre', 'sh.feat.handgemaakt': 'Fait main', 'sh.feat.vegan': 'Végan', 'sh.feat.glutenvrij': 'Sans gluten', 'sh.feat.biologisch': 'Bio', 'sh.feat.lokaal': 'Local', 'sh.feat.kindvriendelijk': 'Pour les enfants', 'sh.pay.contant': 'Espèces', 'sh.pay.pin': 'Carte', 'sh.pay.tikkie': 'Tikkie',
       'nav.map': 'Carte', 'nav.agenda': 'Agenda', 'nav.routes': 'Circuits brocante', 'nav.driveway': 'Ventes sur allée', 'nav.shops': 'Boutiques',
       'nav.organisers': 'Pour les organisateurs', 'nav.post': 'Annoncer une vente', 'nav.menu': 'Menu', 'nav.home': 'YardiGo, vers la page d’accueil',
       'type.market': 'Marché', 'type.markets': 'Marchés', 'type.fair': 'Bourse', 'type.fairs': 'Bourses', 'type.route': 'Circuit brocante', 'type.driveway': 'Vente sur allée', 'type.shop': 'Boutique', 'type.shops': 'Boutiques',
@@ -61,6 +64,7 @@
       'foot.domains': 'yardigo.nl, yardigo.be et yardigo.de', 'foot.lang': 'Langue'
     },
     de: {
+    'acc.login': 'Anmelden', 'acc.mine': 'Mein Konto', 'sh.title': 'Standbetreiber', 'sh.self': 'Selbst angemeldet', 'sh.selfInfo': 'Diese Standbetreiber haben selbst gemeldet, dass sie hier sind. Der Veranstalter hat das nicht bestätigt.', 'sh.join': 'Hast du hier auch einen Stand? Zeig den Besuchern, dass du da bist.', 'sh.joinBtn': 'Stand anmelden', 'sh.report': 'Stimmt nicht?', 'sh.reportAsk': 'Was stimmt bei diesem Standbetreiber auf diesem Markt nicht?', 'sh.reportThanks': 'Danke, wir schauen es uns an.', 'sh.onDays': 'Nur am {d}', 'sh.upcoming': 'Hier bin ich bald', 'sh.none': 'Noch keine Märkte geplant.', 'sh.been1': 'War schon auf 1 Markt', 'sh.beenN': 'War schon auf {n} Märkten', 'sh.since': 'Auf YardiGo seit {d}', 'sh.ok': 'Von YardiGo geprüft', 'sh.pay': 'Bezahlen', 'sh.contact': 'Kontakt', 'sh.offer': 'Angebot', 'sh.links': 'Folge uns', 'sh.notFound': 'Diesen Stand gibt es (noch) nicht auf YardiGo.', 'sh.loading': 'Stand wird geladen…', 'sh.cta': 'Hast du selbst einen Stand?', 'sh.ctaBtn': 'Erstell kostenlos deine Seite', 'sh.where': 'Meist zu finden in', 'sh.type.snoep': 'Süßigkeiten und Gebäck', 'sh.type.eten': 'Essen und Trinken', 'sh.type.foodtruck': 'Foodtruck', 'sh.type.oliebollen': 'Oliebollen', 'sh.type.tweedehands': 'Secondhand und Vintage', 'sh.type.ambacht': 'Handwerk und Handgemachtes', 'sh.type.planten': 'Pflanzen und Blumen', 'sh.type.speelgoed': 'Spielzeug', 'sh.type.boeken': 'Bücher', 'sh.type.kleding': 'Kleidung', 'sh.type.overig': 'Sonstiges', 'sh.feat.handgemaakt': 'Handgemacht', 'sh.feat.vegan': 'Vegan', 'sh.feat.glutenvrij': 'Glutenfrei', 'sh.feat.biologisch': 'Bio', 'sh.feat.lokaal': 'Regional', 'sh.feat.kindvriendelijk': 'Kinderfreundlich', 'sh.pay.contant': 'Bar', 'sh.pay.pin': 'Karte', 'sh.pay.tikkie': 'Tikkie',
       'nav.map': 'Karte', 'nav.agenda': 'Kalender', 'nav.routes': 'Hofflohmärkte', 'nav.driveway': 'Garagenverkäufe', 'nav.shops': 'Läden',
       'nav.organisers': 'Für Veranstalter', 'nav.post': 'Verkauf eintragen', 'nav.menu': 'Menü', 'nav.home': 'YardiGo, zur Startseite',
       'type.market': 'Markt', 'type.markets': 'Märkte', 'type.fair': 'Börse', 'type.fairs': 'Börsen', 'type.route': 'Hofflohmarkt', 'type.driveway': 'Garagenverkauf', 'type.shop': 'Laden', 'type.shops': 'Läden',
@@ -524,7 +528,25 @@
     } catch (e) { /* privévenster of geen opslag: niet tellen */ }
   }
 
-  function start() { vertaal(taal); menu(); telBezoek(); }
+  // Inloggen of "Mijn account" in de kop en in het menu. Dezelfde sessie als /app
+  // (Supabase in localStorage); we kijken alleen of er een sessie is, verversen doet account.js of /app.
+  function accountKnop() {
+    var bar = document.querySelector('.yg-header__end'), paneel = document.getElementById('yg-menu');
+    if (!bar || document.querySelector('.yg-acc')) return;
+    var ingelogd = false;
+    try { var s = JSON.parse(localStorage.getItem('sb-fwehqudhwzcnkcuypuqw-auth-token') || 'null'); ingelogd = !!(s && (s.refresh_token || s.access_token)); } catch (e) { /* geen opslag */ }
+    var tekst = t(ingelogd ? 'acc.mine' : 'acc.login', null, taal);
+    var doel = ingelogd || /^\/(account|mijn-kraam)/.test(location.pathname) ? '/account' : '/account?terug=' + encodeURIComponent(location.pathname + location.search);
+    var a = document.createElement('a');
+    a.className = 'yg-acc'; a.href = doel; a.setAttribute('aria-label', tekst);
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span></span>';
+    a.querySelector('span').textContent = tekst;
+    var menuKnop = bar.querySelector('.yg-menu-btn');
+    bar.insertBefore(a, menuKnop || null);
+    if (paneel) { var m = document.createElement('a'); m.href = doel; m.textContent = tekst; paneel.appendChild(m); }
+  }
+
+  function start() { vertaal(taal); menu(); accountKnop(); telBezoek(); }
   if (app) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
