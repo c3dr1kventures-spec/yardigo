@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-itunes-app" content="app-id=6761503009">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>YardiGo: Ontdek garagesales bij jou in de buurt</title>
@@ -364,6 +365,9 @@ body.dark #dm-toggle-row .toggle-ball{left:21px;}
 .logo-text span{color:var(--terra);}
 .logo-text span.logo-i{color:var(--birch);}
 .logo-sub{font-size:7px;color:rgba(255,255,255,.5);letter-spacing:1.5px;font-weight:600;display:block;margin-top:-2px;}
+.terug-site{font-size:11px;font-weight:600;color:rgba(255,255,255,.85);text-decoration:none;display:block;margin-top:-1px;padding:2px 0;white-space:nowrap;}
+.terug-site:hover{color:#fff;text-decoration:underline;}
+body.web-app .logo-sub{display:none !important;}
 .header-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
 
 /* Search bar — Google Maps style */
@@ -2111,6 +2115,8 @@ body.dark .bv-addr-row:active { background: var(--bg); }
     <div class="logo-wrap" style="flex-direction:column;gap:0">
       <span class="logo-text">Yard<span class="logo-i">i</span><span>Go</span></span>
       <span class="logo-sub">FIND · SELL · GO</span>
+      <!-- Web-app (/app in de browser): terug naar de website. In de native app verborgen. -->
+      <a class="terug-site" id="terug-site" href="/" hidden onclick="event.stopPropagation()">‹ yardigo.nl</a>
     </div>
   </div>
   <!-- Desktop top-nav — alleen zichtbaar bij body.is-desktop (≥1024px).
@@ -2449,6 +2455,7 @@ body.dark .bv-addr-row:active { background: var(--bg); }
     <div class="pp active" id="pp-0">
       <div id="my-sales-list"></div>
       <button class="btn-pub" onclick="openAdd()">+ Nieuwe verkoop plaatsen</button>
+      <div id="mijn-extra"></div>
     </div>
     <div class="pp" id="pp-1">
       <div id="fav-list"></div>
@@ -5507,6 +5514,20 @@ var I18N = {
     'publish.type.buurt': 'Rommelroute: meerdere huizen',
     'publish.type.evenement': 'Evenement: kies een type',
     'publish.type.vindplek': 'Vindplek: kringloop, boer, minibieb…',
+    'mine.places_title': 'Mijn vindplekken',
+    'mine.places_empty': 'Ken je een kringloop, boerderijwinkel of minibieb? Zet hem op de kaart.',
+    'mine.places_add': '📍 Vindplek aanmelden',
+    'mine.stall_title': 'Mijn kraam',
+    'mine.stall_markets': '{n} komende markten',
+    'mine.stand.wacht': 'Wordt nagekeken',
+    'mine.stand.ok': 'Op de kaart',
+    'mine.stand.nee': 'Niet geplaatst',
+    'mine.soort.markt': 'Weekmarkt',
+    'mine.soort.winkel': 'Van de boer',
+    'mine.soort.automaat': 'Automaat',
+    'mine.soort.minibieb': 'Minibieb',
+    'mine.soort.weggeefkast': 'Weggeefkast',
+    'mine.soort.kringloop': 'Kringloop of tweedehands',
     'publish.event.subtype_label': 'WAT VOOR EVENEMENT?',
     'publish.btn_next': 'Volgende →',
     'publish.btn_publish': 'Publiceren 🎉',
@@ -6326,6 +6347,20 @@ var I18N = {
     'publish.type.buurt': 'Yard sale route: multiple houses',
     'publish.type.evenement': 'Event: pick a type',
     'publish.type.vindplek': 'Find spot: thrift store, farm shop, little library…',
+    'mine.places_title': 'My find spots',
+    'mine.places_empty': 'Know a thrift store, farm shop or little library? Put it on the map.',
+    'mine.places_add': '📍 Add a find spot',
+    'mine.stall_title': 'My stall',
+    'mine.stall_markets': '{n} upcoming markets',
+    'mine.stand.wacht': 'Being checked',
+    'mine.stand.ok': 'On the map',
+    'mine.stand.nee': 'Not placed',
+    'mine.soort.markt': 'Weekly market',
+    'mine.soort.winkel': 'Farm shop',
+    'mine.soort.automaat': 'Vending machine',
+    'mine.soort.minibieb': 'Little library',
+    'mine.soort.weggeefkast': 'Giveaway cupboard',
+    'mine.soort.kringloop': 'Thrift store',
     'publish.event.subtype_label': 'WHAT KIND OF EVENT?',
     'publish.btn_next': 'Next →',
     'publish.btn_publish': 'Publish 🎉',
@@ -7145,6 +7180,20 @@ var I18N = {
     'publish.type.buurt': 'Circuit brocante : plusieurs maisons',
     'publish.type.evenement': 'Événement : choisissez un type',
     'publish.type.vindplek': 'Lieu trouvaille : ressourcerie, ferme, boîte à livres…',
+    'mine.places_title': 'Mes lieux trouvailles',
+    'mine.places_empty': 'Vous connaissez une ressourcerie, une vente à la ferme ou une boîte à livres ? Ajoutez-la à la carte.',
+    'mine.places_add': '📍 Signaler un lieu',
+    'mine.stall_title': 'Mon stand',
+    'mine.stall_markets': '{n} marchés à venir',
+    'mine.stand.wacht': 'En cours de vérification',
+    'mine.stand.ok': 'Sur la carte',
+    'mine.stand.nee': 'Non publié',
+    'mine.soort.markt': 'Marché hebdomadaire',
+    'mine.soort.winkel': 'Vente à la ferme',
+    'mine.soort.automaat': 'Distributeur',
+    'mine.soort.minibieb': 'Boîte à livres',
+    'mine.soort.weggeefkast': 'Armoire de dons',
+    'mine.soort.kringloop': 'Ressourcerie',
     'publish.event.subtype_label': 'QUEL TYPE D\'ÉVÉNEMENT ?',
     'publish.btn_next': 'Suivant →',
     'publish.btn_publish': 'Publier 🎉',
@@ -7956,6 +8005,20 @@ var I18N = {
     'publish.type.buurt': 'Hofflohmarkt: mehrere Häuser',
     'publish.type.evenement': 'Veranstaltung: wähle einen Typ',
     'publish.type.vindplek': 'Fundort: Sozialkaufhaus, Hofladen, Bücherschrank…',
+    'mine.places_title': 'Meine Fundorte',
+    'mine.places_empty': 'Kennst du ein Sozialkaufhaus, einen Hofladen oder einen Bücherschrank? Setz ihn auf die Karte.',
+    'mine.places_add': '📍 Fundort melden',
+    'mine.stall_title': 'Mein Stand',
+    'mine.stall_markets': '{n} kommende Märkte',
+    'mine.stand.wacht': 'Wird geprüft',
+    'mine.stand.ok': 'Auf der Karte',
+    'mine.stand.nee': 'Nicht veröffentlicht',
+    'mine.soort.markt': 'Wochenmarkt',
+    'mine.soort.winkel': 'Hofladen',
+    'mine.soort.automaat': 'Automat',
+    'mine.soort.minibieb': 'Bücherschrank',
+    'mine.soort.weggeefkast': 'Verschenkschrank',
+    'mine.soort.kringloop': 'Sozialkaufhaus',
     'publish.event.subtype_label': 'WELCHE ART VON VERANSTALTUNG?',
     'publish.btn_next': 'Weiter →',
     'publish.btn_publish': 'Veröffentlichen 🎉',
@@ -8987,7 +9050,7 @@ function _renderMySalesNu() {
   if (sv) sv.textContent = display.length;
   if (sw) sw.textContent = _totaal.weergaven;
   if (si) si.textContent = _totaal.ik_ga;
-  if (!_mijnStatsGevraagd) { _mijnStatsGevraagd = true; laadMijnStats(); }
+  if (!_mijnStatsGevraagd) { _mijnStatsGevraagd = true; laadMijnStats(); laadMijnExtra(); }
 
   if (!display.length) {
     list.innerHTML = '<div class="empty-state"><div class="empty-icon">🏪</div>'
@@ -9193,6 +9256,57 @@ async function laadMijnStats() {
     if (!r2.error) _mijnRoutes = r2.data || [];
     _renderMySalesNu();
   } catch(e) { console.warn('mijn stats:', e); }
+}
+// ── Vindplekken en kraam in "Mijn" (zelfde overzicht als /account op de site) ──
+// mijn_plek_meldingen: vindplekken die je ingelogd aanmeldde (plek-meldingen-account.sql)
+// mijn_standhouder: je kraamprofiel met markten (standhouders.sql)
+// Web-app: "‹ yardigo.nl" onder het logo in plaats van de slogan.
+(function() {
+  var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (native) return;
+  function zet() { var a = document.getElementById('terug-site'); if (!a) return; a.hidden = false; document.body.classList.add('web-app'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', zet); else zet();
+})();
+function naarSite(pad) {
+  var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (native) window.open(YG_SITE + pad, '_blank'); else location.href = pad;
+}
+async function laadMijnExtra() {
+  var box = document.getElementById('mijn-extra');
+  if (!box || !sbClient || isGuest) return;
+  var plekken = [], kraam = null;
+  try { var a = await sbClient.rpc('mijn_plek_meldingen'); if (!a.error) plekken = a.data || []; } catch(e) {}
+  try { var b = await sbClient.rpc('mijn_standhouder'); if (!b.error) kraam = b.data || null; } catch(e) {}
+  var SOORT = { markt: i18n('mine.soort.markt','Weekmarkt'), winkel: i18n('mine.soort.winkel','Van de boer'), automaat: i18n('mine.soort.automaat','Automaat'), minibieb: i18n('mine.soort.minibieb','Minibieb'), weggeefkast: i18n('mine.soort.weggeefkast','Weggeefkast'), kringloop: i18n('mine.soort.kringloop','Kringloop of tweedehands') };
+  var STAND = { controleren: [i18n('mine.stand.wacht','Wordt nagekeken'), '#8A6A1E', '#FFF4DA'], actief: [i18n('mine.stand.ok','Op de kaart'), '#2F5A3D', '#E5F0E8'], afgewezen: [i18n('mine.stand.nee','Niet geplaatst'), '#8A3B2A', '#F8E6E1'], verborgen: [i18n('mine.stand.nee','Niet geplaatst'), '#8A3B2A', '#F8E6E1'] };
+  var h = '<div style="margin-top:22px">'
+    + '<div class="section-label">' + escapeHtml(i18n('mine.places_title', 'Mijn vindplekken')) + '</div>';
+  if (plekken.length) {
+    h += plekken.map(function(r) {
+      var st = STAND[r.status] || [r.status, 'var(--muted)', '#F1EDE6'];
+      var soort = SOORT[r.soort] || r.soort;
+      return '<div class="my-sale-card" style="display:flex;gap:10px;align-items:center">'
+        + '<div style="font-size:22px" aria-hidden="true">📍</div>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">' + escapeHtml(r.naam || soort) + '</div>'
+        + '<div style="font-size:11px;color:var(--muted)">' + escapeHtml((r.naam ? soort + ', ' : '') + (r.plaats || '')) + '</div></div>'
+        + '<span style="font-size:10px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap;color:' + st[1] + ';background:' + st[2] + '">' + escapeHtml(st[0]) + '</span>'
+        + '</div>';
+    }).join('');
+  } else {
+    h += '<div style="font-size:12px;color:var(--muted);margin:-2px 0 8px;line-height:1.5">' + escapeHtml(i18n('mine.places_empty', 'Ken je een kringloop, boerderijwinkel of minibieb? Zet hem op de kaart.')) + '</div>';
+  }
+  h += '<button class="empty-btn ghost" style="margin-top:4px" onclick="naarSite(\'/aanmelden#vindplek\')">' + escapeHtml(i18n('mine.places_add', '📍 Vindplek aanmelden')) + '</button>';
+  if (kraam) {
+    var markten = (kraam.markten || []).filter(function(m) { return !m.date_end || m.date_end >= new Date().toISOString().slice(0,10); });
+    h += '<div class="section-label" style="margin-top:22px">' + escapeHtml(i18n('mine.stall_title', 'Mijn kraam')) + '</div>'
+      + '<div class="my-sale-card" style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="naarSite(\'/mijn-kraam\')">'
+      + '<div style="font-size:22px" aria-hidden="true">🧺</div>'
+      + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">' + escapeHtml(kraam.naam || '') + '</div>'
+      + '<div style="font-size:11px;color:var(--muted)">' + escapeHtml(rtxt('mine.stall_markets', '{n} komende markten', { n: markten.length })) + '</div></div>'
+      + '<span style="color:var(--muted)" aria-hidden="true">›</span></div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
 }
 function mijnStatsVan(ids) {
   var t = { weergaven: 0, ik_ga: 0, favorieten: 0 };
@@ -9711,7 +9825,7 @@ async function doLogout() {
   if (sbClient) { try { await sbClient.auth.signOut(); } catch(e) {} }
   isGuest = true;
   currentUser = { name: '', email: '' };
-  _mijnStats = {}; _mijnRoutes = null; _mijnStatsGevraagd = false;
+  _mijnStats = {}; _mijnRoutes = null; _mijnStatsGevraagd = false; var _me = document.getElementById('mijn-extra'); if (_me) _me.innerHTML = '';
   localStorage.removeItem('yg-user'); localStorage.removeItem('yg-listings-cache');
   updateUserUI();
   if (map) renderMarkers();
