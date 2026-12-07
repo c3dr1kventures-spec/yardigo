@@ -182,7 +182,7 @@
     'home.garTxt': 'Bij een garagesale verkoopt één huishouden vanaf de oprit, of een hele buurt tegelijk op een rommelroute.',
     'home.garNone': 'Nog geen garagesales in de buurt. Ken je er een, of houd je er zelf een?',
     'home.garPost': 'Garagesale aanmelden', 'home.garPostTxt': 'Gratis. Zet er foto\'s van je spullen bij, dan weten kopers wat ze kunnen verwachten.',
-    'home.allGar': 'Alle garagesales', 'home.plekTitle': 'Ken je een vaste plek die nog niet op de kaart staat?', 'home.plekTxt': 'Een kringloopwinkel, weekmarkt, boerderijwinkel, minibieb of oliebollenkraam: meld hem gratis aan. Wij kijken hem na en zetten hem op de kaart.', 'nav.plekPost': 'Vaste plek aanmelden', 'home.marketPost': 'Markt aanmelden',
+    'home.allGar': 'Alle garagesales', 'home.plekTitle': 'Ken je een vindplek die nog niet op de kaart staat?', 'home.plekTxt': 'Een kringloopwinkel, weekmarkt, boerderijwinkel, minibieb of oliebollenkraam: meld hem gratis aan. Wij kijken hem na en zetten hem op de kaart.', 'nav.plekPost': 'Vindplek aanmelden', 'home.marketPost': 'Markt aanmelden',
     'home.photos': '{n} foto\'s', 'home.poster': 'Affiche van {t}', 'img.enlarge': 'Affiche groot bekijken', 'img.close': 'Sluiten', 'home.byType': 'Garagesales eerst'
   });
   Object.assign(T.en, {

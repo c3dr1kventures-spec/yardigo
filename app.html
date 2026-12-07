@@ -3815,6 +3815,7 @@ body.dark .bv-addr-row:active { background: var(--bg); }
           <div class="type-opt active" id="to-particulier" onclick="selType('particulier')">🏠 <span data-i18n="publish.type.particulier">Opritverkoop: eigen spullen</span></div>
           <div class="type-opt" id="to-buurt" onclick="selType('buurt')">🏘️ <span data-i18n="publish.type.buurt">Rommelroute: meerdere huizen</span></div>
           <div class="type-opt" id="to-evenement" onclick="selType('evenement')">🎪 <span data-i18n="publish.type.evenement">Evenement: kies een type</span></div>
+          <div class="type-opt" id="to-vindplek" onclick="naarVindplek()" role="link">📍 <span data-i18n="publish.type.vindplek">Vindplek: kringloop, boer, minibieb…</span> <span aria-hidden="true" style="margin-left:auto;color:var(--muted)">↗</span></div>
         </div>
         <!-- Evenement subtype dropdown -->
         <div id="evenement-subtype-wrap" style="display:none;margin-top:14px">
@@ -5505,6 +5506,7 @@ var I18N = {
     'publish.type.particulier': 'Opritverkoop: eigen spullen',
     'publish.type.buurt': 'Rommelroute: meerdere huizen',
     'publish.type.evenement': 'Evenement: kies een type',
+    'publish.type.vindplek': 'Vindplek: kringloop, boer, minibieb…',
     'publish.event.subtype_label': 'WAT VOOR EVENEMENT?',
     'publish.btn_next': 'Volgende →',
     'publish.btn_publish': 'Publiceren 🎉',
@@ -6323,6 +6325,7 @@ var I18N = {
     'publish.type.particulier': 'Driveway sale: your own items',
     'publish.type.buurt': 'Yard sale route: multiple houses',
     'publish.type.evenement': 'Event: pick a type',
+    'publish.type.vindplek': 'Find spot: thrift store, farm shop, little library…',
     'publish.event.subtype_label': 'WHAT KIND OF EVENT?',
     'publish.btn_next': 'Next →',
     'publish.btn_publish': 'Publish 🎉',
@@ -7141,6 +7144,7 @@ var I18N = {
     'publish.type.particulier': 'Vente sur allée : vos propres objets',
     'publish.type.buurt': 'Circuit brocante : plusieurs maisons',
     'publish.type.evenement': 'Événement : choisissez un type',
+    'publish.type.vindplek': 'Lieu trouvaille : ressourcerie, ferme, boîte à livres…',
     'publish.event.subtype_label': 'QUEL TYPE D\'ÉVÉNEMENT ?',
     'publish.btn_next': 'Suivant →',
     'publish.btn_publish': 'Publier 🎉',
@@ -7951,6 +7955,7 @@ var I18N = {
     'publish.type.particulier': 'Garagenverkauf: deine eigenen Sachen',
     'publish.type.buurt': 'Hofflohmarkt: mehrere Häuser',
     'publish.type.evenement': 'Veranstaltung: wähle einen Typ',
+    'publish.type.vindplek': 'Fundort: Sozialkaufhaus, Hofladen, Bücherschrank…',
     'publish.event.subtype_label': 'WELCHE ART VON VERANSTALTUNG?',
     'publish.btn_next': 'Weiter →',
     'publish.btn_publish': 'Veröffentlichen 🎉',
@@ -14111,6 +14116,14 @@ function selType(t) {
   if (t === 'buurt' && buurtAdressen.length === 0) {
     addBuurtAdres();
   }
+}
+// Vindplek (kringloopwinkel, boer, minibieb, weggeefkast…): altijd open, geen
+// verkoop op een datum. Aanmelden gaat via het formulier op de website.
+function naarVindplek() {
+  closeAdd();
+  var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (native) window.open('https://www.yardigo.nl/plek-aanmelden', '_blank');
+  else location.href = '/plek-aanmelden';
 }
 function toggleEventAnders(val) {
   var w = document.getElementById('evenement-anders-wrap');
