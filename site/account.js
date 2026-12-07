@@ -104,6 +104,25 @@
       var naam = (u.user_metadata && u.user_metadata.display_name) || u.email;
       $('acc-naam').textContent = naam;
       $('acc-mail').textContent = u.email;
+      plekken();
+    }
+    // Vindplekken die je ingelogd aanmeldde (/aanmelden), met de stand van de controle.
+    function plekken() {
+      var SOORT = { markt: 'Weekmarkt', winkel: 'Van de boer', automaat: 'Automaat', minibieb: 'Minibieb', weggeefkast: 'Weggeefkast', kringloop: 'Kringloop of tweedehands' };
+      var STAND = { controleren: ['Wordt nagekeken', 'wacht'], actief: ['Op de kaart', 'ok'], afgewezen: ['Niet geplaatst', 'nee'], verborgen: ['Niet geplaatst', 'nee'] };
+      rpc('mijn_plek_meldingen').then(function (rijen) {
+        if (!rijen || !rijen.length) return;
+        var ul = $('acc-plekken-lijst'); ul.textContent = '';
+        rijen.forEach(function (r) {
+          var li = document.createElement('li'), st = STAND[r.status] || [r.status, 'wacht'];
+          var naam = document.createElement('strong'); naam.textContent = r.naam || SOORT[r.soort] || r.soort;
+          var sub = document.createElement('small'); sub.textContent = (r.naam ? (SOORT[r.soort] || r.soort) + ', ' : '') + r.plaats;
+          var lab = document.createElement('span'); lab.className = 'acc-stand acc-stand--' + st[1]; lab.textContent = st[0];
+          var tekst = document.createElement('span'); tekst.appendChild(naam); tekst.appendChild(sub);
+          li.appendChild(tekst); li.appendChild(lab); ul.appendChild(li);
+        });
+        $('acc-plekken').hidden = false;
+      }).catch(function () {});
     }
     $('tab-login').addEventListener('click', function () { tab('login'); });
     $('tab-nieuw').addEventListener('click', function () { tab('nieuw'); });

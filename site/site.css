@@ -447,6 +447,8 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-org__txt { display: grid; gap: 12px; padding-bottom: 36px; }
 .yg-org .yg-h2 { color: #FFFFFF; }
 .yg-org__btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.yg-org__alles { margin: 0; font-size: 15px; color: #FFFFFF; }
+.yg-org__alles a { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .yg-org__cedrik { display: none; width: 220px; height: auto; margin-left: auto; margin-bottom: -4px; }
 @media (min-width: 760px) { .yg-org__cedrik { display: block; } }
 
@@ -852,6 +854,15 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-tegel:hover { border-color: var(--yg-forest); }
 .ygf-tegel strong { display: block; font-size: 17px; margin: 0 0 4px; }
 .ygf-tegel small { color: var(--yg-muted); font-size: 14px; }
+.acc-plekken { margin: 0 0 22px; }
+.acc-plekken__lijst { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.acc-plekken__lijst li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
+.acc-plekken__lijst li > span:first-child { flex: 1 1 auto; min-width: 0; }
+.acc-plekken__lijst strong { display: block; font-size: 15px; }
+.acc-plekken__lijst small { color: var(--yg-muted); font-size: 13px; }
+.acc-stand { flex: none; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #F3EFE4; color: #6B5A2E; }
+.acc-stand--ok { background: #EAF5EE; color: #1F4A2D; }
+.acc-stand--nee { background: #FBEEEE; color: #7A2222; }
 .ygf-voordelen { margin: 0 0 20px; padding-left: 20px; display: grid; gap: 8px; }
 .ygf-uitklap > summary { cursor: pointer; list-style: none; }
 .ygf-uitklap > summary::-webkit-details-marker { display: none; }

@@ -914,7 +914,7 @@ function kringloopMeldHtml(plaats) {
       <div class="yg-plekmeld__txt">
         <h2 class="yg-h2">Mis je een kringloopwinkel${plaats ? ' in ' + esc(plaats) : ''}?</h2>
         <p>Ken je een kringloop-, tweedehands- of vintagewinkel die hier niet tussen staat? Meld hem gratis aan. Wij kijken hem na en zetten hem op de kaart.</p>
-        <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="yg-btn yg-btn--outline" href="/plek-aanmelden?soort=kringloop">Kringloopwinkel aanmelden</a><a class="yg-btn yg-btn--outline" href="/plek-aanmelden">Andere vaste plek</a></p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="yg-btn yg-btn--outline" href="/plek-aanmelden?soort=kringloop">Kringloopwinkel aanmelden</a><a class="yg-btn yg-btn--outline" href="/plek-aanmelden">Andere vindplek</a></p>
       </div>
     </div></section>`;
 }

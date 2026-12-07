@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Plek aanmelden | YardiGo</title>
-<meta name="description" content="Zet een weekmarkt, boerderijwinkel, automaat, minibieb, weggeefkastje of kringloopwinkel gratis op de YardiGo-kaart.">
-<link rel="canonical" href="https://www.yardigo.nl/plek-aanmelden">
+<title>Aanmelden: verkoop, markt of vindplek | YardiGo</title>
+<meta name="description" content="Zet je garagesale, rommelroute, rommelmarkt, beurs of vindplek gratis op de YardiGo-kaart. Kies wat je wilt aanmelden, dan helpen we je verder.">
+<link rel="canonical" href="https://www.yardigo.nl/aanmelden">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://www.yardigo.nl/plek-aanmelden">
-<meta property="og:title" content="Mis je een plek op de kaart? Meld hem gratis aan">
-<meta property="og:description" content="Weekmarkt, boerderijwinkel, minibieb of kringloopwinkel: meld hem aan en wij zetten hem op de YardiGo-kaart.">
+<meta property="og:url" content="https://www.yardigo.nl/aanmelden">
+<meta property="og:title" content="Zet het gratis op de YardiGo-kaart">
+<meta property="og:description" content="Garagesale, rommelroute, rommelmarkt, beurs of vindplek: kies wat je wilt aanmelden.">
 <meta property="og:image" content="https://www.yardigo.nl/og-image.png">
 <meta property="og:site_name" content="YardiGo">
 <meta property="og:locale" content="nl_NL">
@@ -57,6 +57,22 @@
   .pm-tegel small { display: block; padding: 0 12px 12px; font-size: 13px; color: #525C56; line-height: 1.35; }
   .pm-kies-kop { font-size: 19px; margin: 0 0 12px; }
   .pm-terug { background: none; border: 0; padding: 0; margin: 0 0 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--yg-forest, #3A6B4A); cursor: pointer; text-decoration: underline; }
+  .pm-wrap--breed { max-width: 860px; }
+  .pm-groep { margin: 0 0 30px; }
+  .pm-groep__kop { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 4px; }
+  .pm-groep__kop h2 { font-size: 19px; margin: 0; }
+  .pm-groep__uit { margin: 0 0 12px; font-size: 14px; color: #525C56; }
+  .pm-tegel--sale small { padding-bottom: 8px; }
+  .pm-tegel__actie { display: block; margin: auto 12px 12px; font-size: 13px; font-weight: 700; color: var(--yg-forest, #3A6B4A); }
+  .pm-account { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin: 0 0 22px; border-radius: 12px; background: var(--yg-land, #EEF3EC); font-size: 14px; }
+  .pm-account a { color: var(--yg-forest, #3A6B4A); font-weight: 700; }
+  .pm-account__wie { flex: 1 1 auto; }
+  .pm-kraam { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid #E3E8E0; border-radius: 14px; background: #FFFFFF; color: inherit; text-decoration: none; }
+  .pm-kraam:hover { border-color: var(--yg-forest, #3A6B4A); }
+  .pm-kraam:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 2px; }
+  .pm-kraam strong { display: block; font-size: 15px; }
+  .pm-kraam strong + span { display: block; font-size: 13px; color: #525C56; }
+  .pm-kraam__pijl { margin-left: auto; font-size: 24px; line-height: 1; color: var(--yg-forest, #3A6B4A); }
   .pm-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
@@ -75,14 +91,32 @@
   </div>
 </header>
 
-<main class="pm-wrap">
-  <h1 data-pm="kop">Mis je een plek op de kaart?</h1>
-  <p class="pm-lede" data-pm="lede">Meld hem gratis aan. We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart.</p>
+<main class="pm-wrap pm-wrap--breed">
+  <h1 data-pm="kop">Wat wil je op de kaart zetten?</h1>
+  <p class="pm-lede" data-pm="lede">Aanmelden is gratis. Kies hieronder wat je hebt, dan helpen we je verder.</p>
+
+  <p class="pm-account" id="account" hidden>
+    <span class="pm-account__wie" id="account-wie"></span>
+    <a href="/account" id="account-link"></a>
+  </p>
+
+  <section class="pm-groep" id="datum" aria-labelledby="datum-kop">
+    <div class="pm-groep__kop"><h2 id="datum-kop" data-pm="datumKop">Een verkoop of markt</h2></div>
+    <p class="pm-groep__uit" data-pm="datumUit">Op één of een paar dagen. Je vult het in en ziet meteen hoe het eruitziet; pas bij plaatsen maak je een gratis account.</p>
+    <div class="pm-tegels">
+      <a class="pm-tegel pm-tegel--sale" data-app="particulier" href="/app?plaatsen=particulier"><img src="/site/img/sfeer/oprit.svg" alt="" width="800" height="600"><strong data-pm="t_oprit">Garagesale</strong><small data-pm="opritUit">Je eigen spullen, vanaf de oprit of uit de garage</small><span class="pm-tegel__actie" data-pm="actieVul">Invullen ›</span></a>
+      <a class="pm-tegel pm-tegel--sale" data-app="buurt" href="/app?plaatsen=buurt"><img src="/site/img/sfeer/route.svg" alt="" width="800" height="600"><strong data-pm="t_route">Rommelroute</strong><small data-pm="routeUit">Met de straat of het dorp; buren melden zich zelf aan</small><span class="pm-tegel__actie" data-pm="actieVul">Invullen ›</span></a>
+      <a class="pm-tegel pm-tegel--sale" data-app="evenement" data-type="Rommelmarkt" href="/app?plaatsen=evenement&amp;type=Rommelmarkt"><img src="/site/img/sfeer/markt.svg" alt="" width="800" height="600"><strong data-pm="t_rommelmarkt">Rommelmarkt</strong><small data-pm="rommelmarktUit">Rommel-, vlooien- of kofferbakmarkt, braderie</small><span class="pm-tegel__actie" data-pm="actieVul">Invullen ›</span></a>
+      <a class="pm-tegel pm-tegel--sale" data-app="evenement" data-type="beurs" href="/app?plaatsen=evenement&amp;type=beurs"><img src="/site/img/sfeer/beurs.svg" alt="" width="800" height="600"><strong data-pm="t_beurs">Beurs</strong><small data-pm="beursUit">Verzamel-, platen-, speelgoed- of kinderbeurs</small><span class="pm-tegel__actie" data-pm="actieVul">Invullen ›</span></a>
+    </div>
+  </section>
+
+  <section class="pm-groep" id="vindplek" aria-labelledby="vindplek-kop">
+    <div class="pm-groep__kop"><h2 id="vindplek-kop" data-pm="vindplekKop">Een vindplek</h2></div>
+    <p class="pm-groep__uit" data-pm="vindplekUit">Een plek die er altijd is, met vaste openingstijden. Een account is niet nodig; we kijken je melding na en zetten hem meestal binnen een paar dagen op de kaart.</p>
 
   <p id="melding" class="pm-melding" role="status" hidden></p>
-
-  <section id="kies" aria-labelledby="kies-kop" hidden>
-    <h2 class="pm-kies-kop" id="kies-kop" data-pm="kiesKop">Wat wil je aanmelden?</h2>
+  <div id="kies" hidden>
     <div class="pm-tegels">
       <button type="button" class="pm-tegel" data-soort="kringloop"><img src="/site/img/sfeer/plek-kringloop.svg" alt="" width="800" height="600"><strong data-pm="t_kringloop"></strong><small data-pm="kringloopUit"></small></button>
       <button type="button" class="pm-tegel" data-soort="vintage"><img src="/site/img/sfeer/plek-vintage.svg" alt="" width="800" height="600"><strong data-pm="t_vintage"></strong><small data-pm="vintageUit"></small></button>
@@ -93,7 +127,7 @@
       <button type="button" class="pm-tegel" data-soort="weggeefkast"><img src="/site/img/sfeer/plek-weggeefkast.svg" alt="" width="800" height="600"><strong data-pm="t_weggeefkast"></strong><small data-pm="weggeefkastUit"></small></button>
       <a class="pm-tegel" href="/oliebollen/aanmelden"><img src="/site/img/sfeer/plek-oliebollen.svg" alt="" width="800" height="600"><strong data-pm="t_kraam"></strong><small data-pm="kraamUit"></small></a>
     </div>
-  </section>
+  </div>
 
   <form id="form" class="pm-card" novalidate>
     <button type="button" class="pm-terug" id="terug" data-pm="terug">‹ Andere keuze</button>
@@ -126,8 +160,17 @@
     <p class="pm-klein" style="margin:12px 0 0" data-pm="privacy">Je gegevens gebruiken we alleen voor de kaart en om contact op te nemen over je melding. Je e-mailadres en opmerking komen niet op de site.</p>
   </form>
 
-  <p class="pm-klein" data-pm="anders">Heb je een garagesale, rommelroute of rommelmarkt?</p>
-  <p class="pm-klein"><a href="/organisatoren" data-pm="andersLink">Zet je verkoop op de kaart</a> · <a href="/oliebollen/aanmelden" data-pm="oliebollen">Oliebollenkraam aanmelden</a></p>
+  </section>
+
+  <section class="pm-groep" aria-labelledby="kraam-kop">
+    <div class="pm-groep__kop"><h2 id="kraam-kop" data-pm="kraamKop">Sta je met een kraam op markten?</h2></div>
+    <a class="pm-kraam" href="/mijn-kraam">
+      <span><strong data-pm="kraamTitel">Maak je kraampagina</strong><span data-pm="kraamTekst">Laat zien op welke markten je staat. Hiervoor log je in met je YardiGo-account.</span></span>
+      <span class="pm-kraam__pijl" aria-hidden="true">›</span>
+    </a>
+  </section>
+
+  <p class="pm-klein"><span data-pm="meerInfo">Meer uitleg voor organisatoren:</span> <a href="/organisatoren" data-pm="meerLink">zo werkt het</a></p>
 </main>
 
 <script>
@@ -142,7 +185,7 @@
   var T = {
     nl: {
       kiesKop: 'Wat wil je aanmelden?', terug: '‹ Andere keuze', vintage: 'Tweedehands of vintage', t_kringloop: 'Kringloopwinkel', kringloopUit: 'Kringloop, ressourcerie of goede-doelenwinkel', t_vintage: 'Tweedehands of vintage', vintageUit: 'Vintage, antiek, brocante of tweedehandskleding', t_markt: 'Weekmarkt', marktUit: 'Elke week op dezelfde dag', t_winkel: 'Van de boer', winkelUit: 'Boerderijwinkel of verkoop aan huis', t_automaat: 'Automaat', automaatUit: 'Eieren, zuivel of groente uit de automaat', t_minibieb: 'Minibieb', minibiebUit: 'Boekenkastje: neem een boek, breng een boek', t_weggeefkast: 'Weggeefkast', weggeefkastUit: 'Spullen die je gratis mag meenemen', t_kraam: 'Oliebollenkraam', kraamUit: 'Kraam in de winter, met standplaats en data',
-      kop: 'Mis je een plek op de kaart?', lede: 'Meld hem gratis aan. We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart.',
+      kop: 'Wat wil je op de kaart zetten?', lede: 'Aanmelden is gratis. Kies hieronder wat je hebt, dan helpen we je verder.', datumKop: 'Een verkoop of markt', datumUit: 'Op één of een paar dagen. Je vult het in en ziet meteen hoe het eruitziet; pas bij plaatsen maak je een gratis account.', t_oprit: 'Garagesale', opritUit: 'Je eigen spullen, vanaf de oprit of uit de garage', t_route: 'Rommelroute', routeUit: 'Met de straat of het dorp; buren melden zich zelf aan', t_rommelmarkt: 'Rommelmarkt', rommelmarktUit: 'Rommel-, vlooien- of kofferbakmarkt, braderie', t_beurs: 'Beurs', beursUit: 'Verzamel-, platen-, speelgoed- of kinderbeurs', actieVul: 'Invullen ›', vindplekKop: 'Een vindplek', vindplekUit: 'Een plek die er altijd is, met vaste openingstijden. Een account is niet nodig; we kijken je melding na en zetten hem meestal binnen een paar dagen op de kaart.', kraamKop: 'Sta je met een kraam op markten?', kraamTitel: 'Maak je kraampagina', kraamTekst: 'Laat zien op welke markten je staat. Hiervoor log je in met je YardiGo-account.', meerInfo: 'Meer uitleg voor organisatoren:', meerLink: 'zo werkt het', ingelogd: 'Ingelogd als {n}. Wat je aanmeldt, komt onder je account.', mijnAccount: 'Mijn account', nietIngelogd: 'Heb je al een account? Log in, dan komt alles wat je aanmeldt bij elkaar.', inloggen: 'Inloggen', dankAccount: 'Dank je! We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart. Je ziet hem onder Mijn account.',
       soort: 'Wat voor plek is het? *', kringloop: 'Kringloopwinkel', naam: 'Naam', naamUitleg: '(als die er is)', adres: 'Straat en huisnummer *', plaats: 'Plaats *',
       land: 'Land', nl: 'Nederland', be: 'België', de: 'Duitsland', tijden: 'Openingstijden', marktdag: 'Marktdag en tijden', tijdenVb: 'ma-za 9:00-18:00', marktVb: 'zaterdag 9:00-13:00',
       website: 'Website of Facebook-pagina', email: 'Je e-mailadres *', emailUitleg: '(alleen voor vragen over je melding, komt niet op de site)',
@@ -151,11 +194,11 @@
       anders: 'Heb je een garagesale, rommelroute of rommelmarkt?', andersLink: 'Zet je verkoop op de kaart', oliebollen: 'Oliebollenkraam aanmelden',
       kiesSoort: 'Kies wat voor plek het is.', vulAdres: 'Vul straat en huisnummer in.', vulPlaats: 'Vul de plaats in.', vulEmail: 'Vul een geldig e-mailadres in.',
       dank: 'Dank je! We kijken je melding na en zetten de plek meestal binnen een paar dagen op de kaart.', mislukt: 'Dat lukte niet: {f}.', geenVerbinding: 'Geen verbinding. Probeer het nog eens.',
-      onbekend: 'onbekende fout', titel: 'Plek aanmelden'
+      onbekend: 'onbekende fout', titel: 'Aanmelden'
     },
     en: {
       kiesKop: 'What would you like to add?', terug: '‹ Choose something else', vintage: 'Second-hand or vintage', t_kringloop: 'Thrift store', kringloopUit: 'Thrift store, charity shop or reuse centre', t_vintage: 'Second-hand or vintage', vintageUit: 'Vintage, antiques, brocante or second-hand clothing', t_markt: 'Weekly market', marktUit: 'Same day every week', t_winkel: 'Farm shop', winkelUit: 'Farm shop or sales at the farm gate', t_automaat: 'Vending machine', automaatUit: 'Eggs, dairy or vegetables from a machine', t_minibieb: 'Little free library', minibiebUit: 'Take a book, leave a book', t_weggeefkast: 'Give-away box', weggeefkastUit: 'Things you can take for free', t_kraam: 'Oliebollen stall', kraamUit: 'Winter stall, with pitch and dates',
-      kop: 'Missing a place on the map?', lede: 'Add it for free. We check your submission and usually put the place on the map within a few days.',
+      kop: 'What would you like to put on the map?', lede: 'It is free. Pick what you have and we will help you from there.', datumKop: 'A sale or market', datumUit: 'On one or a few days. Fill it in and see how it looks; you only create a free account when you publish.', t_oprit: 'Garage sale', opritUit: 'Your own things, from the driveway or garage', t_route: 'Yard sale route', routeUit: 'With the street or village; neighbours sign up themselves', t_rommelmarkt: 'Flea market', rommelmarktUit: 'Flea market, car boot sale or street fair', t_beurs: 'Fair', beursUit: 'Collectors, records, toys or kids fair', actieVul: 'Fill in ›', vindplekKop: 'A find spot', vindplekUit: 'A place that is always there, with regular opening hours. No account needed; we check your submission and usually add it within a few days.', kraamKop: 'Do you run a market stall?', kraamTitel: 'Create your stall page', kraamTekst: 'Show which markets you are at. You log in with your YardiGo account.', meerInfo: 'More for organisers:', meerLink: 'how it works', ingelogd: 'Logged in as {n}. Everything you add is linked to your account.', mijnAccount: 'My account', nietIngelogd: 'Already have an account? Log in to keep everything you add together.', inloggen: 'Log in', dankAccount: 'Thank you! We check your submission and usually put the place on the map within a few days. You can see it under My account.',
       soort: 'What kind of place is it? *', kringloop: 'Thrift store', naam: 'Name', naamUitleg: '(if it has one)', adres: 'Street and number *', plaats: 'Town *',
       land: 'Country', nl: 'Netherlands', be: 'Belgium', de: 'Germany', tijden: 'Opening hours', marktdag: 'Market day and hours', tijdenVb: 'Mon-Sat 9:00-18:00', marktVb: 'Saturday 9:00-13:00',
       website: 'Website or Facebook page', email: 'Your email address *', emailUitleg: '(only for questions about your submission, never shown on the site)',
@@ -164,11 +207,11 @@
       anders: 'Running a garage sale, yard sale route or flea market?', andersLink: 'Put your sale on the map', oliebollen: 'Add an oliebollen stall',
       kiesSoort: 'Choose what kind of place it is.', vulAdres: 'Enter the street and number.', vulPlaats: 'Enter the town.', vulEmail: 'Enter a valid email address.',
       dank: 'Thank you! We check your submission and usually put the place on the map within a few days.', mislukt: 'That did not work: {f}.', geenVerbinding: 'No connection. Please try again.',
-      onbekend: 'unknown error', titel: 'Add a place'
+      onbekend: 'unknown error', titel: 'Add to the map'
     },
     fr: {
       kiesKop: 'Que souhaitez-vous signaler ?', terug: '‹ Autre choix', vintage: 'Seconde main ou vintage', t_kringloop: 'Ressourcerie', kringloopUit: 'Ressourcerie, recyclerie ou boutique solidaire', t_vintage: 'Seconde main ou vintage', vintageUit: 'Vintage, antiquités, brocante ou vêtements de seconde main', t_markt: 'Marché hebdomadaire', marktUit: 'Chaque semaine le même jour', t_winkel: 'À la ferme', winkelUit: 'Magasin à la ferme ou vente directe', t_automaat: 'Distributeur', automaatUit: 'Œufs, produits laitiers ou légumes en distributeur', t_minibieb: 'Boîte à livres', minibiebUit: 'Prenez un livre, déposez un livre', t_weggeefkast: 'Boîte à dons', weggeefkastUit: 'Des objets à emporter gratuitement', t_kraam: 'Stand d’oliebollen', kraamUit: 'Stand d’hiver, avec emplacement et dates',
-      kop: 'Il manque un lieu sur la carte ?', lede: 'Signalez-le gratuitement. Nous vérifions votre signalement et ajoutons le lieu à la carte, en général en quelques jours.',
+      kop: 'Que voulez-vous mettre sur la carte ?', lede: 'C’est gratuit. Choisissez ci-dessous, nous vous guidons ensuite.', datumKop: 'Une vente ou un marché', datumUit: 'Sur un ou quelques jours. Remplissez et voyez le résultat ; le compte gratuit ne se crée qu’à la publication.', t_oprit: 'Vente de garage', opritUit: 'Vos propres affaires, devant chez vous', t_route: 'Parcours de brocante', routeUit: 'Avec la rue ou le village ; les voisins s’inscrivent eux-mêmes', t_rommelmarkt: 'Brocante', rommelmarktUit: 'Brocante, marché aux puces, vide-grenier', t_beurs: 'Bourse', beursUit: 'Bourse aux collections, disques, jouets ou enfants', actieVul: 'Remplir ›', vindplekKop: 'Un lieu trouvaille', vindplekUit: 'Un lieu toujours là, avec des horaires fixes. Pas besoin de compte ; nous vérifions et l’ajoutons en général en quelques jours.', kraamKop: 'Vous tenez un stand sur les marchés ?', kraamTitel: 'Créez la page de votre stand', kraamTekst: 'Montrez sur quels marchés vous êtes. Connexion avec votre compte YardiGo.', meerInfo: 'Plus d’infos pour les organisateurs :', meerLink: 'comment ça marche', ingelogd: 'Connecté en tant que {n}. Tout ce que vous ajoutez est lié à votre compte.', mijnAccount: 'Mon compte', nietIngelogd: 'Déjà un compte ? Connectez-vous pour tout retrouver au même endroit.', inloggen: 'Se connecter', dankAccount: 'Merci ! Nous vérifions votre signalement et ajoutons le lieu à la carte, en général en quelques jours. Vous le voyez sous Mon compte.',
       soort: 'Quel type de lieu ? *', kringloop: 'Ressourcerie', naam: 'Nom', naamUitleg: '(s’il en a un)', adres: 'Rue et numéro *', plaats: 'Localité *',
       land: 'Pays', nl: 'Pays-Bas', be: 'Belgique', de: 'Allemagne', tijden: 'Heures d’ouverture', marktdag: 'Jour et heures du marché', tijdenVb: 'lun-sam 9h00-18h00', marktVb: 'samedi 9h00-13h00',
       website: 'Site web ou page Facebook', email: 'Votre adresse e-mail *', emailUitleg: '(uniquement pour vous contacter, jamais affichée sur le site)',
@@ -177,11 +220,11 @@
       anders: 'Vous organisez une vente de garage, un parcours de brocante ou une brocante ?', andersLink: 'Mettez votre vente sur la carte', oliebollen: 'Inscrire un stand d’oliebollen',
       kiesSoort: 'Choisissez le type de lieu.', vulAdres: 'Indiquez la rue et le numéro.', vulPlaats: 'Indiquez la localité.', vulEmail: 'Indiquez une adresse e-mail valide.',
       dank: 'Merci ! Nous vérifions votre signalement et ajoutons le lieu à la carte, en général en quelques jours.', mislukt: 'Cela n’a pas fonctionné : {f}.', geenVerbinding: 'Pas de connexion. Réessayez.',
-      onbekend: 'erreur inconnue', titel: 'Signaler un lieu'
+      onbekend: 'erreur inconnue', titel: 'Ajouter à la carte'
     },
     de: {
       kiesKop: 'Was möchtest du melden?', terug: '‹ Andere Auswahl', vintage: 'Secondhand oder Vintage', t_kringloop: 'Gebrauchtwarenhaus', kringloopUit: 'Sozialkaufhaus, Gebrauchtwarenhaus oder Charity-Laden', t_vintage: 'Secondhand oder Vintage', vintageUit: 'Vintage, Antiquitäten, Trödel oder Secondhand-Kleidung', t_markt: 'Wochenmarkt', marktUit: 'Jede Woche am selben Tag', t_winkel: 'Vom Hof', winkelUit: 'Hofladen oder Verkauf ab Hof', t_automaat: 'Automat', automaatUit: 'Eier, Milch oder Gemüse aus dem Automaten', t_minibieb: 'Bücherschrank', minibiebUit: 'Nimm ein Buch, bring ein Buch', t_weggeefkast: 'Verschenkschrank', weggeefkastUit: 'Dinge zum kostenlosen Mitnehmen', t_kraam: 'Oliebollen-Stand', kraamUit: 'Winterstand, mit Standort und Daten',
-      kop: 'Fehlt ein Ort auf der Karte?', lede: 'Melde ihn kostenlos. Wir prüfen deine Meldung und setzen den Ort meist innerhalb weniger Tage auf die Karte.',
+      kop: 'Was möchtest du auf die Karte setzen?', lede: 'Es ist kostenlos. Wähle unten aus, dann helfen wir dir weiter.', datumKop: 'Ein Verkauf oder Markt', datumUit: 'An einem oder wenigen Tagen. Du füllst es aus und siehst sofort das Ergebnis; ein kostenloses Konto brauchst du erst beim Veröffentlichen.', t_oprit: 'Garagenflohmarkt', opritUit: 'Deine eigenen Sachen, von der Einfahrt oder aus der Garage', t_route: 'Flohmarktroute', routeUit: 'Mit der Straße oder dem Dorf; Nachbarn melden sich selbst an', t_rommelmarkt: 'Flohmarkt', rommelmarktUit: 'Flohmarkt, Trödelmarkt oder Kofferraumflohmarkt', t_beurs: 'Börse', beursUit: 'Sammler-, Schallplatten-, Spielzeug- oder Kinderbörse', actieVul: 'Ausfüllen ›', vindplekKop: 'Ein Fundort', vindplekUit: 'Ein Ort, den es immer gibt, mit festen Öffnungszeiten. Kein Konto nötig; wir prüfen deine Meldung und setzen ihn meist innerhalb weniger Tage auf die Karte.', kraamKop: 'Stehst du mit einem Stand auf Märkten?', kraamTitel: 'Erstelle deine Standseite', kraamTekst: 'Zeig, auf welchen Märkten du stehst. Dafür meldest du dich mit deinem YardiGo-Konto an.', meerInfo: 'Mehr für Veranstalter:', meerLink: 'so funktioniert es', ingelogd: 'Angemeldet als {n}. Alles, was du meldest, gehört zu deinem Konto.', mijnAccount: 'Mein Konto', nietIngelogd: 'Schon ein Konto? Melde dich an, dann bleibt alles zusammen.', inloggen: 'Anmelden', dankAccount: 'Danke! Wir prüfen deine Meldung und setzen den Ort meist innerhalb weniger Tage auf die Karte. Du siehst ihn unter Mein Konto.',
       soort: 'Was für ein Ort ist es? *', kringloop: 'Gebrauchtwarenhaus', naam: 'Name', naamUitleg: '(falls vorhanden)', adres: 'Straße und Hausnummer *', plaats: 'Ort *',
       land: 'Land', nl: 'Niederlande', be: 'Belgien', de: 'Deutschland', tijden: 'Öffnungszeiten', marktdag: 'Markttag und Uhrzeit', tijdenVb: 'Mo-Sa 9:00-18:00', marktVb: 'Samstag 9:00-13:00',
       website: 'Website oder Facebook-Seite', email: 'Deine E-Mail-Adresse *', emailUitleg: '(nur für Rückfragen, erscheint nicht auf der Website)',
@@ -190,7 +233,7 @@
       anders: 'Du veranstaltest einen Garagenflohmarkt, eine Flohmarktroute oder einen Flohmarkt?', andersLink: 'Setz deinen Verkauf auf die Karte', oliebollen: 'Oliebollen-Stand anmelden',
       kiesSoort: 'Wähle, was für ein Ort es ist.', vulAdres: 'Gib Straße und Hausnummer ein.', vulPlaats: 'Gib den Ort ein.', vulEmail: 'Gib eine gültige E-Mail-Adresse ein.',
       dank: 'Danke! Wir prüfen deine Meldung und setzen den Ort meist innerhalb weniger Tage auf die Karte.', mislukt: 'Das hat nicht geklappt: {f}.', geenVerbinding: 'Keine Verbindung. Bitte versuche es noch einmal.',
-      onbekend: 'unbekannter Fehler', titel: 'Ort melden'
+      onbekend: 'unbekannter Fehler', titel: 'Auf die Karte setzen'
     }
   };
   function taal() { var l = window.YG && YG.taal; return T[l] ? l : 'nl'; }
@@ -232,10 +275,37 @@
     });
   });
   $('terug').addEventListener('click', function () { toonKeuze(true); $('kies').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  // Naar het vindplek-deel bij /plek-aanmelden (oude adres), #vindplek of ?soort=.
+  if (gekozen || location.hash === '#vindplek' || /^\/plek-aanmelden/.test(location.pathname)) {
+    setTimeout(function () { $('vindplek').scrollIntoView({ block: 'start' }); }, 60);
+  }
+
+  // Ingelogd? Zelfde sessie als /app en /account (localStorage van supabase-js).
+  // Dan komt een vindplek-melding onder het account en vullen we het e-mailadres in.
+  var sessie = null;
+  try {
+    var ruw = JSON.parse(localStorage.getItem('sb-fwehqudhwzcnkcuypuqw-auth-token') || 'null');
+    if (ruw && ruw.access_token && ruw.user && (!ruw.expires_at || ruw.expires_at * 1000 > Date.now() + 60000)) sessie = ruw;
+  } catch (e) { sessie = null; }
+  function toonAccount() {
+    var wie = $('account-wie'), link = $('account-link');
+    if (sessie) {
+      var naam = (sessie.user.user_metadata && sessie.user.user_metadata.display_name) || sessie.user.email || '';
+      wie.textContent = tt('ingelogd', { n: naam });
+      link.textContent = tt('mijnAccount'); link.href = '/account';
+      if (!$('email').value) $('email').value = sessie.user.email || '';
+    } else {
+      wie.textContent = tt('nietIngelogd');
+      link.textContent = tt('inloggen'); link.href = '/account?terug=' + encodeURIComponent('/aanmelden');
+    }
+    $('account').hidden = false;
+  }
+
   if (/\.be$/.test(location.hostname)) $('land').value = 'BE';
   else if (/\.de$/.test(location.hostname)) $('land').value = 'DE';
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vertaal); else vertaal();
+  function start() { vertaal(); toonAccount(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -245,14 +315,16 @@
     if (!$('plaats').value.trim()) { $('plaats').focus(); return melding(tt('vulPlaats'), false); }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) { $('email').focus(); return melding(tt('vulEmail'), false); }
     var knop = $('verstuur'); knop.disabled = true;
-    fetch(URL_ + 'plek_melden', { method: 'POST', headers: H, body: JSON.stringify({
+    var kop = H;
+    if (sessie) kop = { apikey: KEY, Authorization: 'Bearer ' + sessie.access_token, 'Content-Type': 'application/json' };
+    fetch(URL_ + 'plek_melden', { method: 'POST', headers: kop, body: JSON.stringify({
       p_soort: soort() === 'vintage' ? 'kringloop' : soort(), p_naam: $('naam').value, p_plaats: $('plaats').value, p_adres: $('adres').value, p_land: $('land').value,
       p_open: $('tijdenVeld').hidden ? '' : $('tijden').value, p_website: $('website').value, p_email: $('email').value, p_opmerking: (soort() === 'vintage' ? 'Tweedehands/vintage. ' : '') + $('opmerking').value
     }) }).then(function (r) { return r.json(); }).then(function (j) {
       knop.disabled = false;
       if (!j || !j.ok) return melding(tt('mislukt', { f: (j && (j.fout || j.message)) || tt('onbekend') }), false);
       $('form').hidden = true;
-      melding(tt('dank'), true);
+      melding(tt(sessie ? 'dankAccount' : 'dank'), true);
     }).catch(function () { knop.disabled = false; melding(tt('geenVerbinding'), false); });
   });
 })();

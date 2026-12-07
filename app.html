@@ -13341,10 +13341,13 @@ async function openAdd() {
   _startDraftAutosave();
 }
 
-function closeAdd() {
+function closeAdd(naPlaatsen) {
   _stopDraftAutosave();
   document.getElementById('addOv').classList.remove('open');
   document.body.style.overflow = '';
+  // Geopend vanaf de website en gesloten zonder te plaatsen: terug naar die pagina.
+  if (window._addTerugNaar && !naPlaatsen) { var terug = window._addTerugNaar; window._addTerugNaar = null; location.href = terug; }
+  else if (naPlaatsen) window._addTerugNaar = null;
 }
 
 // ══════════════════════════════════════════════════
@@ -14120,10 +14123,11 @@ function selType(t) {
 // Vindplek (kringloopwinkel, boer, minibieb, weggeefkast…): altijd open, geen
 // verkoop op een datum. Aanmelden gaat via het formulier op de website.
 function naarVindplek() {
+  window._addTerugNaar = null;
   closeAdd();
   var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  if (native) window.open('https://www.yardigo.nl/plek-aanmelden', '_blank');
-  else location.href = '/plek-aanmelden';
+  if (native) window.open('https://www.yardigo.nl/aanmelden#vindplek', '_blank');
+  else location.href = '/aanmelden#vindplek';
 }
 function toggleEventAnders(val) {
   var w = document.getElementById('evenement-anders-wrap');
@@ -15992,7 +15996,7 @@ async function publishSale() {
     loadAndRenderUserBadges(); // badges herberekenen
     resetAddForm();             // leeg het formulier vóór sluiten zodat
     _clearAddDraft();           // _stopDraftAutosave geen nieuwe draft opslaat
-    closeAdd(); hideL();
+    closeAdd(true); hideL();
     toast(i18n('toast.publish_success', '🎉 Verkoop geplaatst!'));
     // Toon post-publish share-modal voor niet-buurt-verkopen. Buurtverkoop
     // toont al een eigen modal met bevestigingslinks per buur.
@@ -18551,14 +18555,39 @@ document.addEventListener('DOMContentLoaded', async function() {
   (function handlePlaatsenDeepLink() {
     var params = new URLSearchParams(location.search);
     var t = params.get('plaatsen');
-    if (t === null) t = ({ '/verkoop': 'particulier', '/aanmelden': 'evenement' })[(location.pathname || '').replace(/\/$/, '')] || null;
+    if (t === null) t = ({ '/verkoop': 'particulier' })[(location.pathname || '').replace(/\/$/, '')] || null;
     if (t === null) return;
+    var evType = params.get('type') || '';
+    // Kwam je van een pagina van de website (bv. /aanmelden)? Dan brengt
+    // sluiten zonder plaatsen je daar terug, in plaats van in de web-app.
+    if (!window.Capacitor) {
+      try {
+        var ref = document.referrer ? new URL(document.referrer) : null;
+        if (ref && ref.origin === location.origin && !/^\/app/.test(ref.pathname)) window._addTerugNaar = ref.pathname + ref.search;
+      } catch(e) {}
+    }
     try { history.replaceState({}, '', window.Capacitor ? '/' : '/app'); } catch(e) {}
     setTimeout(async function() {
       try {
         await openAdd();
         if (['particulier', 'buurt', 'evenement'].indexOf(t) >= 0 && typeof selType === 'function') selType(t);
+        if (t === 'evenement' && evType) {
+          var sel = document.getElementById('aEventType');
+          // 'beurs': keuzelijst blijft open staan (selType focust hem), de soort beurs kies je zelf.
+          if (sel && evType !== 'beurs' && sel.querySelector('option[value="' + evType.replace(/[^A-Za-z]/g, '') + '"]')) { sel.value = evType; toggleEventAnders(sel.value); }
+        }
       } catch(e) { console.warn('plaatsen-deeplink:', e); }
+    }, 900);
+  })();
+
+  // ─── /app?tab=mijn: meteen naar Mijn verkopen (link vanaf /account op de website) ───
+  (function handleTabDeepLink() {
+    var tab = new URLSearchParams(location.search).get('tab');
+    if (tab !== 'mijn') return;
+    try { history.replaceState({}, '', window.Capacitor ? '/' : '/app'); } catch(e) {}
+    setTimeout(function() {
+      var b = document.getElementById('bni-mijn') || document.getElementById('dn-mijn');
+      if (b) b.click(); else sv('mijn', document.querySelectorAll('.tab')[3]);
     }, 900);
   })();
 
