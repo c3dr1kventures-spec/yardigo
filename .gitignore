@@ -90,3 +90,4 @@ supabase/.temp/
 
 # Vaste kaartlagen: gemaakt door de build (build/lagen.mjs)
 /lagen/
+overzicht/

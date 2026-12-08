@@ -164,6 +164,45 @@
     }).catch(function () { /* blok blijft met alleen de aanmeldknop */ });
   }
 
+  // Organisator: "Ben jij de organisator?" of "Georganiseerd door …" (organisatoren.sql).
+  // Ingelogd (zelfde sessie als /app en /account) ziet ook of het jouw markt is.
+  function sessieToken() {
+    try {
+      var s = JSON.parse(localStorage.getItem('sb-fwehqudhwzcnkcuypuqw-auth-token') || 'null');
+      return s && s.access_token && s.expires_at * 1000 > Date.now() ? s.access_token : null;
+    } catch (e) { return null; }
+  }
+  function organisator() {
+    if (v.soort === 'oprit') return;
+    var tok = sessieToken();
+    fetch(K.SUPABASE_URL + '/rest/v1/rpc/markt_organisator_info', {
+      method: 'POST', headers: { apikey: K.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || K.SUPABASE_ANON_KEY), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_listing_id: v.id })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
+      if (!o) return;
+      if (o.organisator) {
+        $('org-door-link').textContent = o.organisator.naam;
+        $('org-door-link').href = '/organisator/' + encodeURIComponent(o.organisator.slug);
+        $('org-door').hidden = false;
+      }
+      var blok = $('org-claim'), knop = $('org-claim-knop'), tekst = $('org-claim-tekst');
+      if (o.mijn) {
+        $('org-claim-kop').textContent = YG.t('org.mine');
+        tekst.textContent = '';
+        knop.textContent = YG.t('org.mineBtn'); knop.href = '/account#markten';
+      } else if (o.aanvraag) {
+        $('org-claim-kop').textContent = YG.t('org.pending');
+        tekst.textContent = ''; knop.hidden = true;
+      } else if (o.beheerd) {
+        return;
+      } else {
+        tekst.textContent = (o.weergaven >= 10 ? YG.t('org.claimViews', { n: o.weergaven }) + ' ' : '') + YG.t('org.claimText');
+        knop.href = '/account?claim=' + encodeURIComponent(v.id);
+      }
+      blok.hidden = false;
+    }).catch(function () {});
+  }
+
   // Wat er dezelfde dag dichtbij is: garagesales eerst, dan dichtstbij.
   function dag(alles) {
     var d = v.dagen[0];
@@ -193,6 +232,7 @@
       v = x;
       vulIn();
       standhouders();
+      organisator();
       // Lukt de lijst niet, dan blijft de verkoop staan; alleen het dagblok valt weg.
       K.laad().then(dag).catch(function (e) { console.error(e); $('dag').hidden = true; });
     }).catch(function (e) { console.error(e); fout(YG.t('det.notFound')); });

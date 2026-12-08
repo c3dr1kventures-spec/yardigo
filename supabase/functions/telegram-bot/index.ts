@@ -1037,6 +1037,74 @@ async function stuurStandhouderMelding(sb: any, chat: string, id: number) {
     ]] } });
   return true;
 }
+// ── Organisatoren (organisatoren.sql): aanvraag om een markt te beheren ──
+const GRATIS_MAIL = /@(gmail|googlemail|hotmail|outlook|live|icloud|me|yahoo|ziggo|kpnmail|home|planet|xs4all|telenet|skynet|proximus|gmx|web)\./i;
+function bronDomein(url: string | null): string | null {
+  const m = /^[a-z]+:\/\/([^/:?#]+)/i.exec(url || '');
+  const d = m ? m[1].toLowerCase().replace(/^(www|m)\./, '') : '';
+  return d && !/(^|\.)(facebook\.com|fb\.com|fb\.me|instagram\.com|linktr\.ee|google\.|eventbrite\.)/.test(d) ? d : null;
+}
+async function stuurOrganisator(sb: any, chat: string, id: number) {
+  const { data: c } = await sb.from('listing_claims').select('id,listing_id,organizer_name,organizer_email,organizer_phone,evidence_notes,status').eq('id', id).maybeSingle();
+  if (!c || c.status !== 'pending') return false;
+  const { data: l } = await sb.from('listings').select('id,title,city,date_start,time_start,short_code,source_url,source_label').eq('id', c.listing_id).maybeSingle();
+  if (!l) return false;
+  const d = bronDomein(l.source_url);
+  let n = 1;
+  if (d) {
+    const { data: rijen } = await sb.from('listings').select('source_url').eq('status', 'active').gte('date_start', new Date().toISOString().slice(0, 10)).ilike('source_url', `%${d}%`).limit(500);
+    n = (rijen || []).filter((r: any) => bronDomein(r.source_url) === d).length || 1;
+  }
+  const mailDomein = String(c.organizer_email || '').split('@')[1]?.toLowerCase() || '';
+  const klopt = d && !GRATIS_MAIL.test(c.organizer_email || '') && (mailDomein === d || mailDomein.endsWith('.' + d));
+  const tekst = [
+    '🏛 <b>Organisator wil markt beheren</b>',
+    `<b>${esc(c.organizer_name)}</b>`,
+    `✉️ ${esc(c.organizer_email)}${klopt ? ' ✅ <i>zelfde domein als de bron (niet bevestigd)</i>' : ''}`,
+    c.organizer_phone ? `📞 ${esc(c.organizer_phone)}` : '',
+    c.evidence_notes ? `💬 ${esc(c.evidence_notes)}` : '',
+    '',
+    listingRegel(l),
+    `🔗 Bron: ${esc(l.source_label || '')} ${esc(l.source_url || 'geen')}`,
+    d && n > 1 ? `\nGoedkeuren koppelt alle <b>${n}</b> komende markten van ${esc(d)}.` : '',
+  ].filter((x) => x !== '').join('\n');
+  await send(chat, tekst, { reply_markup: { inline_keyboard: [[
+    { text: '✅ Goedkeuren', callback_data: `ogo:${c.id}` }, { text: '❌ Weigeren', callback_data: `ogw:${c.id}` },
+  ]] } });
+  return true;
+}
+async function stuurOrganisatorGewijzigd(sb: any, chat: string, id: number) {
+  const { data: o } = await sb.from('organisatoren').select('id,naam,slug,over,logo_url').eq('id', id).maybeSingle();
+  if (!o) return false;
+  await send(chat, `✏️ <b>Organisator paste profiel aan:</b> ${esc(o.naam)}\n${SITE}/organisator/${esc(o.slug)}${o.over ? '\n💬 ' + esc(String(o.over).slice(0, 300)) : ''}`, {
+    reply_markup: { inline_keyboard: [[{ text: '👍 Prima', callback_data: `ogk:${o.id}` }, { text: '🙈 Verbergen', callback_data: `ogv:${o.id}` }]] } });
+  return true;
+}
+async function organisatorKnop(sb: any, chat: string, cq: any, actie: string, id: string) {
+  const msg = cq.message;
+  const naschrift = (t: string) => tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', disable_web_page_preview: true,
+    text: (msg.text ? esc(msg.text).slice(0, 3500) + '\n\n' : '') + t, reply_markup: { inline_keyboard: [] } });
+  const n = parseInt(id, 10);
+  if (actie === 'ogo') {
+    const { data, error } = await sb.rpc('claim_toekennen', { p_claim_id: n });
+    if (error) return tg('answerCallbackQuery', { callback_query_id: cq.id, text: String(error.message).slice(0, 180), show_alert: true });
+    await naschrift(`✅ <b>Goedgekeurd</b>: ${data?.aantal ?? 1} markt(en) gekoppeld. Pagina: ${SITE}/organisator/${esc(data?.slug || '')}`);
+    return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Goedgekeurd' });
+  }
+  if (actie === 'ogw') {
+    await sb.from('listing_claims').update({ status: 'rejected', decision_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      decision_reason: 'We konden niet bevestigen dat je deze markt organiseert. Mail info@yardigo.nl met een link waar je naam bij de markt staat.' }).eq('id', n).eq('status', 'pending');
+    await naschrift('❌ <b>Geweigerd</b>. De aanvrager ziet dit op /account.');
+    return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Geweigerd' });
+  }
+  if (actie === 'ogv') {
+    await sb.from('organisatoren').update({ status: 'verborgen', updated_at: new Date().toISOString() }).eq('id', n);
+    await naschrift('🙈 <b>Pagina verborgen.</b> Zet hem terug met status actief in de database.');
+    return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Verborgen' });
+  }
+  await tg('editMessageReplyMarkup', { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
+  return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Genoteerd' });
+}
 async function standhouderKnop(sb: any, chat: string, cq: any, actie: string, id: string) {
   const msg = cq.message;
   const nu = new Date().toISOString();
@@ -1084,6 +1152,7 @@ async function knop(sb: any, chat: string, cq: any) {
   if (actie === 'sa' || actie === 'sx') return bronKnop(sb, chat, cq, actie, parseInt(idStr, 10));
   if (actie === 'pv') return afficheKnop(sb, chat, cq, idStr);
   if (['sho', 'shw', 'shb', 'shk', 'shx', 'shm'].includes(actie)) return standhouderKnop(sb, chat, cq, actie, idStr);
+  if (['ogo', 'ogw', 'ogk', 'ogv'].includes(actie)) return organisatorKnop(sb, chat, cq, actie, idStr);
   const id = parseInt(idStr, 10);
   const msg = cq.message;
   const { data: p } = await sb.from('pending_events').select(PENDING_COLS).eq('id', id).maybeSingle();
@@ -1461,6 +1530,13 @@ serve(async (req: Request) => {
       const n = await digest(sb, chat, true);
       if (t.onverstuurd > n) await send(chat, `Nog ${t.onverstuurd - n} — stuur /meer voor de volgende.`);
       return json({ ok: true, verstuurd: n });
+    }
+    if (action === 'organisator' || action === 'organisator_gewijzigd') {
+      const chat = await cfg(sb, 'telegram_admin_chat');
+      if (!chat) return json({ ok: false, error: 'geen gekoppelde chat' });
+      const body = await req.json().catch(() => ({}));
+      if (action === 'organisator') return json({ ok: await stuurOrganisator(sb, chat, Number(body?.id)) });
+      return json({ ok: await stuurOrganisatorGewijzigd(sb, chat, Number(body?.id)) });
     }
     if (action === 'standhouder' || action === 'standhouder_melding') {
       const chat = await cfg(sb, 'telegram_admin_chat');

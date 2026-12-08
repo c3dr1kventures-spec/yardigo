@@ -105,6 +105,8 @@
       $('acc-naam').textContent = naam;
       $('acc-mail').textContent = u.email;
       plekken();
+      markten();
+      claimVoorbereiden(naam === u.email ? '' : naam);
     }
     // Vindplekken die je ingelogd aanmeldde (/aanmelden), met de stand van de controle.
     function plekken() {
@@ -124,6 +126,156 @@
         $('acc-plekken').hidden = false;
       }).catch(function () {});
     }
+    // ── Organisatoren (organisatoren.sql) ──
+    var claimId = new URLSearchParams(location.search).get('claim') || '';
+    if (!/^[0-9a-f-]{36}$/i.test(claimId)) claimId = '';
+    if (claimId) { $('acc-reden').textContent = 'Log in of maak een gratis account om deze markt te beheren. Daarna ga je meteen verder.'; $('acc-reden').hidden = false; }
+    function datum(d) { return d ? new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'long' }) : ''; }
+    function el(tag, cls, tekst) { var e = document.createElement(tag); if (cls) e.className = cls; if (tekst != null) e.textContent = tekst; return e; }
+    function claimMelding(t, soort) { var m = $('claim-melding'); m.textContent = t; m.className = 'ygf-melding ygf-melding--' + soort; m.hidden = false; }
+
+    function claimVoorbereiden(naam) {
+      if (!claimId) return;
+      if (naam) $('claim-naam').value = naam;
+      Promise.all([rpc('get_listing_detail', { p_id: claimId }), rpc('markt_organisator_info', { p_listing_id: claimId })]).then(function (r) {
+        var l = r[0], info = r[1];
+        if (!l || !info) return;
+        $('acc-claim-markt').textContent = l.title + ' · ' + datum(l.date_start) + ' · ' + l.city;
+        if (info.naam_hint && !$('claim-org').value) $('claim-org').value = info.naam_hint;
+        $('acc-claim').hidden = false;
+        if (info.mijn) { $('form-claim').hidden = true; claimMelding('Je beheert deze markt al. Je vindt hem hieronder bij Mijn markten.', 'ok'); }
+        else if (info.aanvraag) { $('form-claim').hidden = true; claimMelding('Je aanvraag voor deze markt is binnen. We kijken hem zo snel mogelijk na.', 'info'); }
+        else if (info.beheerd) { $('form-claim').hidden = true; claimMelding('Deze markt wordt al door iemand anders beheerd. Klopt dat niet? Mail naar info@yardigo.nl.', 'info'); }
+        $('acc-claim').scrollIntoView({ block: 'start' });
+      }).catch(function () {});
+    }
+    $('form-claim').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var naam = $('claim-naam').value.trim(), org = $('claim-org').value.trim();
+      if (naam.length < 2 || org.length < 2) { claimMelding('Vul je naam en de naam van de organisatie in.', 'fout'); return; }
+      var b = $('claim-knop'); b.disabled = true;
+      rpc('markt_claimen', { p_listing_id: claimId, p_naam: naam, p_organisatie: org, p_telefoon: $('claim-tel').value.trim() || null, p_toelichting: $('claim-toel').value.trim() || null })
+        .then(function (r) {
+          var st = r && r.status;
+          if (st === 'aangevraagd') {
+            $('form-claim').hidden = true;
+            claimMelding('Bedankt! We kijken je aanvraag na, meestal binnen een dag.' + (r.aantal > 1 ? ' Na goedkeuring beheer je ook de andere ' + (r.aantal - 1) + ' markten van deze organisator op YardiGo.' : '') + ' Je ziet de stand hieronder.', 'ok');
+            markten();
+          } else if (st === 'al_van_jou') claimMelding('Je beheert deze markt al.', 'ok');
+          else if (st === 'wacht') claimMelding('Je aanvraag voor deze markt is al binnen.', 'info');
+          else claimMelding('Deze markt wordt al door iemand anders beheerd. Klopt dat niet? Mail naar info@yardigo.nl.', 'info');
+        }).catch(function (x) { claimMelding(fout(x), 'fout'); }).then(function () { b.disabled = false; });
+    });
+
+    var FAC = [['parkeren', 'Parkeren'], ['toilet', 'Toilet'], ['eten', 'Eten en drinken'], ['overdekt', 'Overdekt'], ['pin', 'Pinnen mogelijk'], ['rolstoel', 'Rolstoeltoegankelijk'], ['honden', 'Honden welkom'], ['kinderen', 'Leuk voor kinderen'], ['gratis', 'Gratis entree']];
+    var VELDEN = [
+      ['naam', 'Naam van de organisatie', 'input', 80],
+      ['over', 'Over jullie', 'textarea', 1500, 'Wie zijn jullie, sinds wanneer, wat voor markten organiseren jullie?'],
+      ['regio', 'Regio', 'input', 80, 'Bijvoorbeeld Twente of Noord-Brabant'],
+      ['openingstijden', 'Gebruikelijke tijden', 'input', 120, 'Bijvoorbeeld 9.00 tot 16.00 uur'],
+      ['entree', 'Entree voor bezoekers', 'input', 120, 'Bijvoorbeeld Gratis, of € 2,50, kinderen gratis'],
+      ['standplaats', 'Kraam of standplaats huren', 'textarea', 600, 'Prijs per meter, wat er bij zit, hoe je reserveert'],
+      ['standplaats_link', 'Link om een kraam te reserveren', 'input', 200, 'https://'],
+      ['regels', 'Goed om te weten', 'textarea', 800, 'Bijvoorbeeld: geen nieuwe waren, opbouw vanaf 7.00 uur'],
+      ['website', 'Website', 'input', 200, 'https://'],
+      ['email', 'E-mailadres voor bezoekers en standhouders', 'input', 120],
+      ['telefoon', 'Telefoon voor bezoekers en standhouders', 'input', 30],
+      ['facebook', 'Facebookpagina', 'input', 200, 'https://facebook.com/…'],
+      ['instagram', 'Instagram', 'input', 200, 'https://instagram.com/…']
+    ];
+    function profielForm(o) {
+      var d = el('details', 'acc-org__profiel'), sum = el('summary', null, 'Gegevens voor je organisatiepagina aanpassen');
+      d.appendChild(sum);
+      var f = el('form', 'ygf-card'); f.noValidate = true;
+      f.appendChild(el('p', 'yg-meta', 'Dit komt op je openbare pagina. Bezoekers en standhouders zien hier wat ze kunnen verwachten.'));
+      VELDEN.forEach(function (v) {
+        var lab = el('label', 'ygf-veld'); lab.appendChild(el('span', null, v[1]));
+        var inp = document.createElement(v[2]); inp.name = v[0]; inp.maxLength = v[3]; inp.value = o[v[0]] || '';
+        inp.id = 'org-' + o.id + '-' + v[0];
+        if (v[4]) inp.placeholder = v[4];
+        if (v[2] === 'textarea') inp.rows = 3;
+        lab.appendChild(inp); f.appendChild(lab);
+      });
+      var fs = el('fieldset', 'ygf-groep'); fs.appendChild(el('legend', null, 'Wat is er meestal?'));
+      var raster = el('div', 'acc-org__fac');
+      FAC.forEach(function (x) {
+        var lab = el('label', 'ygf-vink'), c = document.createElement('input');
+        c.type = 'checkbox'; c.value = x[0]; c.checked = (o.faciliteiten || []).indexOf(x[0]) >= 0; c.id = 'org-' + o.id + '-fac-' + x[0];
+        lab.appendChild(c); lab.appendChild(el('span', null, x[1])); raster.appendChild(lab);
+      });
+      fs.appendChild(raster); f.appendChild(fs);
+      var knop = el('button', 'yg-btn yg-btn--primary', 'Opslaan'); knop.type = 'submit'; f.appendChild(knop);
+      var m = el('p', 'ygf-melding'); m.hidden = true; m.setAttribute('role', 'status'); f.appendChild(m);
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var p = {};
+        VELDEN.forEach(function (v) { p[v[0]] = f.elements[v[0]].value.trim(); });
+        p.faciliteiten = [].slice.call(f.querySelectorAll('input[type=checkbox]:checked')).map(function (c) { return c.value; });
+        knop.disabled = true;
+        rpc('organisator_opslaan', { p_id: o.id, p: p }).then(function () {
+          m.textContent = 'Opgeslagen. Je pagina is bijgewerkt.'; m.className = 'ygf-melding ygf-melding--ok'; m.hidden = false;
+        }).catch(function (x) { m.textContent = fout(x); m.className = 'ygf-melding ygf-melding--fout'; m.hidden = false; })
+          .then(function () { knop.disabled = false; });
+      });
+      d.appendChild(f);
+      return d;
+    }
+    function marktRij(l) {
+      var li = el('li', l.status === 'cancelled' ? 'is-af' : '');
+      var tekst = el('span');
+      var a = el('a', null, l.titel); a.href = '/v/' + l.id; tekst.appendChild(a);
+      tekst.appendChild(el('small', null, datum(l.date_start) + ' · ' + l.plaats + (l.status === 'cancelled' ? ' · gaat niet door' : '')));
+      li.appendChild(tekst);
+      var cijfers = el('span', 'acc-markt__cijfers');
+      [[l.weergaven, 'bekeken'], [l.ik_ga, 'gaan'], [l.favorieten, 'bewaard']].forEach(function (c) {
+        var s = el('span'); s.appendChild(el('b', null, String(c[0] || 0))); s.appendChild(document.createTextNode(' ' + c[1])); cijfers.appendChild(s);
+      });
+      li.appendChild(cijfers);
+      var acties = el('span', 'acc-markt__acties');
+      var aan = el('a', 'ygf-link', 'Aanpassen'); aan.href = '/app?v=' + l.id; acties.appendChild(aan);
+      var st = el('button', 'ygf-link', l.status === 'cancelled' ? 'Gaat toch door' : 'Gaat niet door'); st.type = 'button';
+      st.addEventListener('click', function () {
+        st.disabled = true;
+        rpc('markt_status_zet', { p_listing_id: l.id, p_gaat_door: l.status === 'cancelled' }).then(markten).catch(function (x) { alert(fout(x)); st.disabled = false; });
+      });
+      acties.appendChild(st);
+      li.appendChild(acties);
+      return li;
+    }
+    function markten() {
+      rpc('mijn_organisaties').then(function (r) {
+        var orgs = (r && r.organisaties) || [], aanv = (r && r.aanvragen) || [];
+        var box = $('acc-orgs'); box.textContent = '';
+        orgs.forEach(function (o) {
+          var art = el('article', 'acc-org');
+          var kop = el('div', 'acc-org__kop');
+          kop.appendChild(el('h3', null, o.naam));
+          var pag = el('a', 'ygf-link', 'Bekijk je pagina'); pag.href = '/organisator/' + encodeURIComponent(o.slug); kop.appendChild(pag);
+          art.appendChild(kop);
+          art.appendChild(el('p', 'yg-meta', o.markten.length + (o.markten.length === 1 ? ' komende markt' : ' komende markten') + (o.geweest ? ', ' + o.geweest + ' geweest' : '')));
+          var ul = el('ul', 'acc-markt__lijst');
+          o.markten.forEach(function (l) { ul.appendChild(marktRij(l)); });
+          art.appendChild(ul);
+          art.appendChild(profielForm(o));
+          box.appendChild(art);
+        });
+        var ab = $('acc-aanvragen'); ab.textContent = '';
+        if (aanv.length) {
+          ab.appendChild(el('h3', 'acc-org__sub', 'Aanvragen'));
+          var ul = el('ul', 'acc-plekken__lijst');
+          var ST = { pending: ['Wordt nagekeken', 'wacht'], rejected: ['Niet goedgekeurd', 'nee'], withdrawn: ['Ingetrokken', 'nee'] };
+          aanv.forEach(function (c) {
+            var li = el('li'), t = el('span'), st = ST[c.status] || [c.status, 'wacht'];
+            t.appendChild(el('strong', null, c.titel)); t.appendChild(el('small', null, datum(c.date_start) + ' · ' + c.plaats + (c.reden && c.status !== 'pending' ? ' · ' + c.reden : '')));
+            li.appendChild(t); li.appendChild(el('span', 'acc-stand acc-stand--' + st[1], st[0])); ul.appendChild(li);
+          });
+          ab.appendChild(ul);
+        }
+        $('markten').hidden = !orgs.length && !aanv.length;
+        if (orgs.length && location.hash === '#markten') $('markten').scrollIntoView({ block: 'start' });
+      }).catch(function () {});
+    }
+
     $('tab-login').addEventListener('click', function () { tab('login'); });
     $('tab-nieuw').addEventListener('click', function () { tab('nieuw'); });
     if (new URLSearchParams(location.search).get('nieuw') === '1') tab('nieuw');

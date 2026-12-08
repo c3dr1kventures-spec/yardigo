@@ -92,6 +92,26 @@
         <a class="ygf-tegel" href="/route"><strong>Mijn routes</strong><small>Je bewaarde routes langs verkopen.</small></a>
         <a class="ygf-tegel" href="/aanmelden"><strong>Op de kaart zetten</strong><small>Een garagesale, rommelroute, markt, beurs of vindplek aanmelden.</small></a>
       </nav>
+      <section class="ygf-card acc-claim" id="acc-claim" aria-labelledby="acc-claim-kop" hidden>
+        <h2 class="ygf-h3" id="acc-claim-kop">Deze markt beheren</h2>
+        <p class="acc-claim__markt" id="acc-claim-markt"></p>
+        <form id="form-claim" novalidate>
+          <label class="ygf-veld"><span>Je naam</span><input id="claim-naam" maxlength="60" autocomplete="name" required></label>
+          <label class="ygf-veld"><span>Naam van de organisatie</span><input id="claim-org" maxlength="120" required></label>
+          <label class="ygf-veld"><span>Telefoon <small>(niet openbaar, alleen als we iets willen navragen)</small></span><input id="claim-tel" type="tel" maxlength="30" autocomplete="tel"></label>
+          <label class="ygf-veld"><span>Toelichting <small>(niet verplicht)</small></span><textarea id="claim-toel" rows="3" maxlength="400" placeholder="Bijvoorbeeld je rol in de organisatie, of een link waar je naam bij de markt staat."></textarea></label>
+          <p class="yg-meta acc-claim__uitleg">We kijken je aanvraag na, meestal binnen een dag. Organiseer je meer markten die op YardiGo staan? Die krijg je er na goedkeuring meteen bij.</p>
+          <button class="yg-btn yg-btn--primary" type="submit" id="claim-knop">Aanvraag versturen</button>
+        </form>
+        <p class="ygf-melding" id="claim-melding" role="status" hidden></p>
+      </section>
+
+      <section class="acc-markten" id="markten" aria-labelledby="acc-markten-kop" hidden>
+        <h2 class="ygf-h3" id="acc-markten-kop">Mijn markten</h2>
+        <div id="acc-orgs"></div>
+        <div id="acc-aanvragen"></div>
+      </section>
+
       <section class="acc-plekken" id="acc-plekken" aria-labelledby="acc-plekken-kop" hidden>
         <h2 class="ygf-h3" id="acc-plekken-kop">Mijn vindplekken</h2>
         <ul class="acc-plekken__lijst" id="acc-plekken-lijst"></ul>

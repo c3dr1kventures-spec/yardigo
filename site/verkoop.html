@@ -93,6 +93,10 @@
           <a class="yg-btn yg-btn--outline" id="sh-meld" href="/mijn-kraam" data-i18n="sh.joinBtn">Meld je kraam aan</a>
         </aside>
       </section>
+      <aside class="yg-post yg-orgclaim" id="org-claim" hidden aria-labelledby="org-claim-kop">
+        <p><strong id="org-claim-kop" data-i18n="org.claimTitle">Ben jij de organisator van deze markt?</strong> <span id="org-claim-tekst"></span></p>
+        <a class="yg-btn yg-btn--primary" id="org-claim-knop" href="/account" data-i18n="org.claimBtn">Beheer deze markt gratis</a>
+      </aside>
       <aside class="yg-post" id="eigenaar" hidden>
         <p data-i18n="det.owner">Is dit jouw verkoop? Zet er foto's van je spullen bij.</p>
         <a class="yg-btn yg-btn--outline" id="eigenaar-link" href="/app" data-i18n="det.ownerBtn">Foto's toevoegen in de app</a>
@@ -112,6 +116,7 @@
           <p id="waar"></p>
           <p class="yg-meta" id="adres-info"></p>
         </div>
+        <p class="yg-det__org" id="org-door" hidden><span data-i18n="org.by">Georganiseerd door</span> <a id="org-door-link" href="#"></a></p>
         <div class="yg-det__btns">
           <span id="route-plek" style="display:contents"></span>
           <a class="yg-btn yg-btn--primary" id="route" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg><span data-i18n="det.route">Route</span></a>

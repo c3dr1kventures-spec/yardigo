@@ -932,3 +932,44 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-shp.heeft-cover .yg-shp__kop > div { padding-top: 58px; }
 @media (min-width: 792px) { .yg-shp__cover { margin: 0 0 0; border-radius: 0 0 var(--yg-radius-m) var(--yg-radius-m); } .yg-shp.heeft-cover { padding-top: 0; } }
 @media (max-width: 480px) { .yg-shp.heeft-cover .yg-shp__kop > div { padding-top: 0; } }
+
+/* Organisator op de marktpagina (organisatoren.sql) */
+.yg-orgclaim { border: 1px solid var(--yg-line-strong); background: var(--yg-tint); }
+.yg-orgclaim p { display: grid; gap: 4px; }
+.yg-orgclaim strong { font-size: 16px; color: var(--yg-ink); }
+.yg-orgclaim span { color: var(--yg-muted); }
+.yg-det__org { margin: 0; font-size: 14px; color: var(--yg-muted); }
+.yg-det__org a { color: var(--yg-forest); font-weight: 600; }
+
+/* /account: organisator (organisatoren.sql) */
+.acc-claim__markt { margin: 0 0 14px; font-weight: 600; }
+.acc-claim__uitleg { margin: 0 0 14px; }
+.acc-markten { margin: 0 0 24px; }
+.acc-org { margin: 0 0 22px; }
+.acc-org__kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.acc-org__kop h3 { margin: 0; font-size: 19px; }
+.acc-org > .yg-meta { margin: 2px 0 10px; }
+.acc-org__sub { font-size: 16px; margin: 18px 0 6px; }
+.acc-markt__lijst { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.acc-markt__lijst li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 12px 14px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
+.acc-markt__lijst li.is-af { background: var(--yg-tint); }
+.acc-markt__lijst li > span:first-child a { font-weight: 600; color: var(--yg-ink); }
+.acc-markt__lijst small { display: block; color: var(--yg-muted); font-size: 13px; }
+.acc-markt__cijfers { display: flex; gap: 12px; font-size: 13px; color: var(--yg-muted); font-variant-numeric: tabular-nums; }
+.acc-markt__cijfers b { color: var(--yg-ink); }
+.acc-markt__acties { grid-column: 1 / -1; display: flex; gap: 16px; }
+.acc-org__profiel summary { cursor: pointer; font-weight: 600; color: var(--yg-forest); padding: 6px 0; }
+.acc-org__profiel[open] summary { margin-bottom: 10px; }
+.acc-org__fac { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 14px; }
+.acc-org__fac .ygf-vink { margin: 4px 0 8px; }
+@media (max-width: 560px) { .acc-markt__lijst li { grid-template-columns: 1fr; } }
+
+/* /organisator/<slug> */
+.yg-org__letter { display: grid; place-items: center; font-size: 44px; font-weight: 800; color: var(--yg-paper); background: var(--yg-forest); }
+.yg-org__feiten { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 12px; }
+.yg-org__feiten > div { padding: 12px 14px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
+.yg-org__feiten dt { font-size: 13px; font-weight: 600; color: var(--yg-muted); margin: 0 0 2px; }
+.yg-org__feiten dd { margin: 0; white-space: pre-line; }
+.yg-org .yg-shp__agenda li.is-af a > span:last-child > strong { text-decoration: line-through; }
+.yg-org__af { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #FBEEEE; color: #7A2222; }
+#acc-claim, #markten { scroll-margin-top: 84px; }

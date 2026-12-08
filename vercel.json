@@ -20,6 +20,7 @@
     { "source": "/v/:id", "destination": "/site/verkoop" },
     { "source": "/s/:code", "destination": "/api/s/:code" },
     { "source": "/standhouder/:slug", "destination": "/standhouder" },
+    { "source": "/organisator/:slug", "destination": "/organisator" },
     { "source": "/route/:code", "destination": "/route.html" }
   ],
   "headers": [
