@@ -105,6 +105,36 @@
     if (rij) { rij.classList.add('is-hot'); rij.scrollIntoView({ block: 'nearest' }); }
   }
 
+  // /kaart?id=<listing>: inzoomen op die verkoop met het popupje open en de rest
+  // eromheen (link onder Facebook-posts, 9 dec 2026). Ligt hij in dit of
+  // volgend weekend, dan toont de kaart alleen dat weekend. Niet gevonden
+  // (voorbij of offline): gewoon de kaart.
+  function focus(id) {
+    var ruw = id && alles.find(function (x) { return x.id === id; });
+    if (!ruw) return false;
+    var vrij = function (w) { var p = K.periode(w); return ruw.van <= p[1] && ruw.tot >= p[0]; };
+    state.wanneer = vrij('weekend') ? 'weekend' : vrij('volgend') ? 'volgend' : 'alles';
+    state.soorten[ruw.soort] = true;
+    state.plek = { naam: ruw.plaats, lat: ruw.lat, lng: ruw.lng };
+    $('plaats').value = ruw.plaats || '';
+    // Zo ver uitzoomen dat de 5 dichtstbijzijnde andere verkopen (max 25 km) ook in beeld zijn.
+    var lijst = huidig();
+    var buren = lijst.filter(function (x) { return x.id !== id; })
+      .map(function (x) { return { x: x, km: K.afstand(ruw, x) }; })
+      .filter(function (b) { return b.km <= 25; })
+      .sort(function (a, b) { return a.km - b.km; }).slice(0, 5);
+    if (buren.length) {
+      kaart.map.fitBounds(L.latLngBounds([[ruw.lat, ruw.lng]].concat(buren.map(function (b) { return [b.x.lat, b.x.lng]; }))),
+        { padding: [40, 40], maxZoom: 12, animate: false });
+    } else kaart.map.setView([ruw.lat, ruw.lng], 11, { animate: false });
+    dagknoppen(); zet();
+    var v = lijst.find(function (x) { return x.id === id; }) || lijst.find(function (x) {
+      return x.titel.toLowerCase() === ruw.titel.toLowerCase() && Math.abs(x.lat - ruw.lat) < 0.003 && Math.abs(x.lng - ruw.lng) < 0.003;
+    });
+    if (v) open(v, true);
+    return true;
+  }
+
   // Schermvullend beeld; tik ergens of Escape sluit weer.
   function vergroot(src, alt) {
     var laag = document.createElement('div');
@@ -303,7 +333,7 @@
       });
     });
 
-    K.laad().then(function (l) { alles = l; dagknoppen(); zet(); })
+    K.laad().then(function (l) { alles = l; if (!focus(q.get('id'))) { dagknoppen(); zet(); } })
       .catch(function (e) { console.error(e); fout(YG.t('home.none')); });
   }
 

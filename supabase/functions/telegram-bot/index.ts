@@ -87,7 +87,7 @@ async function setCfg(sb: any, key: string, value: string) {
 }
 
 // ── Kaartje ────────────────────────────────────────────────────────
-const PENDING_COLS = 'id,discovered_via_query,title,description,event_subtype,date_start,date_end,time_start,time_end,city,address,latitude,longitude,organizer_name,organizer_url,contact_email,contact_phone,is_private_seller,status,auto_check,lead_source_url,source_url,approved_listing_id,poster_url,plek_geschat,taal:raw_ai_response->parse_event->>taal,land:raw_ai_response->parse_event->>land,postcode:raw_ai_response->parse_event->>postcode';
+const PENDING_COLS = 'id,discovered_via_query,title,description,event_subtype,date_start,date_end,time_start,time_end,city,address,latitude,longitude,organizer_name,organizer_url,contact_email,contact_phone,is_private_seller,status,auto_check,lead_source_url,source_url,approved_listing_id,poster_url,plek_geschat,taal:raw_ai_response->parse_event->>taal,land:raw_ai_response->parse_event->>land,postcode:raw_ai_response->parse_event->>postcode,haak:raw_ai_response->parse_event->>haak,kenmerk:raw_ai_response->parse_event->>kenmerk';
 
 function datumNl(d: string | null): string {
   if (!d) return '?';
@@ -464,7 +464,7 @@ async function directPlaatsen(sb: any, row: any): Promise<{ id: string; url: str
   if (g.ontbreekt.length || g.groep === 'controleren' || g.groep === 'afwijzen') return null;
   try {
     const listingId = await publishPending(sb, row, await curatorId(sb), null);
-    return { id: listingId, ...await deel(sb, listingId, row.taal) };
+    return { id: listingId, ...await deel(sb, listingId, row.taal, row.haak ?? row.raw_ai_response?.parse_event?.haak, row.kenmerk ?? row.raw_ai_response?.parse_event?.kenmerk) };
   } catch (e) { console.warn('direct plaatsen', (e as Error).message); return null; }
 }
 
@@ -737,16 +737,169 @@ async function korteLink(sb: any, listingId: string, taal?: string | null): Prom
   const lang = taal === 'fr' || taal === 'de' ? `?lang=${taal}` : '';
   return (data?.short_code ? `${domein}/s/${data.short_code}` : `https://www.${domein}/v/${listingId}`) + lang;
 }
-// Reactie onder de Facebook-post, in de taal van de affiche (parse-event 'taal').
-const FB_ZIN: Record<string, string> = {
-  nl: 'Staat nu ook op YardiGo', fr: 'Maintenant aussi sur YardiGo', de: 'Jetzt auch auf YardiGo', en: 'Now also on YardiGo',
+// Reactie onder de Facebook-post (Christian, 9 dec 2026). De AI kiest bij het
+// lezen van de affiche de soort zin (parse_event.haak: kaart, claimen, kraam,
+// kenmerk, zelf); de getallen komen uit de database (deel_buren), nooit van de
+// AI. Per soort een paar formuleringen; welke volgt vast uit het listing-id,
+// zodat dezelfde advertentie altijd dezelfde zin krijgt maar het afwisselt.
+// De link krijgt ?h=<letter> mee: /s/ stuurt mensen per soort naar de kaart,
+// de advertentie of /aanmelden en telt de bezoeken als via=fb-<letter>.
+type Haak = 'kaart' | 'route' | 'claimen' | 'kraam' | 'kenmerk' | 'zelf';
+const HAAK_LETTER: Record<Haak, string> = { kaart: 'k', route: 'r', claimen: 'c', kraam: 's', kenmerk: 'e', zelf: 'z' };
+type T = 'nl' | 'fr' | 'de' | 'en';
+// {n} andere markten, {km}, {plaats}, {wanneer} (dit weekend / op za 12 dec), {dag} (zaterdag 12 dec), {z} op dezelfde dag.
+const ZINNEN: Record<T, Record<string, string[]>> = {
+  nl: {
+    kaart: [
+      '📍 Op de kaart, met nog {n} andere markten {wanneer} binnen {km} km van {plaats}: {link}',
+      '📍 Ook {wanneer} binnen {km} km van {plaats}: nog {n} andere markten en verkopen. Bekijk ze op de kaart: {link}',
+      'Nog meer rondsnuffelen? Binnen {km} km van {plaats} zijn er {wanneer} nog {n} andere markten 📍 {link}',
+    ],
+    kaart0: [
+      '📍 Staat nu op de kaart van YardiGo, met alle markten en verkopen in de buurt: {link}',
+      '📍 Deze en andere markten rond {plaats} vind je op de kaart: {link}',
+    ],
+    route: [
+      'Meer markten pakken op {dag}? Plan een route langs deze en {z} andere binnen {km} km 📍 {link}',
+      'Maak er een dagje van: op {dag} zijn er nog {z} markten binnen {km} km van {plaats}. Zet ze in je route 📍 {link}',
+    ],
+    claimen: [
+      'Organiseer jij deze markt? Claim hem gratis op YardiGo en zet er zelf foto\'s, kraamprijzen en parkeerinfo bij: {link}',
+      'Ben jij de organisator? Beheer deze markt gratis op YardiGo, met foto\'s, kraamhuur en praktische info voor bezoekers 👉 {link}',
+      '📍 Staat op YardiGo. Organisator? Dan beheer je hem gratis zelf, met foto\'s en alle info voor bezoekers: {link}',
+    ],
+    kraam: [
+      'Zelf een kraam huren? Info over deze markt en de andere markten rond {plaats} vind je hier: {link}',
+      'Standhouders opgelet 👀 Alle info over deze markt, plus meer markten rond {plaats}: {link}',
+    ],
+    'kenmerk.binnen': ['Overdekt, dus ook bij regen 🌧️ Deze en andere markten rond {plaats} vind je op de kaart: {link}'],
+    'kenmerk.avond': ['Een avondmarkt 🌙 Deze en andere markten rond {plaats} vind je op de kaart: {link}'],
+    'kenmerk.kinderen': ['Kinderen die zelf verkopen 🧸 Deze en meer markten rond {plaats} vind je op de kaart: {link}'],
+    'kenmerk.gratis': ['Gratis entree 🙌 Deze en andere markten rond {plaats} vind je op de kaart: {link}'],
+    'kenmerk.groot': ['Een flinke markt met veel kramen 🙌 Deze en andere markten rond {plaats} vind je op de kaart: {link}'],
+    zelf: [
+      'Zelf ook spullen kwijt willen? Zet je eigen verkoop gratis op de kaart, net als deze 📍 {link}',
+      '📍 Staat op de kaart! Ook iets te verkopen? Je eigen garage sale zet je gratis op YardiGo: {link}',
+    ],
+  },
+  fr: {
+    kaart: [
+      '📍 Sur la carte, avec {n} autres marchés {wanneer} à moins de {km} km de {plaats} : {link}',
+      '📍 {n} autres marchés et brocantes {wanneer} à moins de {km} km de {plaats}. Voir la carte : {link}',
+    ],
+    kaart0: [
+      '📍 Maintenant sur la carte YardiGo, avec tous les marchés et brocantes près de chez vous : {link}',
+      '📍 Ce marché et d\'autres autour de {plaats} sur la carte : {link}',
+    ],
+    route: [
+      'Plusieurs brocantes {dag} ? Planifiez un itinéraire avec celle-ci et {z} autres à moins de {km} km 📍 {link}',
+    ],
+    claimen: [
+      'Vous organisez ce marché ? Gérez-le gratuitement sur YardiGo et ajoutez photos, prix des stands et infos pratiques : {link}',
+      'Organisateur ? Prenez la main gratuitement sur YardiGo : photos, location de stands et infos pour les visiteurs 👉 {link}',
+    ],
+    kraam: [
+      'Envie de louer un stand ? Infos sur ce marché et les autres autour de {plaats} : {link}',
+    ],
+    'kenmerk.binnen': ['À l\'intérieur, même s\'il pleut 🌧️ Ce marché et d\'autres autour de {plaats} sur la carte : {link}'],
+    'kenmerk.avond': ['Un marché en soirée 🌙 Ce marché et d\'autres autour de {plaats} sur la carte : {link}'],
+    'kenmerk.kinderen': ['Les enfants vendent eux-mêmes 🧸 Ce marché et d\'autres autour de {plaats} sur la carte : {link}'],
+    'kenmerk.gratis': ['Entrée gratuite 🙌 Ce marché et d\'autres autour de {plaats} sur la carte : {link}'],
+    'kenmerk.groot': ['Un grand marché 🙌 Ce marché et d\'autres autour de {plaats} sur la carte : {link}'],
+    zelf: [
+      'Vous aussi avez des choses à vendre ? Mettez votre vente gratuitement sur la carte, comme celle-ci 📍 {link}',
+    ],
+  },
+  de: {
+    kaart: [
+      '📍 Auf der Karte, mit {n} weiteren Märkten {wanneer} im Umkreis von {km} km um {plaats}: {link}',
+      '📍 {wanneer_gross} gibt es im Umkreis von {km} km um {plaats} noch {n} weitere Märkte. Zur Karte: {link}',
+    ],
+    kaart0: [
+      '📍 Jetzt auf der YardiGo-Karte, mit allen Märkten und Flohmärkten in der Nähe: {link}',
+      '📍 Dieser und weitere Märkte rund um {plaats} auf der Karte: {link}',
+    ],
+    route: [
+      'Mehrere Flohmärkte am {dag}? Plane eine Route mit diesem und {z} weiteren im Umkreis von {km} km 📍 {link}',
+    ],
+    claimen: [
+      'Organisierst du diesen Markt? Verwalte ihn kostenlos auf YardiGo, mit Fotos, Standgebühren und Infos für Besucher: {link}',
+      'Veranstalter? Übernimm diesen Markt kostenlos auf YardiGo und ergänze Fotos und Infos 👉 {link}',
+    ],
+    kraam: [
+      'Selbst einen Stand mieten? Infos zu diesem Markt und weiteren rund um {plaats}: {link}',
+    ],
+    'kenmerk.binnen': ['Überdacht, also auch bei Regen 🌧️ Dieser und weitere Märkte rund um {plaats} auf der Karte: {link}'],
+    'kenmerk.avond': ['Ein Abendmarkt 🌙 Dieser und weitere Märkte rund um {plaats} auf der Karte: {link}'],
+    'kenmerk.kinderen': ['Kinder verkaufen selbst 🧸 Dieser und weitere Märkte rund um {plaats} auf der Karte: {link}'],
+    'kenmerk.gratis': ['Eintritt frei 🙌 Dieser und weitere Märkte rund um {plaats} auf der Karte: {link}'],
+    'kenmerk.groot': ['Ein großer Markt 🙌 Dieser und weitere Märkte rund um {plaats} auf der Karte: {link}'],
+    zelf: [
+      'Selbst etwas zu verkaufen? Trag deinen Flohmarkt kostenlos auf der Karte ein, so wie diesen 📍 {link}',
+    ],
+  },
+  en: {
+    kaart: ['📍 On the map, with {n} other markets {wanneer} within {km} km of {plaats}: {link}'],
+    kaart0: ['📍 Now on the YardiGo map, with all markets and sales nearby: {link}'],
+    route: ['More markets on {dag}? Plan a route past this one and {z} others within {km} km 📍 {link}'],
+    claimen: ['Organising this market? Manage it for free on YardiGo and add photos, stall prices and practical info: {link}'],
+    kraam: ['Want to rent a stall? Info about this market and others around {plaats}: {link}'],
+    'kenmerk.binnen': ['Indoors, so rain or shine 🌧️ This and other markets around {plaats} on the map: {link}'],
+    'kenmerk.avond': ['An evening market 🌙 This and other markets around {plaats} on the map: {link}'],
+    'kenmerk.kinderen': ['Kids selling their own things 🧸 This and other markets around {plaats} on the map: {link}'],
+    'kenmerk.gratis': ['Free entry 🙌 This and other markets around {plaats} on the map: {link}'],
+    'kenmerk.groot': ['A big market 🙌 This and other markets around {plaats} on the map: {link}'],
+    zelf: ['Got things to sell too? Put your own sale on the map for free, just like this one 📍 {link}'],
+  },
 };
-function fbTekst(link: string, taal?: string | null): string {
-  return `${FB_ZIN[taal || ''] || FB_ZIN.nl} 📍 ${link}`;
+const LOCALE: Record<T, string> = { nl: 'nl-NL', fr: 'fr-BE', de: 'de-DE', en: 'en-GB' };
+const WEEKEND: Record<T, [string, string]> = {
+  nl: ['dit weekend', 'in het weekend van {d}'], fr: ['ce week-end', 'le week-end du {d}'],
+  de: ['dieses Wochenende', 'am Wochenende vom {d}'], en: ['this weekend', 'the weekend of {d}'],
+};
+const OP_DAG: Record<T, string> = { nl: 'op {d}', fr: 'le {d}', de: 'am {d}', en: 'on {d}' };
+function hashGetal(s: string): number { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function datumTekst(iso: string, t: T, lang = false): string {
+  return new Intl.DateTimeFormat(LOCALE[t], { weekday: lang ? 'long' : undefined, day: 'numeric', month: lang ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
 }
-async function deel(sb: any, listingId: string, taal?: string | null): Promise<{ url: string; fb: string }> {
+async function buren(sb: any, listingId: string): Promise<any | null> {
+  const a = (await sb.rpc('deel_buren', { p_listing_id: listingId, p_km: 15 })).data;
+  if (!a || a.aantal >= 3) return a;
+  const b = (await sb.rpc('deel_buren', { p_listing_id: listingId, p_km: 25 })).data;
+  return b && b.aantal > a.aantal ? b : a;
+}
+// Kiest de zin en vult hem in. haak/kenmerk komen uit parse_event (mogen leeg zijn).
+async function fbZin(sb: any, listingId: string, kort: string, taal?: string | null, haak?: string | null, kenmerk?: string | null): Promise<string> {
+  const t: T = (['nl', 'fr', 'de', 'en'].includes(taal || '') ? taal : 'nl') as T;
+  const b = await buren(sb, listingId).catch(() => null);
+  const n = b?.aantal ?? 0, z = b?.zelfde_dag ?? 0, h = hashGetal(listingId);
+  let soort: Haak = (['kaart', 'claimen', 'kraam', 'kenmerk', 'zelf'].includes(haak || '') ? haak : 'kaart') as Haak;
+  let sleutel: string = soort;
+  if (soort === 'kenmerk') sleutel = 'kenmerk.' + kenmerk;
+  // Druk op die dag: de helft van de kaart-zinnen wordt een route-zin.
+  if (soort === 'kaart' && z >= 3 && h % 2 === 0) { soort = 'route'; sleutel = 'route'; }
+  if (soort === 'kaart' && n < 3) sleutel = 'kaart0';
+  const lijst = ZINNEN[t][sleutel] || ZINNEN.nl[sleutel] || ZINNEN[t].kaart0;
+  let wanneer = '';
+  if (b?.datum) {
+    const d = b.datum as string;
+    if (b.weekend) {
+      const dow = new Date(d + 'T12:00:00Z').getUTCDay();
+      const za = new Date(Date.parse(d) + (dow === 5 ? 1 : dow === 0 ? -1 : 0) * 86400000).toISOString().slice(0, 10);
+      const dagen = (Date.parse(za) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000;
+      wanneer = dagen <= 6 && dagen >= -1 ? WEEKEND[t][0] : WEEKEND[t][1].replace('{d}', datumTekst(za, t));
+    } else wanneer = OP_DAG[t].replace('{d}', datumTekst(d, t));
+  }
+  const link = kort + (kort.includes('?') ? '&' : '?') + 'h=' + HAAK_LETTER[soort];
+  return lijst[h % lijst.length]
+    .replaceAll('{n}', String(n)).replaceAll('{z}', String(z)).replaceAll('{km}', String(b?.km ?? 15))
+    .replaceAll('{plaats}', b?.plaats || '').replaceAll('{wanneer_gross}', wanneer.charAt(0).toUpperCase() + wanneer.slice(1))
+    .replaceAll('{wanneer}', wanneer).replaceAll('{dag}', b?.datum ? datumTekst(b.datum, t, true) : '')
+    .replaceAll('{link}', link);
+}
+async function deel(sb: any, listingId: string, taal?: string | null, haak?: string | null, kenmerk?: string | null): Promise<{ url: string; fb: string }> {
   const kort = await korteLink(sb, listingId, taal);
-  return { url: kort.startsWith('http') ? kort : 'https://' + kort, fb: fbTekst(kort, taal) };
+  return { url: kort.startsWith('http') ? kort : 'https://' + kort, fb: await fbZin(sb, listingId, kort, taal, haak, kenmerk) };
 }
 
 function dmTekst(p: any): string {
@@ -1191,7 +1344,7 @@ async function knop(sb: any, chat: string, cq: any) {
     try {
       const reviewer = await curatorId(sb);
       const listingId = await publishPending(sb, p, reviewer, null);
-      const d = await deel(sb, listingId, p.taal);
+      const d = await deel(sb, listingId, p.taal, p.haak, p.kenmerk);
       const st = (await sb.from('listings').select('event_subtype').eq('id', listingId).maybeSingle()).data?.event_subtype ?? null;
       await tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', disable_web_page_preview: true,
         text: `✅ <b>${esc(p.title)}</b> staat live\n🏷 Soort: ${soortNaam(st)}\n${d.url}`, reply_markup: soortKnoppen(listingId, st) });
@@ -1344,7 +1497,7 @@ async function api(sb: any, req: Request): Promise<Response> {
         if (b.zonder_contact === true && !heeftContact(p)) {
           await sb.from('pending_events').update({ review_notes: 'geplaatst zonder contact (admin)' }).eq('id', p.id);
         }
-        return apiJson({ listing_id: listingId, ...(await deel(sb, listingId, p.taal)) });
+        return apiJson({ listing_id: listingId, ...(await deel(sb, listingId, p.taal, p.haak, p.kenmerk)) });
       } catch (e) { return apiJson({ error: (e as Error).message }, 500); }
     }
 
@@ -1409,13 +1562,15 @@ async function api(sb: any, req: Request): Promise<Response> {
       const r = await sb.from('listings').select('id,title,city,date_start,event_subtype,created_at,short_code')
         .eq('placed_by', 'yardigo').order('created_at', { ascending: false }).limit(30);
       const ids = (r.data || []).map((l: any) => l.id);
-      const talen = ids.length ? (await sb.from('pending_events').select('approved_listing_id,taal:raw_ai_response->parse_event->>taal').in('approved_listing_id', ids)).data || [] : [];
+      const talen = ids.length ? (await sb.from('pending_events').select('approved_listing_id,taal:raw_ai_response->parse_event->>taal,haak:raw_ai_response->parse_event->>haak,kenmerk:raw_ai_response->parse_event->>kenmerk').in('approved_listing_id', ids)).data || [] : [];
       const taalVan = new Map(talen.map((t: any) => [t.approved_listing_id, t.taal]));
+      const pVan = new Map(talen.map((t: any) => [t.approved_listing_id, t]));
       return apiJson({ items: await Promise.all((r.data || []).map(async (l: any) => {
         const taal = taalVan.get(l.id) as string | undefined;
         const domein = await domeinVan(sb, l.id, taal);
         const kort = (l.short_code ? `${domein}/s/${l.short_code}` : `https://www.${domein}/v/${l.id}`) + (taal === 'fr' || taal === 'de' ? `?lang=${taal}` : '');
-        return { ...l, url: kort.startsWith('http') ? kort : 'https://' + kort, fb: fbTekst(kort, taal) };
+        const pe: any = pVan.get(l.id) || {};
+        return { ...l, url: kort.startsWith('http') ? kort : 'https://' + kort, fb: await fbZin(sb, l.id, kort, taal, pe.haak, pe.kenmerk) };
       })) });
     }
   }

@@ -200,6 +200,8 @@
         knop.href = '/account?claim=' + encodeURIComponent(v.id);
       }
       blok.hidden = false;
+      // Via de claim-zin onder een Facebook-post (/s/<code>?h=c): meteen naar dit blok.
+      if (location.hash === '#org-claim') blok.scrollIntoView({ block: 'center' });
     }).catch(function () {});
   }
 

@@ -96,6 +96,8 @@ interface EventSchema {
   telefoon: string | null;
   email: string | null;
   taal: 'nl' | 'fr' | 'de' | 'en' | null;
+  haak: 'kaart' | 'claimen' | 'kraam' | 'kenmerk' | 'zelf' | null;
+  kenmerk: 'binnen' | 'avond' | 'kinderen' | 'gratis' | 'groot' | null;
   datums: Array<{ datum: string; starttijd: string | null; eindtijd: string | null }>;
   verkooppunten: number | null;
   land: 'NL' | 'BE' | 'DE' | 'LU' | 'FR' | null;
@@ -382,6 +384,8 @@ function buildSystemPrompt(today: string, hintCountry: string, keepAddress = fal
     '  "telefoon": string | null,',
     '  "email": string | null,',
     '  "taal": "nl" | "fr" | "de" | "en" | null,',
+    '  "haak": "kaart" | "claimen" | "kraam" | "kenmerk" | "zelf",',
+    '  "kenmerk": "binnen" | "avond" | "kinderen" | "gratis" | "groot" | null,',
     '  "datums": [{ "datum": "YYYY-MM-DD", "starttijd": "HH:MM" | null, "eindtijd": "HH:MM" | null }],',
     '  "verkooppunten": number | null,',
     '  "land": "NL" | "BE" | "DE" | "LU" | "FR" | null,',
@@ -406,6 +410,8 @@ function buildSystemPrompt(today: string, hintCountry: string, keepAddress = fal
     '- postcode = de postcode van de verkoop zoals vermeld (ook als die in het adres staat); anders null.',
     '- ' + VASTE_PLEK_UITLEG + ' Bij een vaste plek mag datum null zijn; vul dan wel titel (de naam), plaats, adres en eventuele website, telefoon en email in.',
     '- taal = de taal waarin de affiche of post zelf geschreven is (nl, fr, de of en). Kijk naar de zinnen, niet naar los geplakte links. Andere taal of twijfel: null.',
+    '- haak = welke reactie onder de Facebook-post het best past, kies er één: "zelf" bij een particuliere verkoop (één huis of gezin, of bewoners die zelf verkopen); "kraam" als de affiche kraamhuur, inschrijven, aanmelden of "standhouders gezocht" noemt; "kenmerk" als er iets duidelijk opvalt (zie kenmerk); "claimen" bij een markt van een organisatie, vereniging, school of bedrijf met een naam, website of telefoonnummer; anders "kaart".',
+    '- kenmerk = alleen als het duidelijk op de affiche staat: "binnen" (overdekt, in een hal/zaal/kerk), "avond" (begint na 16:00 of heet avondmarkt), "kinderen" (kinderrommelmarkt, kinderen verkopen zelf), "gratis" (gratis entree), "groot" (100 of meer kramen genoemd). Anders null. haak = "kenmerk" mag alleen als kenmerk niet null is.',
     '',
     'Als de bron GEEN lokaal-verkoop-evenement en ook geen vaste plek (zie vaste_plek) bevat (onleesbaar, ander onderwerp, alleen een meme, enz.), antwoord dan met EXACT:',
     '{"error": "geen event gevonden"}',
@@ -622,6 +628,10 @@ function normalizeEvent(raw: Record<string, unknown>): EventSchema {
     telefoon:     clean(raw.telefoon),
     email:        clean(raw.email),
     taal:         (() => { const t = clean(raw.taal)?.toLowerCase(); return t && ['nl', 'fr', 'de', 'en'].includes(t) ? t as EventSchema['taal'] : null; })(),
+    kenmerk:      (() => { const k = clean(raw.kenmerk)?.toLowerCase(); return k && ['binnen', 'avond', 'kinderen', 'gratis', 'groot'].includes(k) ? k as EventSchema['kenmerk'] : null; })(),
+    haak:         (() => { const h = clean(raw.haak)?.toLowerCase(); const k = clean(raw.kenmerk)?.toLowerCase();
+                    if (h === 'kenmerk' && !(k && ['binnen', 'avond', 'kinderen', 'gratis', 'groot'].includes(k))) return 'kaart';
+                    return h && ['kaart', 'claimen', 'kraam', 'kenmerk', 'zelf'].includes(h) ? h as EventSchema['haak'] : null; })(),
     datums:       (Array.isArray(raw.datums) ? raw.datums : []).flatMap((d: any) => {
       const dd = clean(d?.datum), ds = clean(d?.starttijd), de = clean(d?.eindtijd);
       return dd && /^\d{4}-\d{2}-\d{2}$/.test(dd) ? [{

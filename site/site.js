@@ -520,6 +520,9 @@
       var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
       // Alleen de site waar je vandaan komt (geen volledige verwijzende URL).
       var ref = ''; try { ref = document.referrer ? new URL(document.referrer).origin : ''; } catch (e) { /* geen */ }
+      // Link onder een Facebook-post (/s/<code>?h=x → ?via=fb-x): telt als 'via:fb-x'.
+      var via = new URLSearchParams(location.search).get('via');
+      if (via && /^fb-[a-z]$/.test(via)) ref = 'via:' + via;
       fetch('https://fwehqudhwzcnkcuypuqw.supabase.co/rest/v1/rpc/track_page_view', {
         method: 'POST', keepalive: true,
         headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
