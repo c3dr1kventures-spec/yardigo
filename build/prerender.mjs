@@ -152,9 +152,13 @@ async function fetchListings() {
       // Rommelroutes staan in de database als rommelmarkt met subsoort
       // rommelroute. Op de site zijn het een eigen soort: ze staan alleen op
       // de rommelroute-pagina's, niet op die van rommelmarkten.
-      paginaCats: String(l.event_subtype || '').toLowerCase() === 'rommelroute' ? ['buurtverkoop']
-        : l.category === 'rommelmarkt' && beursSoort(l.event_subtype) ? ['beurs', 'beurs:' + beursSoort(l.event_subtype)]
-        : [l.category],
+      paginaCats: (() => {
+        const c = String(l.event_subtype || '').toLowerCase() === 'rommelroute' ? ['buurtverkoop']
+          : l.category === 'rommelmarkt' && beursSoort(l.event_subtype) ? ['beurs', 'beurs:' + beursSoort(l.event_subtype)]
+          : [l.category];
+        // Kerstmarkt: ook op /kerstmarkten/ (en blijft op de rommelmarktpagina's).
+        return c.length === 1 && ['rommelmarkt', 'vlooienmarkt'].includes(c[0]) && isKerstListing(l) ? [...c, 'kerst'] : c;
+      })(),
       type: CATEGORY_TO_TYPE[l.category] || 'particulier',
       event_subtype: l.event_subtype,
       date: l.date_start,
@@ -316,6 +320,12 @@ function renderVerkoopHtml(shell, sale, listings) {
   } else if (sale.lat && sale.lng) {
     h = vervangVerplicht(h, 'id="route" href="#"', `id="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=${sale.lat.toFixed(5)},${sale.lng.toFixed(5)}"`, 'route-link');
   }
+  if (sale.paginaCats.includes('kerst')) {
+    const slug = slugify(sale.city);
+    const doel = sale.plaats_ok && slug && slug.length >= 3 && !SKIP_CITIES.has(slug) && PAGINA_LANDEN.has(sale.land) ? `/kerstmarkten/${slug}` : '/kerstmarkten/';
+    const tekst = doel === '/kerstmarkten/' ? 'Alle kerstmarkten' : `Meer kerstmarkten in ${sale.city}`;
+    h = vervangVerplicht(h, '<span data-i18n="det.back">Terug naar de kaart</span></a></p>', `<span data-i18n="det.back">Terug naar de kaart</span></a> · <a href="${doel}">${esc(tekst)}</a></p>`, 'kerst-link');
+  }
   h = vervangVerplicht(h, 'id="app" href="/app"', `id="app" href="/app?v=${esc(sale.id)}"`, 'app-link');
   h = vervangVerplicht(h, 'id="eigenaar-link" href="/app"', `id="eigenaar-link" href="/app?v=${esc(sale.id)}"`, 'eigenaar-link');
   if (dag.length) {
@@ -343,7 +353,104 @@ const CATEGORY_TO_LANDINGS = {
   vlooienmarkt: [{ path: 'vlooienmarkt', label: 'Vlooienmarkt', labelPlural: 'vlooienmarkten', labelSingular: 'vlooienmarkt' }],
   rommelmarkt: [{ path: 'rommelmarkt', label: 'Rommelmarkt', labelPlural: 'rommelmarkten', labelSingular: 'rommelmarkt' }],
   beurs: [{ path: 'beurzen', label: 'Beurzen', labelPlural: 'beurzen', labelSingular: 'beurs', beurs: true }],
+  kerst: [{ path: 'kerstmarkten', label: 'Kerstmarkten', labelPlural: 'kerstmarkten', labelSingular: 'kerstmarkt', kerst: true }],
 };
+
+// ─── Kerstmarkten (9 dec 2026) ─────────────────────────────────────────
+// Zelfde herkenning als de kaart (site/kaart.js isKerst). Eigen teksten met
+// het jaar erin: mensen zoeken op "kerstmarkt <plaats> 2026".
+const KERST = /kerst|weihnacht|no[eë]l\b|christmas|xmas|winter ?fair|winter ?markt/i;
+function isKerstListing(l) { return KERST.test(l.event_subtype || '') || KERST.test(l.title || ''); }
+function kerstJaar() { const d = dagNL(); return Number(d.slice(0, 4)) - (d.slice(5, 7) === '01' ? 1 : 0); }
+function datumKort(iso) { return fmtDate(iso).replace(/ \d{4}$/, ''); }
+// Vrijdag t/m zondag als één weekend; doordeweeks per dag.
+function weekendSleutel(iso) {
+  const dow = new Date(iso + 'T12:00:00Z').getUTCDay();
+  if (dow === 5) return plusDagen(iso, 1);
+  if (dow === 0) return plusDagen(iso, -1);
+  return iso;
+}
+function weekendNaam(za) {
+  const dow = new Date(za + 'T12:00:00Z').getUTCDay();
+  if (dow !== 6) return new Date(za + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const zo = plusDagen(za, 1);
+  return za.slice(0, 7) === zo.slice(0, 7) ? `weekend ${Number(za.slice(8))} en ${datumKort(zo)}` : `weekend ${datumKort(za)} en ${datumKort(zo)}`;
+}
+function kaartKnop(href, tekst) {
+  return `<p style="margin:14px 0"><a class="yg-btn yg-btn--primary" href="${esc(href)}">${esc(tekst)}</a></p>`;
+}
+function faqHtml(vragen) {
+  return '<section><h2>Veelgestelde vragen over kerstmarkten</h2>' +
+    vragen.map(([v, a]) => `<h3 style="margin:16px 0 4px;font-size:17px">${esc(v)}</h3><p>${a}</p>`).join('') + '</section>';
+}
+function faqJsonLd(vragen) {
+  return { '@type': 'FAQPage', mainEntity: vragen.map(([v, a]) => ({ '@type': 'Question', name: v,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) };
+}
+
+function renderKerstIndexHtml(template, t, listings, groups) {
+  const today = dagNL(), jaar = kerstJaar();
+  const [za, zo] = weekendRange(today);
+  const komend = listings.filter(l => hoortBij(t, l) && l.date >= today && PAGINA_LANDEN.has(l.land))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.from || '').localeCompare(b.from || ''));
+  const weekend = komend.filter(l => l.date >= za && l.date <= zo);
+  const plaatsen = [...groups.values()].filter(g => g.path === t.path && g.indexeren)
+    .sort((a, b) => b.upcoming.length - a.upcoming.length || a.city.localeCompare(b.city));
+  const canonical = `${BASE_URL}/${t.path}/`;
+  // Per weekend (vr-zo samen), doordeweeks per dag.
+  const perWeekend = new Map();
+  for (const l of komend) { const k = weekendSleutel(l.date); if (!perWeekend.has(k)) perWeekend.set(k, []); perWeekend.get(k).push(l); }
+  const drukste = [...perWeekend.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+  let blokken = kaartKnop('/kaart?soort=kerst', 'Alle kerstmarkten op de kaart');
+  for (const [k, lijst] of perWeekend) {
+    if (k >= za && k <= zo) continue; // staat al bovenaan
+    blokken += `<section><h2>Kerstmarkten ${esc(weekendNaam(k))} <span style="color:#9A8E82;font-weight:500">(${lijst.length})</span></h2>${saleCardsHtml(lijst.slice(0, 24), '')}` +
+      (lijst.length > 24 ? `<p><a href="/kaart?soort=kerst" style="color:#E07B39;font-weight:700">Nog ${lijst.length - 24} op de kaart →</a></p>` : '') + '</section>';
+  }
+  const provs = provincieTelling(t, listings, today);
+  if (provs.length) blokken += `<section><h2>Kerstmarkten per provincie</h2><div class="nearby-grid">`
+    + provs.map(([slug, n]) => `<a class="nearby-link" href="/${t.path}/provincie/${slug}">${esc(PROVINCIES[slug])} <span style="color:#9A8E82;font-weight:500;font-size:11px">(${n})</span></a>`).join('') + '</div></section>';
+  if (plaatsen.length) blokken += `<section><h2>Kerstmarkten per plaats</h2><div class="nearby-grid">`
+    + plaatsen.map(g => `<a class="nearby-link" href="/${t.path}/${g.citySlug}">${esc(g.city)} <span style="color:#9A8E82;font-weight:500;font-size:11px">(${g.upcoming.length})</span></a>`).join('') + '</div></section>';
+  const periode = za === zo ? datumKort(za) : `${Number(za.slice(8))} en ${datumKort(zo)}`;
+  const vragen = komend.length ? [
+    [`Wanneer zijn de kerstmarkten in ${jaar}?`, `Op YardiGo staan ${komend.length} komende kerstmarkten, van ${esc(datumKort(komend[0].date))} tot en met ${esc(datumKort(komend[komend.length - 1].date))}.` +
+      (drukste ? ` De meeste zijn er ${new Date(drukste[0] + 'T12:00:00Z').getUTCDay() === 6 ? 'in het ' : 'op '}${esc(weekendNaam(drukste[0]))}: ${drukste[1].length} kerstmarkten.` : '')],
+    ['Welke kerstmarkten zijn er dit weekend?', `Dit weekend (${esc(periode)}) staan er ${weekend.length} kerstmarkten op YardiGo. Je vindt ze bovenaan deze pagina en op <a href="/${t.path}/dit-weekend">kerstmarkten dit weekend</a>.`],
+    ['Hoe vind ik een kerstmarkt bij mij in de buurt?', 'Open <a href="/kaart?soort=kerst">de kaart</a>, zoek je plaats en zet de knop Kerstmarkten aan. Je ziet dan alleen de kerstmarkten, met datum, tijd en route. Of kies hieronder je provincie of plaats.'],
+    ['Kan ik ook rommelmarkten en garagesales in de buurt zien?', 'Ja. Op de kaart staan ook rommelmarkten, rommelroutes, garagesales en kringloopwinkels. Zo maak je van een kerstmarkt een dagje uit.'],
+    ['Ik organiseer een kerstmarkt. Hoe zet ik hem erop?', 'Gratis, via <a href="/aanmelden">aanmelden</a>. Je kunt er een affiche, tijden en info voor bezoekers en standhouders bij zetten.'],
+  ] : [];
+  return fillLanding(template, {
+    titleTag: `Kerstmarkten ${jaar}: alle kerstmarkten in Nederland en België per weekend en plaats`,
+    indexeren: true,
+    breadcrumbHtml: '<a href="/">Home</a> › Kerstmarkten',
+    statsHtml: statsHtml([
+      `<strong>${komend.length}</strong> komende kerstmarkten`,
+      `<strong>${weekend.length}</strong> dit weekend`,
+      `<strong>${plaatsen.length}</strong> plaatsen`,
+    ]),
+    listTitle: `Kerstmarkten dit weekend (${periode})`,
+    listHtml: weekend.length ? saleCardsHtml(weekend.slice(0, 40), '') + (weekend.length > 40 ? `<p><a href="/${t.path}/dit-weekend" style="color:#E07B39;font-weight:700">Alle ${weekend.length} kerstmarkten dit weekend →</a></p>` : '')
+      : `<div class="empty-box">${komend.length ? 'Dit weekend staan er geen kerstmarkten op YardiGo. Hieronder zie je de volgende.' : `Het kerstmarktseizoen ${jaar} is voorbij. Vanaf november staan hier weer de kerstmarkten van dit jaar.`}</div>`,
+    extraHtml: blokken + (vragen.length ? faqHtml(vragen) : ''),
+    nearbyHtml: '', labelSingular: 'kerstmarkt',
+    h1: `Kerstmarkten ${jaar}`,
+    intro: komend.length
+      ? `Alle ${komend.length} kerstmarkten van ${jaar} in Nederland en België op een rij: per weekend, per provincie en per plaats, met datum, openingstijden en route. Van de kerstmarkt in je eigen dorp tot een grote kerstfair: zo zie je snel waar je dit weekend naartoe kunt.`
+      : `Hier vind je elk jaar de kerstmarkten in Nederland en België, per weekend en per plaats.`,
+    metaDesc: `Kerstmarkten ${jaar}: ${komend.length} kerstmarkten in Nederland en België, ${weekend.length} dit weekend. Per provincie en plaats, met datum, tijden en route op de kaart.`,
+    canonical,
+    jsonLd: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
+        { '@type': 'ListItem', position: 2, name: 'Kerstmarkten', item: canonical } ] },
+      { '@type': 'ItemList', name: `Kerstmarkten ${jaar}`, itemListElement: komend.slice(0, 30).map((l, i) => ({
+        '@type': 'ListItem', position: i + 1, url: `${baseFor(l.land)}/v/${l.id}`, name: l.title })) },
+      ...(vragen.length ? [faqJsonLd(vragen)] : []),
+    ] },
+  });
+}
 // Beurzen: in de database een markt met een beurs-subtype (zie
 // supabase/functions/_shared/subtypes.ts). Ze staan op /beurzen/ en op de
 // pagina van hun eigen soort, niet bij de rommelmarkten.
@@ -512,13 +619,15 @@ function renderLandingHtml(template, group, allGroups) {
   const base = group.base;
   const canonical = `${base}/${group.path}/${group.citySlug}`;
   const heeftKomend = group.upcoming.length > 0;
+  const kerst = group.path === 'kerstmarkten', jaar = kerstJaar();
 
   const listHtml = heeftKomend
     ? saleCardsHtml(group.upcoming.slice(0, 20), cityHuman)
     : '<div class="empty-box">Er staan nu geen ' + esc(labelPlural) + ' in ' + esc(cityHuman) + ' gepland. Zet in de app een melding aan, dan hoor je het als er een bijkomt.</div>';
-  const extraHtml = group.recent.length
+  const extraHtml = (kerst && group.center ? kaartKnop(`/kaart?soort=kerst&lat=${group.center.lat.toFixed(4)}&lng=${group.center.lng.toFixed(4)}&p=${encodeURIComponent(cityHuman)}`, `Kerstmarkten rond ${cityHuman} op de kaart`) : '')
+    + (group.recent.length
     ? `<section><h2>Recent geweest in ${esc(cityHuman)}</h2>${saleCardsHtml(group.recent.slice(0, 10), cityHuman, { verleden: true })}</section>`
-    : '';
+    : '');
 
   // Nabije plaatsen met hetzelfde type.
   let nearbyHtml = '';
@@ -540,22 +649,25 @@ function renderLandingHtml(template, group, allGroups) {
   }
 
   return fillLanding(template, {
-    titleTag: `${group.label} ${cityHuman}: komende verkopen`,
+    titleTag: kerst ? `Kerstmarkt ${cityHuman} ${jaar}: alle kerstmarkten met data en tijden` : `${group.label} ${cityHuman}: komende verkopen`,
     indexeren: group.indexeren,
     ogLocale: ogLocaleFor(group.land),
     breadcrumbHtml: `<a href="/">Home</a> › <a href="/${group.path}/">${esc(group.label)}</a> › `
       + (group.provincie && PROVINCIES[group.provincie] ? `<a href="/${group.path}/provincie/${group.provincie}">${esc(PROVINCIES[group.provincie])}</a> › ` : '')
       + esc(cityHuman),
     statsHtml: statsHtml([
-      `<strong>${group.upcoming.length}</strong> komende ${group.upcoming.length === 1 ? 'verkoop' : 'verkopen'}`,
+      kerst ? `<strong>${group.upcoming.length}</strong> komende ${group.upcoming.length === 1 ? 'kerstmarkt' : 'kerstmarkten'}` : `<strong>${group.upcoming.length}</strong> komende ${group.upcoming.length === 1 ? 'verkoop' : 'verkopen'}`,
       `📍 <strong>${esc(cityHuman)}</strong> en omgeving`,
       '🆓 Gratis te bekijken',
     ]),
     listTitle: `Komende ${labelPlural} in ${cityHuman}`,
     listHtml, extraHtml, nearbyHtml, labelSingular,
-    h1: `${group.label} ${cityHuman}: komende verkopen op de kaart`,
-    intro: `Op zoek naar een ${labelSingular} in ${cityHuman}? Hieronder zie je alle aankomende ${labelPlural} die op YardiGo geplaatst zijn, met datum, tijd en locatie. Klik door voor foto's, route en contact met de organisator.`,
-    metaDesc: `Aankomende ${labelPlural} in ${cityHuman} op één plek: datum, tijd, foto's en route. Bekijk welke verkopen er deze week zijn en plaats gratis je eigen.`,
+    h1: kerst ? `Kerstmarkten in ${cityHuman} ${jaar}` : `${group.label} ${cityHuman}: komende verkopen op de kaart`,
+    intro: kerst ? (heeftKomend
+      ? `Welke kerstmarkten zijn er in ${cityHuman} en omgeving? Hier staan ${group.upcoming.length === 1 ? 'de kerstmarkt' : `alle ${group.upcoming.length} kerstmarkten`} van ${jaar} die op YardiGo staan, met datum, openingstijden en plaats. De eerstvolgende is op ${datumKort(group.upcoming[0].date)}. Klik door voor de affiche, foto's en route, of bekijk de kerstmarkten in de buurt.`
+      : `Er staan nu geen kerstmarkten in ${cityHuman} gepland. Hieronder zie je welke er geweest zijn en waar je in de buurt wel terechtkunt.`)
+      : `Op zoek naar een ${labelSingular} in ${cityHuman}? Hieronder zie je alle aankomende ${labelPlural} die op YardiGo geplaatst zijn, met datum, tijd en locatie. Klik door voor foto's, route en contact met de organisator.`,
+    metaDesc: kerst ? `Kerstmarkt ${cityHuman} ${jaar}: ${group.upcoming.length} ${group.upcoming.length === 1 ? 'kerstmarkt' : 'kerstmarkten'} met datum, openingstijden en route. Plus de kerstmarkten in de buurt op de kaart.` : `Aankomende ${labelPlural} in ${cityHuman} op één plek: datum, tijd, foto's en route. Bekijk welke verkopen er deze week zijn en plaats gratis je eigen.`,
     canonical,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -682,6 +794,7 @@ function renderProvincieHtml(template, t, slug, listings, groups) {
     .filter(g => g.path === t.path && g.provincie === slug && g.indexeren)
     .sort((a, b) => b.upcoming.length - a.upcoming.length || a.city.localeCompare(b.city));
   const canonical = `${base}/${t.path}/provincie/${slug}`;
+  const kerst = !!t.kerst, jaar = kerstJaar();
 
   let grid = '';
   if (plaatsen.length) {
@@ -691,7 +804,7 @@ function renderProvincieHtml(template, t, slug, listings, groups) {
   }
 
   return fillLanding(template, {
-    titleTag: `${t.label} ${naam}: komende ${t.labelPlural}`,
+    titleTag: kerst ? `Kerstmarkten ${naam} ${jaar}: alle kerstmarkten per plaats` : `${t.label} ${naam}: komende ${t.labelPlural}`,
     // Altijd indexeren, net als de plaatspagina's: de URL blijft, de inhoud wisselt.
     indexeren: true,
     ogLocale: ogLocaleFor(land),
@@ -707,9 +820,9 @@ function renderProvincieHtml(template, t, slug, listings, groups) {
     extraHtml: grid,
     nearbyHtml: '',
     labelSingular: t.labelSingular,
-    h1: `${t.label} in ${naam}: komende verkopen`,
-    intro: `Alle ${t.labelPlural} in ${naam} die op YardiGo staan, met datum, tijd en plaats. Kies een plaats voor meer details, foto's en route.`,
-    metaDesc: `Komende ${t.labelPlural} in ${naam}: datum, tijd, plaats en route. Bekijk wat er bij jou in de buurt is en plaats gratis je eigen.`,
+    h1: kerst ? `Kerstmarkten in ${naam} ${jaar}` : `${t.label} in ${naam}: komende verkopen`,
+    intro: kerst ? `Alle ${komend.length} kerstmarkten van ${jaar} in ${naam}, met datum, openingstijden en plaats. Kies een plaats of open de kaart om te zien wat er dichtbij is.` : `Alle ${t.labelPlural} in ${naam} die op YardiGo staan, met datum, tijd en plaats. Kies een plaats voor meer details, foto's en route.`,
+    metaDesc: kerst ? `Kerstmarkten ${naam} ${jaar}: ${komend.length} kerstmarkten met datum, tijden en route, per plaats.` : `Komende ${t.labelPlural} in ${naam}: datum, tijd, plaats en route. Bekijk wat er bij jou in de buurt is en plaats gratis je eigen.`,
     canonical,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -747,7 +860,7 @@ function renderWeekendHtml(template, t, listings) {
     : `${fmtDate(za).replace(/ \d{4}$/, '')} en ${fmtDate(zo)}`;
 
   return fillLanding(template, {
-    titleTag: `${t.label} dit weekend: ${periode}`,
+    titleTag: t.kerst ? `Kerstmarkten dit weekend (${periode}): alle ${weekend.length} kerstmarkten` : `${t.label} dit weekend: ${periode}`,
     // Altijd indexeren: de URL blijft, de inhoud wisselt per weekend.
     indexeren: true,
     breadcrumbHtml: `<a href="/">Home</a> › <a href="/${t.path}/">${esc(t.label)}</a> › Dit weekend`,
@@ -763,7 +876,7 @@ function renderWeekendHtml(template, t, listings) {
     nearbyHtml: '',
     labelSingular: t.labelSingular,
     h1: `${t.label} dit weekend`,
-    intro: `Welke ${t.labelPlural} zijn er dit weekend (${periode})? Hier staan ze allemaal, in Nederland en België, met tijd en plaats.`,
+    intro: t.kerst ? `Welke kerstmarkten zijn er dit weekend (${periode})? Hier staan ze allemaal, in Nederland en België, met openingstijden en plaats. Zoek je iets dichtbij? Open de kerstmarkten op de kaart.` : `Welke ${t.labelPlural} zijn er dit weekend (${periode})? Hier staan ze allemaal, in Nederland en België, met tijd en plaats.`,
     metaDesc: `${t.label} dit weekend (${periode}): alle ${t.labelPlural} in Nederland en België met datum, tijd en route.`,
     canonical,
     jsonLd: {
@@ -1326,7 +1439,7 @@ async function main() {
 
   const types = landingTypes();
   for (const t of types) {
-    schrijfPagina(t.path, renderTypeIndexHtml(landingTemplate, t, listings, landingGroups));
+    schrijfPagina(t.path, t.kerst ? renderKerstIndexHtml(landingTemplate, t, listings, landingGroups) : renderTypeIndexHtml(landingTemplate, t, listings, landingGroups));
     schrijfPagina(`${t.path}/dit-weekend`, renderWeekendHtml(landingTemplate, t, listings));
   }
   console.log(`  rendered ${types.length * 2} overzicht- en weekendpagina's`);
