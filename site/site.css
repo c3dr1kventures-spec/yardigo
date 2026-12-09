@@ -24,6 +24,7 @@
   --yg-amber-text: #7A5A10;
   --yg-plum: #7A4E8C;
   --yg-plum-text: #643C75;
+  --yg-kerst: #B4262F;
   --yg-wood: #8A5A2B;
   --yg-wood-text: #6B4520;
   --yg-wood-tint: #F1E6D3;
@@ -177,6 +178,13 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-tag--oprit::before { background: var(--yg-ink); }
 .yg-tag--route:hover, .yg-tag--oprit:hover { color: var(--yg-ink); }
 .yg-tag--beurs { background: var(--yg-plum); }
+/* Kerstmarkt: rode pin, blijft verder een markt (9 dec 2026). */
+.yg-tag--kerst { background: var(--yg-kerst); }
+.yg-tag--kerst::after { border-top-color: var(--yg-kerst); }
+.yg-tag--kerst::before { background: #F6D6D8; }
+.yg-dot--kerst { background: var(--yg-kerst); }
+.yg-mark--kerst { width: 16px; height: 10px; border-radius: 3px 5px 5px 3px; background: var(--yg-kerst); }
+.yg-chip.yg-chip--kerst[aria-pressed="true"] { border-color: var(--yg-kerst); background: #FBEAEB; }
 .yg-tag--beurs::after { border-top-color: var(--yg-plum); }
 .yg-tag--beurs::before { background: #E6D5EE; }
 .yg-tag.is-selected { background: var(--yg-ink); color: #FFFFFF; z-index: 3; box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px var(--yg-ink); }
@@ -202,6 +210,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-groep--route { background: var(--yg-terra); color: var(--yg-ink); box-shadow: 0 0 0 5px rgba(224, 123, 57, .25), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--oprit { background: var(--yg-amber); color: var(--yg-ink); box-shadow: 0 0 0 5px rgba(242, 168, 48, .3), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--beurs { background: var(--yg-plum); box-shadow: 0 0 0 5px rgba(122, 78, 140, .25), 0 2px 6px rgba(30, 41, 34, .28); }
+.yg-groep--kerst { background: var(--yg-kerst); box-shadow: 0 0 0 5px rgba(180, 38, 47, .22), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--winkel { background: var(--yg-wood); border-radius: 7px; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 5px rgba(138, 90, 43, .25), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--oliebol { background: radial-gradient(circle at 34% 28%, #FFF3DC 0 10%, #F2D29A 22%, #D39A52 58%, #A8672C 100%); color: #3B2208; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 4px rgba(211, 154, 82, .3), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep:hover { transform: scale(1.08); }

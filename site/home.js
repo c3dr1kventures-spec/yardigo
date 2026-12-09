@@ -5,7 +5,7 @@
   'use strict';
 
   var K, kaart, popup, alles = [];
-  var state = { plek: null, wanneer: 'alles', lagen: { oprit: true, route: true, markt: true, beurs: true } };
+  var state = { plek: null, wanneer: 'alles', lagen: { oprit: true, route: true, markt: true, beurs: true }, alleenKerst: false };
   var STRAAL_KM = 50;
   var GARAGE_DAGEN = 90;
   var $ = function (id) { return document.getElementById(id); };
@@ -18,6 +18,7 @@
   function kaartLink() {
     var q = new URLSearchParams();
     if (state.plek) { q.set('lat', state.plek.lat.toFixed(4)); q.set('lng', state.plek.lng.toFixed(4)); q.set('p', state.plek.naam); }
+    if (state.alleenKerst) q.set('soort', 'kerst');
     q.set('w', state.wanneer);
     var s = q.toString();
     return '/kaart' + (s ? '?' + s : '');
@@ -83,20 +84,24 @@
     return YG.t(k, { p: state.plek ? state.plek.naam : '' });
   }
 
+  // Knop Kerstmarkten = alleen kerstmarkten; anders zitten ze gewoon bij Markten (9 dec 2026).
+  function telt(v) { return state.alleenKerst ? !!v.kerst : state.lagen[v.soort]; }
   function lagen(wk) {
-    var per = { oprit: 0, route: 0, markt: 0, beurs: 0 };
-    wk.forEach(function (v) { per[v.soort]++; });
+    var per = { oprit: 0, route: 0, markt: 0, beurs: 0 }, kerst = 0;
+    wk.forEach(function (v) { per[v.soort]++; if (v.kerst) kerst++; });
     document.querySelectorAll('#lagen button[data-s]').forEach(function (b) {
       var s = b.getAttribute('data-s');
-      b.setAttribute('aria-pressed', String(state.lagen[s]));
+      b.setAttribute('aria-pressed', String(!state.alleenKerst && state.lagen[s]));
       b.querySelector('.yg-count').textContent = per[s];
     });
+    var k = $('kerst');
+    if (k) { k.hidden = !kerst && !state.alleenKerst; k.setAttribute('aria-pressed', String(state.alleenKerst)); $('kerst-n').textContent = kerst; }
   }
 
   // herplaats: kaart opnieuw op de plek zetten (laden, nieuwe plek); niet bij lagen of periode.
   function toon(herplaats) {
     var wk = weekend();
-    var lijst = sorteer(wk.filter(function (v) { return state.lagen[v.soort]; }));
+    var lijst = sorteer(wk.filter(telt));
     var n = lijst.length;
     sluitPopup();
     lagen(wk);
@@ -283,10 +288,12 @@
     document.querySelectorAll('#lagen button[data-s]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var s = btn.getAttribute('data-s');
-        state.lagen[s] = !state.lagen[s];
+        if (state.alleenKerst) { state.alleenKerst = false; state.lagen[s] = true; }
+        else state.lagen[s] = !state.lagen[s];
         toon();
       });
     });
+    if ($('kerst')) $('kerst').addEventListener('click', function () { state.alleenKerst = !state.alleenKerst; toon(); });
 
     $('locatie').addEventListener('click', locatie);
     $('in').addEventListener('click', function () { kaart.map.zoomIn(); });

@@ -6,13 +6,27 @@
   'use strict';
 
   var K, kaart, alles = [], popup;
-  var state = { plek: null, wanneer: 'alles', soorten: { markt: true, beurs: true, route: true, oprit: true }, gekozen: null };
+  var state = { plek: null, wanneer: 'alles', soorten: { markt: true, beurs: true, route: true, oprit: true }, alleenKerst: false, gekozen: null };
   var MAX_RIJEN = 60;
   var $ = function (id) { return document.getElementById(id); };
 
+  // Knop Kerstmarkten = alleen kerstmarkten; anders zitten ze gewoon bij Markten.
+  function telt(v) { return state.alleenKerst ? !!v.kerst : state.soorten[v.soort]; }
   function huidig() {
     var lijst = K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer)));
-    return lijst.filter(function (v) { return state.soorten[v.soort]; });
+    return lijst.filter(telt);
+  }
+  function soortKnoppen() {
+    document.querySelectorAll('[data-soort]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(!state.alleenKerst && state.soorten[b.getAttribute('data-soort')]));
+    });
+    var k = $('kerst');
+    if (!k) return;
+    var n = K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer))).filter(function (v) { return v.kerst; }).length;
+    var ooit = alles.some(function (v) { return v.kerst; });
+    k.hidden = !ooit;
+    k.setAttribute('aria-pressed', String(state.alleenKerst));
+    $('kerst-n').textContent = n;
   }
 
   // Bij een periode van meer dan één weekend krijgen kaartjes een datum.
@@ -21,7 +35,8 @@
 
   function bewaarInLink() {
     var q = new URLSearchParams(location.search);
-    ['lat', 'lng', 'p', 'w'].forEach(function (k) { q.delete(k); });
+    ['lat', 'lng', 'p', 'w', 'soort'].forEach(function (k) { q.delete(k); });
+    if (state.alleenKerst) q.set('soort', 'kerst');
     if (state.plek) { q.set('lat', state.plek.lat.toFixed(4)); q.set('lng', state.plek.lng.toFixed(4)); q.set('p', state.plek.naam); }
     if (state.wanneer !== 'alles') q.set('w', state.wanneer);
     var s = q.toString();
@@ -34,10 +49,11 @@
     if (w[0] !== w[1]) { opties.push(['za', K.dagKort(w[0]) + ' ' + Number(w[0].slice(8))]); opties.push(['zo', K.dagKort(w[1]) + ' ' + Number(w[1].slice(8))]); }
     opties.push(['vandaag', YG.t('when.today')], ['volgend', YG.t('home.next')]);
     $('dagen').innerHTML = opties.map(function (o) {
-      var n = K.voegSamen(K.inPeriode(alles, K.periode(o[0]))).filter(function (v) { return state.soorten[v.soort]; }).length;
+      var n = K.voegSamen(K.inPeriode(alles, K.periode(o[0]))).filter(telt).length;
       return '<button class="yg-chip yg-chip--day" type="button" data-w="' + o[0] + '" aria-pressed="' + (o[0] === state.wanneer) + '">' +
         K.esc(o[1]) + ' <span class="yg-count yg-num">' + n + '</span></button>';
     }).join('');
+    soortKnoppen();
     $('dagen').querySelectorAll('button').forEach(function (b) {
       b.addEventListener('click', function () { state.wanneer = b.getAttribute('data-w'); sluitPopup(); dagknoppen(); zet(); bewaarInLink(); });
     });
@@ -61,7 +77,7 @@
     ol.innerHTML = '';
     rijen.slice(0, MAX_RIJEN).forEach(function (v) {
       var li = document.createElement('li');
-      var cls = 'yg-tag yg-tag--inline' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '');
+      var cls = 'yg-tag yg-tag--inline' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '') + (v.kerst ? ' yg-tag--kerst' : '');
       li.innerHTML = '<a class="yg-row' + (state.gekozen === v.id ? ' is-hot' : '') + '" href="' + K.link(v) + '" data-id="' + K.esc(v.id) + '"' + (v.foto ? ' data-groot="' + K.esc(v.foto) + '"' : '') + '>' +
         '<span class="' + cls + '">' + K.esc(metDatum() ? K.label(v, true) : v.dagen.map(K.dagKort).join(' + ')) + '</span>' +
         '<span style="min-width:0"><strong>' + K.esc(v.titel) + '</strong><span class="yg-meta">' + K.esc([v.plaats, K.tijden(v)].filter(Boolean).join(', ')) + '</span></span>' +
@@ -115,6 +131,7 @@
     var vrij = function (w) { var p = K.periode(w); return ruw.van <= p[1] && ruw.tot >= p[0]; };
     state.wanneer = vrij('weekend') ? 'weekend' : vrij('volgend') ? 'volgend' : 'alles';
     state.soorten[ruw.soort] = true;
+    if (!ruw.kerst) state.alleenKerst = false;
     state.plek = { naam: ruw.plaats, lat: ruw.lat, lng: ruw.lng };
     $('plaats').value = ruw.plaats || '';
     // Zo ver uitzoomen dat de 5 dichtstbijzijnde andere verkopen (max 25 km) ook in beeld zijn.
@@ -214,6 +231,7 @@
     K = window.YGKaart;
     var q = new URLSearchParams(location.search);
     if (['weekend', 'vandaag', 'volgend', 'za', 'zo'].indexOf(q.get('w')) > -1) state.wanneer = q.get('w');
+    if (q.get('soort') === 'kerst') state.alleenKerst = true;
     var lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng'));
     var plek = isFinite(lat) && isFinite(lng) ? { naam: q.get('p') || '', lat: lat, lng: lng } : K.bewaardePlek();
 
@@ -319,10 +337,15 @@
     document.querySelectorAll('[data-soort]').forEach(function (b) {
       b.addEventListener('click', function () {
         var s = b.getAttribute('data-soort');
-        state.soorten[s] = !state.soorten[s];
-        b.setAttribute('aria-pressed', String(state.soorten[s]));
-        sluitPopup(); dagknoppen(); zet();
+        // Vanuit "alleen kerst": deze soort komt erbij aan, niet uit.
+        if (state.alleenKerst) { state.alleenKerst = false; state.soorten[s] = true; }
+        else state.soorten[s] = !state.soorten[s];
+        sluitPopup(); dagknoppen(); zet(); bewaarInLink();
       });
+    });
+    if ($('kerst')) $('kerst').addEventListener('click', function () {
+      state.alleenKerst = !state.alleenKerst;
+      sluitPopup(); dagknoppen(); zet(); bewaarInLink();
     });
 
     $('zoek').addEventListener('submit', function (e) {

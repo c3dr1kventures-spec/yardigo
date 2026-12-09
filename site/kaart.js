@@ -68,11 +68,16 @@
     return s;
   }
 
+  // Kerstmarkt (Christian, 9 dec 2026): blijft soort 'markt' (zit dus bij Markten),
+  // maar krijgt een rode pin en een eigen knop "Kerstmarkten" (alleen kerst).
+  var KERST = /kerst|weihnacht|no[eë]l\b|christmas|xmas|winter ?fair|winter ?markt/i;
+  function isKerst(item) { return KERST.test(item.event_subtype || '') || KERST.test(item.title || ''); }
+
   function naarVerkoop(item) {
     if (typeof item.latitude !== 'number' || typeof item.longitude !== 'number') return null;
     var s = soort(item);
     return {
-      id: item.id, soort: s, sfeer: sfeerNaam(s, item.category, item.event_subtype), titel: item.title || '', plaats: item.city || '',
+      id: item.id, soort: s, kerst: s === 'markt' && isKerst(item), sfeer: sfeerNaam(s, item.category, item.event_subtype), titel: item.title || '', plaats: item.city || '',
       lat: item.latitude, lng: item.longitude, van: item.date_start, tot: item.date_end || item.date_start,
       begin: item.time_start, eind: item.time_end, benadering: !!item.location_approx,
       bevestigd: item.placed_by === 'user' || !!item.claimed_by_user_id,
@@ -632,7 +637,7 @@
     }
     function nieuweGroep(soort) {
       return L.markerClusterGroup({
-        disableClusteringAtZoom: GROEP_TOT_ZOOM, maxClusterRadius: soort === 'markt' ? 55 : 45, chunkedLoading: true,
+        disableClusteringAtZoom: GROEP_TOT_ZOOM, maxClusterRadius: soort === 'markt' || soort === 'kerst' ? 55 : 45, chunkedLoading: true,
         showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true, removeOutsideVisibleBounds: true,
         iconCreateFunction: groepIcoon(soort)
       });
@@ -640,21 +645,21 @@
     function tekenGroepen() {
       if (groepen && groepenVan === versie) return;
       weg();
-      groepen = { winkel: nieuweGroep('winkel'), boer: nieuweGroep('boer'), weekmarkt: nieuweGroep('weekmarkt'), oliebol: nieuweGroep('oliebol'), markt: nieuweGroep('markt'), beurs: nieuweGroep('beurs'), route: nieuweGroep('route'), oprit: nieuweGroep('oprit') };
+      groepen = { winkel: nieuweGroep('winkel'), boer: nieuweGroep('boer'), weekmarkt: nieuweGroep('weekmarkt'), oliebol: nieuweGroep('oliebol'), markt: nieuweGroep('markt'), kerst: nieuweGroep('kerst'), beurs: nieuweGroep('beurs'), route: nieuweGroep('route'), oprit: nieuweGroep('oprit') };
       state.lijst.forEach(function (v) {
         var m = L.marker([v.lat, v.lng], {
-          icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-dot yg-dot--' + v.soort + '"' + grootAttr(v) + '></span>', iconSize: [0, 0] }),
+          icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-dot yg-dot--' + v.soort + (v.kerst ? ' yg-dot--kerst' : '') + '"' + grootAttr(v) + '></span>', iconSize: [0, 0] }),
           title: v.titel, keyboard: true
         });
         m.on('click', function () { if (opties.opKlik) opties.opKlik(v); });
-        groepen[v.soort].addLayer(m);
+        groepen[v.kerst ? 'kerst' : v.soort].addLayer(m);
       });
       state.winkels.forEach(function (w) { groepen.winkel.addLayer(winkelPin(w)); });
       state.kramen.forEach(function (k) { groepen.oliebol.addLayer(kraamPin(k)); });
       state.plekken.weekmarkt.forEach(function (p) { groepen.weekmarkt.addLayer(plekPin(p, 'weekmarkt')); });
       state.plekken.boer.forEach(function (p) { groepen.boer.addLayer(plekPin(p, 'boer')); });
       // Volgorde = welke bovenop ligt: garagesales boven, vaste plekken onder.
-      ['winkel', 'boer', 'weekmarkt', 'oliebol', 'markt', 'beurs', 'route', 'oprit'].forEach(function (k) { map.addLayer(groepen[k]); });
+      ['winkel', 'boer', 'weekmarkt', 'oliebol', 'markt', 'kerst', 'beurs', 'route', 'oprit'].forEach(function (k) { map.addLayer(groepen[k]); });
       groepenVan = versie;
     }
     function weg() { if (groepen) { Object.keys(groepen).forEach(function (k) { map.removeLayer(groepen[k]); }); groepen = null; groepenVan = null; } }
@@ -719,7 +724,7 @@
         if (vrij) {
           bezet.push(box);
           // Stip links: lichtgroen als er een echt affiche of eigen foto is (hover toont hem groot).
-          var cls = 'yg-tag' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '') + (v.foto ? ' yg-tag--affiche' : '') + (state.gekozen === v.id ? ' is-selected' : '');
+          var cls = 'yg-tag' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '') + (v.kerst ? ' yg-tag--kerst' : '') + (v.foto ? ' yg-tag--affiche' : '') + (state.gekozen === v.id ? ' is-selected' : '');
           m = L.marker([v.lat, v.lng], {
             icon: L.divIcon({ className: 'yg-pin', html: '<span class="' + cls + '"' + grootAttr(v) + '>' + icoon(verkoopIcoon(v)) + esc(tekst) + '</span>', iconSize: [0, 0] }),
             keyboard: true, title: v.titel, riseOnHover: true, zIndexOffset: state.gekozen === v.id ? 1000 : 500 - i
@@ -727,7 +732,7 @@
         } else {
           m = L.circleMarker([v.lat, v.lng], {
             radius: 6, weight: 2, color: '#FFFFFF', fillOpacity: 1,
-            fillColor: v.soort === 'route' ? '#E07B39' : v.soort === 'oprit' ? '#F2A830' : v.soort === 'beurs' ? '#7A4E8C' : '#3A6B4A'
+            fillColor: v.kerst ? '#B4262F' : v.soort === 'route' ? '#E07B39' : v.soort === 'oprit' ? '#F2A830' : v.soort === 'beurs' ? '#7A4E8C' : '#3A6B4A'
           });
         }
         m.on('click', function () { if (opties.opKlik) opties.opKlik(v); });
