@@ -5,7 +5,7 @@
   'use strict';
 
   var K, kaart, popup, alles = [];
-  var state = { plek: null, wanneer: 'alles', lagen: { oprit: true, route: true, markt: true, beurs: true }, alleenKerst: false };
+  var state = { plek: null, wanneer: 'alles', lagen: { oprit: true, route: true, markt: true, kerst: true, beurs: false } };
   var STRAAL_KM = 50;
   var GARAGE_DAGEN = 90;
   var $ = function (id) { return document.getElementById(id); };
@@ -18,7 +18,8 @@
   function kaartLink() {
     var q = new URLSearchParams();
     if (state.plek) { q.set('lat', state.plek.lat.toFixed(4)); q.set('lng', state.plek.lng.toFixed(4)); q.set('p', state.plek.naam); }
-    if (state.alleenKerst) q.set('soort', 'kerst');
+    var aan = Object.keys(state.lagen).filter(function (k) { return state.lagen[k]; });
+    if (aan.length === 1 && aan[0] === 'kerst') q.set('soort', 'kerst');
     q.set('w', state.wanneer);
     var s = q.toString();
     return '/kaart' + (s ? '?' + s : '');
@@ -84,18 +85,19 @@
     return YG.t(k, { p: state.plek ? state.plek.naam : '' });
   }
 
-  // Knop Kerstmarkten = alleen kerstmarkten; anders zitten ze gewoon bij Markten (9 dec 2026).
-  function telt(v) { return state.alleenKerst ? !!v.kerst : state.lagen[v.soort]; }
+  // Lagen: kerstmarkten zijn een eigen laag naast de andere markten (9 dec 2026).
+  // Standaard aan: opritverkoop, rommelroutes, markten, kerstmarkten; beurzen en de rest uit.
+  function laagVan(v) { return v.kerst ? 'kerst' : v.soort; }
+  function telt(v) { return !!state.lagen[laagVan(v)]; }
   function lagen(wk) {
-    var per = { oprit: 0, route: 0, markt: 0, beurs: 0 }, kerst = 0;
-    wk.forEach(function (v) { per[v.soort]++; if (v.kerst) kerst++; });
+    var per = { oprit: 0, route: 0, markt: 0, kerst: 0, beurs: 0 };
+    wk.forEach(function (v) { per[laagVan(v)]++; });
     document.querySelectorAll('#lagen button[data-s]').forEach(function (b) {
       var s = b.getAttribute('data-s');
-      b.setAttribute('aria-pressed', String(!state.alleenKerst && state.lagen[s]));
+      b.setAttribute('aria-pressed', String(!!state.lagen[s]));
       b.querySelector('.yg-count').textContent = per[s];
+      if (s === 'kerst') b.hidden = !per.kerst && !state.lagen.kerst;
     });
-    var k = $('kerst');
-    if (k) { k.hidden = !kerst && !state.alleenKerst; k.setAttribute('aria-pressed', String(state.alleenKerst)); $('kerst-n').textContent = kerst; }
   }
 
   // herplaats: kaart opnieuw op de plek zetten (laden, nieuwe plek); niet bij lagen of periode.
@@ -274,26 +276,25 @@
     function zetKramen(aan) {
       $('kramen').setAttribute('aria-pressed', String(aan));
       kaart.kramen(aan ? kraamLijst : []);
-      try { sessionStorage.setItem('yg-kramen-uit', aan ? '' : '1'); } catch (e) {}
+      try { sessionStorage.setItem('yg-kramen-aan', aan ? '1' : ''); } catch (e) {}
     }
     K.kramen().then(function (l) {
       kraamLijst = l || [];
       if (!kraamLijst.length) return;
       $('kramen').hidden = false;
-      var uit = false; try { uit = sessionStorage.getItem('yg-kramen-uit') === '1'; } catch (e) {}
-      zetKramen(!uit);
+      // Standaard uit (Christian, 9 dec 2026); aan als je hem deze sessie aanzette.
+      var aan = false; try { aan = sessionStorage.getItem('yg-kramen-aan') === '1'; } catch (e) {}
+      zetKramen(aan);
     }).catch(function (e) { console.error(e); });
     $('kramen').addEventListener('click', function () { zetKramen($('kramen').getAttribute('aria-pressed') !== 'true'); });
 
     document.querySelectorAll('#lagen button[data-s]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var s = btn.getAttribute('data-s');
-        if (state.alleenKerst) { state.alleenKerst = false; state.lagen[s] = true; }
-        else state.lagen[s] = !state.lagen[s];
+        state.lagen[s] = !state.lagen[s];
         toon();
       });
     });
-    if ($('kerst')) $('kerst').addEventListener('click', function () { state.alleenKerst = !state.alleenKerst; toon(); });
 
     $('locatie').addEventListener('click', locatie);
     $('in').addEventListener('click', function () { kaart.map.zoomIn(); });

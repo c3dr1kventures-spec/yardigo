@@ -6,26 +6,26 @@
   'use strict';
 
   var K, kaart, alles = [], popup;
-  var state = { plek: null, wanneer: 'alles', soorten: { markt: true, beurs: true, route: true, oprit: true }, alleenKerst: false, gekozen: null };
+  var state = { plek: null, wanneer: 'alles', soorten: { oprit: true, route: true, markt: true, kerst: true, beurs: false }, gekozen: null };
   var MAX_RIJEN = 60;
   var $ = function (id) { return document.getElementById(id); };
 
-  // Knop Kerstmarkten = alleen kerstmarkten; anders zitten ze gewoon bij Markten.
-  function telt(v) { return state.alleenKerst ? !!v.kerst : state.soorten[v.soort]; }
+  // Lagen: kerstmarkten zijn een eigen laag naast de andere markten (9 dec 2026).
+  // Standaard aan: opritverkoop, rommelroutes, markten, kerstmarkten; beurzen uit.
+  function laagVan(v) { return v.kerst ? 'kerst' : v.soort; }
+  function telt(v) { return !!state.soorten[laagVan(v)]; }
   function huidig() {
     var lijst = K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer)));
     return lijst.filter(telt);
   }
   function soortKnoppen() {
     document.querySelectorAll('[data-soort]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(!state.alleenKerst && state.soorten[b.getAttribute('data-soort')]));
+      b.setAttribute('aria-pressed', String(!!state.soorten[b.getAttribute('data-soort')]));
     });
     var k = $('kerst');
     if (!k) return;
     var n = K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer))).filter(function (v) { return v.kerst; }).length;
-    var ooit = alles.some(function (v) { return v.kerst; });
-    k.hidden = !ooit;
-    k.setAttribute('aria-pressed', String(state.alleenKerst));
+    k.hidden = !alles.some(function (v) { return v.kerst; });
     $('kerst-n').textContent = n;
   }
 
@@ -36,7 +36,8 @@
   function bewaarInLink() {
     var q = new URLSearchParams(location.search);
     ['lat', 'lng', 'p', 'w', 'soort'].forEach(function (k) { q.delete(k); });
-    if (state.alleenKerst) q.set('soort', 'kerst');
+    var aan = Object.keys(state.soorten).filter(function (k) { return state.soorten[k]; });
+    if (aan.length === 1 && aan[0] === 'kerst') q.set('soort', 'kerst');
     if (state.plek) { q.set('lat', state.plek.lat.toFixed(4)); q.set('lng', state.plek.lng.toFixed(4)); q.set('p', state.plek.naam); }
     if (state.wanneer !== 'alles') q.set('w', state.wanneer);
     var s = q.toString();
@@ -130,8 +131,7 @@
     if (!ruw) return false;
     var vrij = function (w) { var p = K.periode(w); return ruw.van <= p[1] && ruw.tot >= p[0]; };
     state.wanneer = vrij('weekend') ? 'weekend' : vrij('volgend') ? 'volgend' : 'alles';
-    state.soorten[ruw.soort] = true;
-    if (!ruw.kerst) state.alleenKerst = false;
+    state.soorten[laagVan(ruw)] = true;
     state.plek = { naam: ruw.plaats, lat: ruw.lat, lng: ruw.lng };
     $('plaats').value = ruw.plaats || '';
     // Zo ver uitzoomen dat de 5 dichtstbijzijnde andere verkopen (max 25 km) ook in beeld zijn.
@@ -231,7 +231,8 @@
     K = window.YGKaart;
     var q = new URLSearchParams(location.search);
     if (['weekend', 'vandaag', 'volgend', 'za', 'zo'].indexOf(q.get('w')) > -1) state.wanneer = q.get('w');
-    if (q.get('soort') === 'kerst') state.alleenKerst = true;
+    // ?soort=kerst: alleen de kerstmarkten (link vanaf /kerstmarkten/ en Facebook).
+    if (q.get('soort') === 'kerst') Object.keys(state.soorten).forEach(function (k) { state.soorten[k] = k === 'kerst'; });
     var lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng'));
     var plek = isFinite(lat) && isFinite(lng) ? { naam: q.get('p') || '', lat: lat, lng: lng } : K.bewaardePlek();
 
@@ -308,15 +309,16 @@
     function zetKramen(aan) {
       $('kramen').setAttribute('aria-pressed', String(aan));
       kaart.kramen(aan ? kraamLijst : []);
-      try { sessionStorage.setItem('yg-kramen-uit', aan ? '' : '1'); } catch (e) {}
+      try { sessionStorage.setItem('yg-kramen-aan', aan ? '1' : ''); } catch (e) {}
     }
     K.kramen().then(function (l) {
       kraamLijst = l || [];
       if (!kraamLijst.length) return;
       $('kramen').hidden = false; $('kramen-legenda').hidden = false;
       $('kramen-n').textContent = kraamLijst.length;
-      var uit = false; try { uit = sessionStorage.getItem('yg-kramen-uit') === '1'; } catch (e) {}
-      zetKramen(!uit || new URLSearchParams(location.search).get('laag') === 'oliebollen');
+      // Standaard uit (Christian, 9 dec 2026); aan als je hem deze sessie aanzette of via ?laag=oliebollen.
+      var aan = false; try { aan = sessionStorage.getItem('yg-kramen-aan') === '1'; } catch (e) {}
+      zetKramen(aan || new URLSearchParams(location.search).get('laag') === 'oliebollen');
     }).catch(function (e) { console.error(e); });
     $('kramen').addEventListener('click', function () { zetKramen($('kramen').getAttribute('aria-pressed') !== 'true'); });
 
@@ -337,15 +339,9 @@
     document.querySelectorAll('[data-soort]').forEach(function (b) {
       b.addEventListener('click', function () {
         var s = b.getAttribute('data-soort');
-        // Vanuit "alleen kerst": deze soort komt erbij aan, niet uit.
-        if (state.alleenKerst) { state.alleenKerst = false; state.soorten[s] = true; }
-        else state.soorten[s] = !state.soorten[s];
+        state.soorten[s] = !state.soorten[s];
         sluitPopup(); dagknoppen(); zet(); bewaarInLink();
       });
-    });
-    if ($('kerst')) $('kerst').addEventListener('click', function () {
-      state.alleenKerst = !state.alleenKerst;
-      sluitPopup(); dagknoppen(); zet(); bewaarInLink();
     });
 
     $('zoek').addEventListener('submit', function (e) {

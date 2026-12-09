@@ -549,7 +549,38 @@
     if (paneel) { var m = document.createElement('a'); m.href = doel; m.textContent = tekst; paneel.appendChild(m); }
   }
 
-  function start() { vertaal(taal); menu(); accountKnop(); telBezoek(); }
+  // Rij met knoppen die je opzij kunt vegen (lagen op de kaart): de rand vervaagt
+  // aan de kant waar nog meer staat, en bij het eerste bezoek schuift de rij één
+  // keer een stukje op en terug, zodat je ziet dat je kunt vegen (9 dec 2026).
+  // Niet bij "minder beweging"; daarna onthouden in localStorage.
+  function veegRijen() {
+    var rijen = [].slice.call(document.querySelectorAll('.yg-layers, .yg-toolbar'));
+    if (!rijen.length) return;
+    function randen(el) {
+      var meer = el.scrollWidth - el.clientWidth > 4;
+      el.classList.toggle('yg-veeg--l', meer && el.scrollLeft > 4);
+      el.classList.toggle('yg-veeg--r', meer && el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
+    }
+    rijen.forEach(function (el) {
+      randen(el);
+      el.addEventListener('scroll', function () { randen(el); }, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(function () { randen(el); }).observe(el);
+      // Knoppen die later verschijnen (Kerstmarkten, Oliebollen) maken de rij langer.
+      if (window.MutationObserver) new MutationObserver(function () { randen(el); }).observe(el, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+    });
+    var gezien = false;
+    try { gezien = localStorage.getItem('yg-veeg') === '1'; } catch (e) { gezien = true; }
+    if (gezien || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: coarse)').matches) return;
+    setTimeout(function () {
+      var el = rijen.filter(function (r) { return r.offsetParent && r.scrollWidth - r.clientWidth > 24 && r.scrollLeft < 4; })[0];
+      if (!el) return;
+      try { localStorage.setItem('yg-veeg', '1'); } catch (e) {}
+      el.scrollTo({ left: Math.min(90, el.scrollWidth - el.clientWidth), behavior: 'smooth' });
+      setTimeout(function () { el.scrollTo({ left: 0, behavior: 'smooth' }); }, 750);
+    }, 1800);
+  }
+
+  function start() { vertaal(taal); menu(); accountKnop(); telBezoek(); veegRijen(); }
   if (app) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

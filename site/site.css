@@ -692,6 +692,10 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-mappage .yg-header { position: relative; top: 0; }
 .yg-toolbar { flex: none; border-bottom: 1px solid var(--yg-line); padding-block: 10px; display: flex; gap: 8px; align-items: center; overflow-x: auto; scrollbar-width: none; }
 .yg-toolbar::-webkit-scrollbar { display: none; }
+/* Veegbare knoppenrij: vervagen aan de kant waar nog meer staat (site.js veegRijen). */
+.yg-veeg--r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+.yg-veeg--l { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px); mask-image: linear-gradient(to right, transparent, #000 44px); }
+.yg-veeg--l.yg-veeg--r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
 .yg-toolbar .yg-chip { flex: none; }
 .yg-toolbar__sep { flex: none; width: 1px; height: 28px; background: var(--yg-line); margin: 0 4px; }
 .yg-split { flex: 1; min-height: 0; display: grid; grid-template-rows: var(--yg-kaart-h, 46%) 0 minmax(0, 1fr); }
