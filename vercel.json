@@ -52,6 +52,19 @@
       ]
     },
     {
+      "source": "/delen/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/delen/(.*)\\.mp4",
+      "has": [{ "type": "query", "key": "download" }],
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment; filename=\"yardigo-kerstmarkten-2026.mp4\"" }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, max-age=0" }
