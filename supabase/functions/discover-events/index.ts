@@ -31,7 +31,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { bepaalSubtype, SUBCATEGORIE_UITLEG } from '../_shared/subtypes.ts';
 import { autoCheck, publishPending } from '../_shared/publish.ts';
-import { borgPlek } from '../_shared/locatie.ts';
+import { borgPlek, zoekPlek } from '../_shared/locatie.ts';
 import { herkenVastePlek, meldVastePlek, normVastePlek, VASTE_PLEK_UITLEG } from '../_shared/vasteplek.ts';
 
 const CORS_HEADERS = {
@@ -284,6 +284,9 @@ async function zoekLosseTerm(term: string, country: string, cc: string): Promise
   return h;
 }
 
+// Gezet door de handler: Supabase-client voor de gedeelde plekzoeker.
+let plekSb: any = null;
+
 async function geocode(address: string | null, city: string | null, country: string): Promise<{ lat: number; lng: number } | null> {
   const volledig = [address, city].filter(Boolean).join(', ').trim();
   if (!volledig) return null;
@@ -296,8 +299,17 @@ async function geocode(address: string | null, city: string | null, country: str
 
   if (country === 'NL') hit = await pdokLookup(volledig);
   if (!hit && country === 'FR') hit = await banLookup(volledig);
+  // Nominatim en Photon blokkeren de Supabase-servers (403/time-outs): sinds
+  // begin december kreeg vrijwel elke Belgische en Duitse markt uit de
+  // zoektocht geen pin. Daarom eerst de gedeelde plekzoeker van de bot
+  // (Geopunt, Photon via ons Vercel-doorgeefluik, ORS), met plaatstoets.
+  if (!hit && plekSb && country !== 'FR') {
+    const lnd = ['NL', 'BE', 'DE', 'LU'].includes((country || '').toUpperCase()) ? country.toUpperCase() : null;
+    const z = await zoekPlek(plekSb, address, city, lnd);
+    if (z) hit = { lat: z.lat, lng: z.lng };
+  }
   if (!hit && cc)       hit = await nominatimLookup(volledig, cc);
-  if (!hit)             hit = await photonLookup(volledig, cc, address ? city : null);
+  if (!hit && !plekSb)  hit = await photonLookup(volledig, cc, address ? city : null);
   if (!hit && !cc)      hit = await nominatimLookup(volledig, '');
 
   // Straat onvindbaar? Val terug op de plaatsnaam alleen.
@@ -560,6 +572,7 @@ serve(async (req: Request) => {
   if (!braveKey)                     return json({ error: 'BRAVE_API_KEY missing' }, 500);
 
   const sb = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+  plekSb = sb;
 
   const auth = await isAuthorized(req, sb);
   if (!auth.ok) return json({ error: auth.error }, auth.status);
