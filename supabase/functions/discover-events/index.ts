@@ -303,9 +303,11 @@ async function geocode(address: string | null, city: string | null, country: str
   // begin december kreeg vrijwel elke Belgische en Duitse markt uit de
   // zoektocht geen pin. Daarom eerst de gedeelde plekzoeker van de bot
   // (Geopunt, Photon via ons Vercel-doorgeefluik, ORS), met plaatstoets.
-  if (!hit && plekSb && country !== 'FR') {
-    const lnd = ['NL', 'BE', 'DE', 'LU'].includes((country || '').toUpperCase()) ? country.toUpperCase() : null;
-    const z = await zoekPlek(plekSb, address, city, lnd);
+  // Alleen voor NL/BE/DE/LU (of onbekend land): de plekzoeker zoekt alleen
+  // daar, en gaf voor Klosterneuburg (AT) en Herning (DK) een plek in NL.
+  const lnd = (country || '').toUpperCase();
+  if (!hit && plekSb && (!lnd || ['NL', 'BE', 'DE', 'LU'].includes(lnd))) {
+    const z = await zoekPlek(plekSb, address, city, lnd || null);
     if (z) hit = { lat: z.lat, lng: z.lng };
   }
   if (!hit && cc)       hit = await nominatimLookup(volledig, cc);
