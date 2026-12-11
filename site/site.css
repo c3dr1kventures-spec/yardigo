@@ -93,7 +93,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-logo .yg-go { color: var(--yg-terra); }
 
 /* ── Kop ─────────────────────────────────────────────────────────────── */
-.yg-header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--yg-paper); border-bottom: 1px solid var(--yg-line); }
+.yg-header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1000; background: var(--yg-paper); border-bottom: 1px solid var(--yg-line); }
 .yg-header__bar { display: flex; align-items: center; gap: 24px; min-height: 60px; }
 .yg-nav { display: flex; align-items: center; gap: 20px; font-size: 15px; font-weight: 500; }
 .yg-nav a { color: var(--yg-ink); text-decoration: none; padding: 6px 0; border-bottom: 2.5px solid transparent; }
@@ -130,7 +130,9 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
   .yg-header > .yg-header__bar { max-width: 1400px; }
 }
 .yg-menu { display: none; border-top: 1px solid var(--yg-line); padding-block: 8px 16px; }
-.yg-menu.is-open { display: block; }
+.yg-menu.is-open { display: block; max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+/* Kaarten houden hun eigen lagen (Leaflet tot 1000) binnen zichzelf, zodat ze niet over de kop of het menu schuiven. */
+.yg-kaart, .leaflet-container { isolation: isolate; }
 .yg-menu a { display: block; padding: 12px 0; font-size: 17px; font-weight: 500; color: var(--yg-ink); text-decoration: none; border-bottom: 1px solid var(--yg-line); }
 @media (min-width: 1080px) { .yg-menu, .yg-menu.is-open { display: none; } }
 
