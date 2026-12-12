@@ -69,8 +69,18 @@ function send(chat: number | string, html: string, extra: Record<string, unknown
 }
 
 // Losse FB-reactie als eigen bericht: lang indrukken → Kopiëren pakt dan precies deze tekst.
-function fbBericht(chat: number | string, fb: string) {
-  return tg('sendMessage', { chat_id: chat, text: fb, disable_web_page_preview: true });
+// Met knoppen: 📋 kopieert met één tik (Telegram staat tot 256 tekens toe), 🔄 wisselt de tekst.
+// volgende = callback_data voor de wisselknop (max 64 bytes), bv. fz:<listing>:<i>:<taal> of op:<soort>:<i>.
+function kopieerKnoppen(tekst: string, volgende?: string, wisselNaam = '🔄 Andere zin') {
+  const rij: any[] = [];
+  if (tekst.length <= 256) rij.push({ text: '📋 Kopiëren', copy_text: { text: tekst } });
+  if (volgende) rij.push({ text: wisselNaam, callback_data: volgende });
+  return rij.length ? { inline_keyboard: [rij] } : undefined;
+}
+function fbBericht(chat: number | string, fb: string, listingId?: string, taal?: string | null) {
+  const volgende = listingId ? `fz:${listingId}:1:${taalVan(taal)}` : undefined;
+  const reply_markup = kopieerKnoppen(fb, volgende);
+  return tg('sendMessage', { chat_id: chat, text: fb, disable_web_page_preview: true, ...(reply_markup ? { reply_markup } : {}) });
 }
 
 function menuKnop(chat: string) {
@@ -544,7 +554,7 @@ function opAchtergrond(chat: string, werk: Promise<unknown>) {
 async function toonItem(sb: any, chat: string, r: Maak, msgId?: number) {
   if (r.ok) {
     const live = await directPlaatsen(sb, r.row);
-    if (live) { await liveBericht(sb, chat, r.row.title, live); return fbBericht(chat, live.fb); }
+    if (live) { await liveBericht(sb, chat, r.row.title, live); return fbBericht(chat, live.fb, live.id, r.row.taal); }
     return stuurKaart(sb, chat, r.row);
   }
   const d = r.dup;
@@ -562,7 +572,7 @@ async function toonItem(sb: any, chat: string, r: Maak, msgId?: number) {
       const extra = d.affiche === 'toegevoegd' ? '\n🖼 Je affiche staat er nu bij als foto.' : '';
       await send(chat, `🗺 <b>${esc(d.title)}</b> staat al live op de kaart.${extra}\n${d.url}`);
     }
-    return fbBericht(chat, d.fb);
+    return fbBericht(chat, d.fb, d.listing_id);
   }
   if (d?.kind === 'afgewezen') {
     return send(chat, `🚫 <b>${esc(d.title)}</b> had je eerder afgewezen.`, {
@@ -871,8 +881,32 @@ async function buren(sb: any, listingId: string): Promise<any | null> {
   return b && b.aantal > a.aantal ? b : a;
 }
 // Kiest de zin en vult hem in. haak/kenmerk komen uit parse_event (mogen leeg zijn).
+function wanneerTekst(b: any, t: T): string {
+  if (!b?.datum) return '';
+  const d = b.datum as string;
+  if (b.weekend) {
+    const dow = new Date(d + 'T12:00:00Z').getUTCDay();
+    const za = new Date(Date.parse(d) + (dow === 5 ? 1 : dow === 0 ? -1 : 0) * 86400000).toISOString().slice(0, 10);
+    const dagen = (Date.parse(za) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000;
+    return dagen <= 6 && dagen >= -1 ? WEEKEND[t][0] : WEEKEND[t][1].replace('{d}', datumTekst(za, t));
+  }
+  return OP_DAG[t].replace('{d}', datumTekst(d, t));
+}
+function vulZin(tpl: string, soort: Haak, b: any, t: T, kort: string): string {
+  const wanneer = wanneerTekst(b, t);
+  const link = kort + (kort.includes('?') ? '&' : '?') + 'h=' + HAAK_LETTER[soort];
+  return tpl
+    .replaceAll('{n}', String(b?.aantal ?? 0)).replaceAll('{z}', String(b?.zelfde_dag ?? 0)).replaceAll('{km}', String(b?.km ?? 15))
+    .replaceAll('{plaats}', b?.plaats || '').replaceAll('{wanneer_gross}', wanneer.charAt(0).toUpperCase() + wanneer.slice(1))
+    .replaceAll('{wanneer}', wanneer).replaceAll('{dag}', b?.datum ? datumTekst(b.datum, t, true) : '')
+    .replaceAll('{link}', link);
+}
+function taalVan(taal?: string | null): T {
+  return (['nl', 'fr', 'de', 'en'].includes(taal || '') ? taal : 'nl') as T;
+}
+// Kiest de zin en vult hem in. haak/kenmerk komen uit parse_event (mogen leeg zijn).
 async function fbZin(sb: any, listingId: string, kort: string, taal?: string | null, haak?: string | null, kenmerk?: string | null): Promise<string> {
-  const t: T = (['nl', 'fr', 'de', 'en'].includes(taal || '') ? taal : 'nl') as T;
+  const t = taalVan(taal);
   const b = await buren(sb, listingId).catch(() => null);
   const n = b?.aantal ?? 0, z = b?.zelfde_dag ?? 0, h = hashGetal(listingId);
   let soort: Haak = (['kaart', 'claimen', 'kraam', 'kenmerk', 'zelf'].includes(haak || '') ? haak : 'kaart') as Haak;
@@ -882,22 +916,25 @@ async function fbZin(sb: any, listingId: string, kort: string, taal?: string | n
   if (soort === 'kaart' && z >= 3 && h % 2 === 0) { soort = 'route'; sleutel = 'route'; }
   if (soort === 'kaart' && n < 3) sleutel = 'kaart0';
   const lijst = ZINNEN[t][sleutel] || ZINNEN.nl[sleutel] || ZINNEN[t].kaart0;
-  let wanneer = '';
-  if (b?.datum) {
-    const d = b.datum as string;
-    if (b.weekend) {
-      const dow = new Date(d + 'T12:00:00Z').getUTCDay();
-      const za = new Date(Date.parse(d) + (dow === 5 ? 1 : dow === 0 ? -1 : 0) * 86400000).toISOString().slice(0, 10);
-      const dagen = (Date.parse(za) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000;
-      wanneer = dagen <= 6 && dagen >= -1 ? WEEKEND[t][0] : WEEKEND[t][1].replace('{d}', datumTekst(za, t));
-    } else wanneer = OP_DAG[t].replace('{d}', datumTekst(d, t));
+  return vulZin(lijst[h % lijst.length], soort, b, t, kort);
+}
+// Alle zinnen die bij deze advertentie passen, voor de knop "Andere zin".
+async function fbAlleZinnen(sb: any, listingId: string, taal?: string | null): Promise<string[]> {
+  const t = taalVan(taal);
+  const kort = await korteLink(sb, listingId, taal);
+  const b = await buren(sb, listingId).catch(() => null);
+  const n = b?.aantal ?? 0, z = b?.zelfde_dag ?? 0;
+  const soorten: [Haak, string][] = [['kaart', n >= 3 ? 'kaart' : 'kaart0']];
+  if (z >= 1) soorten.push(['route', 'route']);
+  soorten.push(['claimen', 'claimen'], ['kraam', 'kraam'], ['zelf', 'zelf']);
+  const uit: string[] = [];
+  for (const [soort, sleutel] of soorten) {
+    for (const tpl of ZINNEN[t][sleutel] || ZINNEN.nl[sleutel] || []) {
+      const zin = vulZin(tpl, soort, b, t, kort);
+      if (!uit.includes(zin)) uit.push(zin);
+    }
   }
-  const link = kort + (kort.includes('?') ? '&' : '?') + 'h=' + HAAK_LETTER[soort];
-  return lijst[h % lijst.length]
-    .replaceAll('{n}', String(n)).replaceAll('{z}', String(z)).replaceAll('{km}', String(b?.km ?? 15))
-    .replaceAll('{plaats}', b?.plaats || '').replaceAll('{wanneer_gross}', wanneer.charAt(0).toUpperCase() + wanneer.slice(1))
-    .replaceAll('{wanneer}', wanneer).replaceAll('{dag}', b?.datum ? datumTekst(b.datum, t, true) : '')
-    .replaceAll('{link}', link);
+  return uit;
 }
 async function deel(sb: any, listingId: string, taal?: string | null, haak?: string | null, kenmerk?: string | null): Promise<{ url: string; fb: string }> {
   const kort = await korteLink(sb, listingId, taal);
@@ -1300,9 +1337,50 @@ async function standhouderKnop(sb: any, chat: string, cq: any, actie: string, id
   return tg('answerCallbackQuery', { callback_query_id: cq.id });
 }
 
+// Teksten voor /oproep (Christian, 12 dec 2026). Groepsposts zonder link, omdat
+// beheerders posts met een link vaak tegenhouden; de naam staat op de afbeelding.
+const OPROEPEN: Record<string, { knop: string; teksten: string[] }> = {
+  kerst: { knop: '🎄 Kerstmarkten (groepspost)', teksten: [
+    'Nog op zoek naar een kerstmarkt? 🎄 Op Yardigo staan er meer dan 150 op één kaart. Organiseer je zelf iets of mist er een? Zet het in een reactie, dan zetten wij het erbij!',
+    'Welke kerstmarkt gaan jullie bezoeken? 🎄 Op Yardigo staan er meer dan 150 op één kaart.\nStaat jouw markt er nog niet op? Laat het weten in een reactie, dan zetten we hem op de kaart.',
+  ] },
+  reactie: { knop: '💬 Reactie: markt toevoegen', teksten: [
+    'Staat jouw markt er nog niet op? Zet hem in een reactie, dan zetten we hem op de kaart 📍',
+    'Mist er een markt? Laat het weten in een reactie, dan zetten wij hem erbij 📍',
+    'Organiseer je zelf iets? Zet het hieronder, dan komt het ook op de kaart van Yardigo 📍',
+  ] },
+  oprit: { knop: '🏡 Opritverkoop (buurtgroepen)', teksten: [
+    `Ga je binnenkort spullen verkopen op je oprit, in de tuin of vanuit de garage? 🏡\nZet het gratis op de kaart van YardiGo, dan zien mensen uit de buurt het meteen. Je adres wordt pas de dag ervoor getoond.\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
+    `Opruimen en verkopen vanaf je oprit? 🧺\nOp YardiGo zet je je garage sale in 2 minuten gratis op de kaart. Bezoekers zien je adres pas 24 uur van tevoren.\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
+    `Tip voor iedereen die een garage sale of tuinverkoop houdt: plaats 'm gratis op YardiGo, de kaart met alle rommelmarkten en opritverkopen in de buurt 📍\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
+  ] },
+  org: { knop: '🗺 Organisatoren', teksten: [
+    `Organiseer je een rommelmarkt, rommelroute, kofferbakverkoop of kinderbeurs? 🗺\nZet 'm gratis op YardiGo, de kaart waar mensen zoeken wat er dit weekend te doen is.\n👉 ${SITE}/aanmelden?utm_source=fb-groep`,
+    `Rommelroute of garage sale met de hele straat of wijk? 🏘\nMeld 'm gratis aan op YardiGo, dan staat hij met alle deelnemers op de kaart.\n👉 ${SITE}/aanmelden?utm_source=fb-groep`,
+  ] },
+};
+
+// 🔄 en de /oproep-menuknoppen. om:<soort> (menu) stuurt een nieuw bericht met de eerste
+// tekst; op:<soort>:<i> en fz:<listing>:<i>:<taal> (wisselknop) passen dat bericht zelf aan.
+async function wisselKnop(sb: any, chat: string, cq: any) {
+  const [ruw, sleutel, iStr, taal] = String(cq.data || '').split(':');
+  const uitMenu = ruw === 'om';
+  const actie = uitMenu ? 'op' : ruw;
+  const i = parseInt(iStr, 10) || 0;
+  const lijst: string[] = actie === 'op' ? (OPROEPEN[sleutel]?.teksten ?? []) : await fbAlleZinnen(sb, sleutel, taal).catch(() => []);
+  if (!lijst.length) return tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Geen tekst gevonden' });
+  const tekst = lijst[i % lijst.length];
+  const volgende = lijst.length > 1 ? `${actie}:${sleutel}:${(i + 1) % lijst.length}${taal ? ':' + taal : ''}` : undefined;
+  const reply_markup = kopieerKnoppen(tekst, volgende, actie === 'op' ? '🔄 Andere tekst' : '🔄 Andere zin') ?? { inline_keyboard: [] };
+  if (uitMenu) await tg('sendMessage', { chat_id: chat, text: tekst, disable_web_page_preview: true, reply_markup });
+  else await tg('editMessageText', { chat_id: chat, message_id: cq.message.message_id, text: tekst, disable_web_page_preview: true, reply_markup });
+  return tg('answerCallbackQuery', { callback_query_id: cq.id, text: `${(i % lijst.length) + 1} van ${lijst.length}` });
+}
+
 async function knop(sb: any, chat: string, cq: any) {
   const [actie, idStr, extra] = String(cq.data || '').split(':');
   if (actie === 'sv') return soortKnop(sb, chat, cq, idStr, extra);
+  if (actie === 'fz' || actie === 'op' || actie === 'om') return wisselKnop(sb, chat, cq);
   if (['lo', 'lb', 'lk', 'qok', 'qno', 'lpc', 'lpo'].includes(actie)) return kwaliteitKnop(sb, chat, cq, actie, idStr);
   if (actie === 'sa' || actie === 'sx') return bronKnop(sb, chat, cq, actie, parseInt(idStr, 10));
   if (actie === 'pv') return afficheKnop(sb, chat, cq, idStr);
@@ -1350,7 +1428,7 @@ async function knop(sb: any, chat: string, cq: any) {
       const st = (await sb.from('listings').select('event_subtype').eq('id', listingId).maybeSingle()).data?.event_subtype ?? null;
       await tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', disable_web_page_preview: true,
         text: `✅ <b>${esc(p.title)}</b> staat live\n🏷 Soort: ${soortNaam(st)}\n${d.url}`, reply_markup: soortKnoppen(listingId, st) });
-      return fbBericht(chat, d.fb);
+      return fbBericht(chat, d.fb, listingId, p.taal);
     } catch (e) {
       return send(chat, '⚠️ Publiceren mislukt: ' + esc((e as Error).message.slice(0, 150)), { reply_to_message_id: msg.message_id });
     }
@@ -1670,6 +1748,7 @@ serve(async (req: Request) => {
       await tg('setMyCommands', { commands: [
         { command: 'stats', description: 'Tellers: live, tips, wachtrij' },
         { command: 'meer', description: 'Volgende kaartjes uit de wachtrij' },
+        { command: 'oproep', description: 'Facebook-teksten om te kopiëren' },
         { command: 'help', description: 'Wat kan deze bot' },
       ] });
       const admin = await cfg(sb, 'telegram_admin_chat');
@@ -1786,21 +1865,8 @@ async function verwerkUpdate(sb: any, upd: any, admin: string | null) {
       const n = await digest(sb, chat, true);
       if (!n) await send(chat, '🎉 Niets meer — alles is getoond.');
     } else if (/^\/oproep\b/.test(tekst)) {
-      // Kant-en-klare posts voor Facebook-groepen; wisselende tekst zodat
-      // groepen niet steeds exact hetzelfde bericht zien.
-      const oprit = [
-        `Ga je binnenkort spullen verkopen op je oprit, in de tuin of vanuit de garage? 🏡\nZet het gratis op de kaart van YardiGo, dan zien mensen uit de buurt het meteen. Je adres wordt pas de dag ervoor getoond.\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
-        `Opruimen en verkopen vanaf je oprit? 🧺\nOp YardiGo zet je je garage sale in 2 minuten gratis op de kaart. Bezoekers zien je adres pas 24 uur van tevoren.\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
-        `Tip voor iedereen die een garage sale of tuinverkoop houdt: plaats 'm gratis op YardiGo, de kaart met alle rommelmarkten en opritverkopen in de buurt 📍\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
-      ];
-      const org = [
-        `Organiseer je een rommelmarkt, rommelroute, kofferbakverkoop of kinderbeurs? 🗺\nZet 'm gratis op YardiGo, de kaart waar mensen zoeken wat er dit weekend te doen is.\n👉 ${SITE}/aanmelden?utm_source=fb-groep`,
-        `Rommelroute of garage sale met de hele straat of wijk? 🏘\nMeld 'm gratis aan op YardiGo, dan staat hij met alle deelnemers op de kaart.\n👉 ${SITE}/aanmelden?utm_source=fb-groep`,
-      ];
-      const kies = (a: string[]) => a[Math.floor(Math.random() * a.length)];
-      await send(chat, '📣 Twee berichten om te kopiëren: één voor buurtgroepen (opritverkoop), één voor organisatoren. Stuur /oproep opnieuw voor een andere tekst.');
-      await fbBericht(chat, kies(oprit));
-      await fbBericht(chat, kies(org));
+      await send(chat, '📣 <b>Teksten voor Facebook</b>\nKies wat je nodig hebt. Je krijgt de tekst als los bericht met 📋 om te kopiëren en 🔄 voor een andere versie.', {
+        reply_markup: { inline_keyboard: Object.entries(OPROEPEN).map(([k, o]) => [{ text: o.knop, callback_data: `om:${k}` }]) } });
     } else if (/^\/help\b/.test(tekst)) {
       await send(chat, [
         '<b>YardiGo-bot</b>',
@@ -1808,7 +1874,8 @@ async function verwerkUpdate(sb: any, upd: any, admin: string | null) {
         '🔗 Stuur tekst of een link → kaartje',
         '↩️ Antwoord op een kaartje met een link, 06 of e-mail → contact aangevuld; met een adres → locatie',
         '✅/❌ op een kaartje → publiceren of afwijzen. Na publiceren krijg je een kant-en-klare Facebook-reactie.',
-        '📣 /oproep → kant-en-klare Facebook-posts met yardigo.nl/verkoop',
+        '📣 /oproep → menu met Facebook-teksten om te kopiëren (kerstmarkten, reacties, opritverkoop, organisatoren)',
+        '📋 Onder elke Facebook-reactie: Kopiëren met één tik, 🔄 voor een andere zin',
         '💼 /sponsor → sponsorvakken op de homepage per domein (nl, be, de): overzicht, plaatsen en weghalen',
         '/stats · /meer · /oproep · /sponsor',
       ].join('\n'));
