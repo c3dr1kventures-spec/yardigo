@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Je e-mailvoorkeur – YardiGo</title>
+  <style>
+    :root { --terra: #E07B39; --forest: #3A6B4A; --bark: #2C2416; --muted: #7A6E62; --bg: #F9F5EF; --bg2: #F2EADD; --border: #EDE8DF; --danger: #C44; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 20px 64px; color: var(--bark); background: var(--bg); line-height: 1.5; }
+    h1 { font-size: 24px; color: var(--terra); margin: 0 0 6px; }
+    p { font-size: 15px; color: #4A3E32; }
+    .lede { font-size: 15px; color: var(--muted); margin: 0 0 20px; }
+    .card { background: white; border: 1.5px solid var(--border); border-radius: 14px; padding: 18px; margin: 18px 0; }
+    .keuze { display: block; width: 100%; text-align: left; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--bark); background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
+    .keuze small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .keuze[aria-pressed="true"] { border-color: var(--forest); background: #EAF5EE; }
+    .vink { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #4A3E32; margin: 14px 2px 4px; cursor: pointer; }
+    .vink input { margin-top: 3px; accent-color: var(--forest); }
+    .opslaan { font-family: inherit; font-size: 15px; font-weight: 700; border-radius: 12px; padding: 14px; cursor: pointer; border: none; width: 100%; background: var(--forest); color: white; margin-top: 14px; }
+    .opslaan:disabled { opacity: .5; cursor: not-allowed; }
+    .ok { background: #EAF5EE; border-left: 3px solid var(--forest); color: #1F4A2D; padding: 12px 14px; border-radius: 8px; font-size: 14px; margin: 18px 0; font-weight: 600; }
+    .err { background: #FBEEEE; border-left: 3px solid var(--danger); color: #7A2222; padding: 12px 14px; border-radius: 8px; font-size: 14px; margin: 18px 0; font-weight: 600; }
+    .klein { font-size: 13px; color: var(--muted); }
+    a { color: var(--forest); }
+  </style>
+</head>
+<body>
+  <h1>Wil je mail van YardiGo?</h1>
+  <p class="lede">We sturen je alleen mail als je daar zelf voor kiest. Kies hieronder wat je wilt.</p>
+
+  <div id="laden" class="card klein">Even laden…</div>
+
+  <div id="formulier" class="card" style="display:none">
+    <button type="button" class="keuze" data-k="wekelijks" aria-pressed="false">Ja, elke week
+      <small>Op vrijdag een overzicht van garagesales, rommelroutes en markten bij jou in de buurt.</small></button>
+    <button type="button" class="keuze" data-k="maandelijks" aria-pressed="false">Ja, één keer per maand
+      <small>Aan het begin van de maand een overzicht voor de komende weken.</small></button>
+    <button type="button" class="keuze" data-k="nee" aria-pressed="false">Nee, liever niet
+      <small>Je krijgt geen nieuwsbrief. Je account blijft gewoon werken.</small></button>
+    <label class="vink"><input type="checkbox" id="updates"> Stuur me ook af en toe een mail over nieuwe functies van YardiGo.</label>
+    <button type="button" class="opslaan" id="opslaan" disabled>Keuze opslaan</button>
+  </div>
+
+  <div id="melding" style="display:none"></div>
+
+  <p class="klein">Je kunt je keuze altijd aanpassen in de app onder Mijn, Instellingen, E-mail voorkeuren, of via een link onderaan elke mail. Lees ook onze <a href="/privacy">privacyverklaring</a>.</p>
+
+  <script>
+    (function () {
+      var URL_SB = 'https://fwehqudhwzcnkcuypuqw.supabase.co/rest/v1/rpc/';
+      var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
+      var q = new URLSearchParams(location.search);
+      var token = q.get('t') || '';
+      var gekozen = null;
+
+      function rpc(naam, body) {
+        return fetch(URL_SB + naam, {
+          method: 'POST',
+          headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      }
+      function melding(cls, tekst) {
+        var m = document.getElementById('melding');
+        m.className = cls; m.textContent = tekst; m.style.display = 'block';
+      }
+      function kies(k) {
+        gekozen = k;
+        document.querySelectorAll('.keuze').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'); });
+        document.getElementById('opslaan').disabled = false;
+      }
+
+      if (!/^[0-9a-f-]{36}$/i.test(token)) {
+        document.getElementById('laden').style.display = 'none';
+        melding('err', 'Deze link is niet compleet. Open de link opnieuw vanuit de mail, of pas je voorkeur aan in de app.');
+        return;
+      }
+
+      rpc('email_voorkeur_context', { p_token: token }).then(function (ctx) {
+        document.getElementById('laden').style.display = 'none';
+        if (!ctx) { melding('err', 'We konden deze link niet vinden. Misschien is je account verwijderd.'); return; }
+        document.getElementById('formulier').style.display = 'block';
+        // Een keuze uit de mail wordt alleen voorgeselecteerd; opslaan gebeurt pas na de klik op de knop.
+        var k = q.get('k');
+        if (k === 'wekelijks' || k === 'maandelijks' || k === 'nee') kies(k);
+      }).catch(function () {
+        document.getElementById('laden').style.display = 'none';
+        melding('err', 'Er ging iets mis bij het laden. Probeer het later opnieuw.');
+      });
+
+      document.querySelectorAll('.keuze').forEach(function (b) { b.addEventListener('click', function () { kies(b.dataset.k); }); });
+      document.getElementById('opslaan').addEventListener('click', function () {
+        if (!gekozen) return;
+        var knop = this; knop.disabled = true;
+        rpc('email_voorkeur_kies', { p_token: token, p_nieuwsbrief: gekozen, p_updates: document.getElementById('updates').checked })
+          .then(function (ok) {
+            if (!ok) throw new Error('niet opgeslagen');
+            document.getElementById('formulier').style.display = 'none';
+            melding('ok', gekozen === 'nee'
+              ? 'Opgeslagen. Je krijgt geen nieuwsbrief van ons.'
+              : 'Opgeslagen. Je krijgt de nieuwsbrief ' + (gekozen === 'wekelijks' ? 'elke week' : 'één keer per maand') + '.');
+          })
+          .catch(function () { knop.disabled = false; melding('err', 'Opslaan lukte niet. Probeer het nog een keer.'); });
+      });
+    })();
+  </script>
+</body>
+</html>

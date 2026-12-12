@@ -32,3 +32,5 @@
 -- Eenmalige e-mailvraag (12-12-2026): tabellen email_toestemmingen en voorkeur_mail_log, functies
 -- email_voorkeur_context(uuid), email_voorkeur_kies(uuid, text, boolean), voorkeur_mail_ontvangers(int, uuid);
 -- edge function send-voorkeur-mail; pagina voorkeuren.html; concept-bericht in announcements (published_at null).
+-- 12-12-2026: retentie_prive_adressen() uitgebreid: markten/evenementen van gebruikers 13 maanden na
+-- eventdatum (privacyverklaring v2.6). Eerste markten vallen er pas over 13 maanden onder.
