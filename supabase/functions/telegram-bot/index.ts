@@ -83,6 +83,35 @@ function fbBericht(chat: number | string, fb: string, listingId?: string, taal?:
   return tg('sendMessage', { chat_id: chat, text: fb, disable_web_page_preview: true, ...(reply_markup ? { reply_markup } : {}) });
 }
 
+// Reacties van de laatst geplaatste markten (mini-app 'recent' en /reacties).
+async function recenteReacties(sb: any, limiet: number): Promise<any[]> {
+  const r = await sb.from('listings').select('id,title,city,date_start,event_subtype,created_at,short_code')
+    .eq('placed_by', 'yardigo').order('created_at', { ascending: false }).limit(limiet);
+  const ids = (r.data || []).map((l: any) => l.id);
+  const pes = ids.length ? (await sb.from('pending_events').select('approved_listing_id,taal:raw_ai_response->parse_event->>taal,haak:raw_ai_response->parse_event->>haak,kenmerk:raw_ai_response->parse_event->>kenmerk').in('approved_listing_id', ids)).data || [] : [];
+  const pVan = new Map(pes.map((t: any) => [t.approved_listing_id, t]));
+  return Promise.all((r.data || []).map(async (l: any) => {
+    const pe: any = pVan.get(l.id) || {};
+    const taal = pe.taal as string | undefined;
+    const domein = await domeinVan(sb, l.id, taal);
+    const kort = (l.short_code ? `${domein}/s/${l.short_code}` : `https://www.${domein}/v/${l.id}`) + (taal === 'fr' || taal === 'de' ? `?lang=${taal}` : '');
+    return { ...l, taal, url: kort.startsWith('http') ? kort : 'https://' + kort, fb: await fbZin(sb, l.id, kort, taal, pe.haak, pe.kenmerk) };
+  }));
+}
+// /reacties: menuutje met één kopieerknop per markt (laatste 10). Te lang voor een knop → los bericht.
+async function reactiesMenu(sb: any, chat: string) {
+  const items = (await recenteReacties(sb, 10)).filter(l => l.fb);
+  if (!items.length) return send(chat, 'Nog geen geplaatste markten met een reactie.');
+  const kort = (t: string, n: number) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+  const knoppen: any[] = [], lang: any[] = [];
+  for (const l of items) {
+    if (l.fb.length <= 256) knoppen.push([{ text: '📋 ' + kort(l.title || 'Markt', 34) + (l.city ? ' · ' + kort(l.city, 16) : ''), copy_text: { text: l.fb } }]);
+    else lang.push(l);
+  }
+  if (knoppen.length) await send(chat, '💬 <b>Reacties van de laatste markten</b>\nTik op een markt: de reactie staat op je klembord. Plakken onder de Facebook-post en klaar.', { reply_markup: { inline_keyboard: knoppen } });
+  for (const l of lang) await fbBericht(chat, l.fb, l.id, l.taal);
+}
+
 function menuKnop(chat: string) {
   return tg('setChatMenuButton', { chat_id: chat, menu_button: { type: 'web_app', text: 'YardiGo', web_app: { url: MINIAPP } } });
 }
@@ -1639,19 +1668,7 @@ async function api(sb: any, req: Request): Promise<Response> {
     }
 
     case 'recent': {
-      const r = await sb.from('listings').select('id,title,city,date_start,event_subtype,created_at,short_code')
-        .eq('placed_by', 'yardigo').order('created_at', { ascending: false }).limit(30);
-      const ids = (r.data || []).map((l: any) => l.id);
-      const talen = ids.length ? (await sb.from('pending_events').select('approved_listing_id,taal:raw_ai_response->parse_event->>taal,haak:raw_ai_response->parse_event->>haak,kenmerk:raw_ai_response->parse_event->>kenmerk').in('approved_listing_id', ids)).data || [] : [];
-      const taalVan = new Map(talen.map((t: any) => [t.approved_listing_id, t.taal]));
-      const pVan = new Map(talen.map((t: any) => [t.approved_listing_id, t]));
-      return apiJson({ items: await Promise.all((r.data || []).map(async (l: any) => {
-        const taal = taalVan.get(l.id) as string | undefined;
-        const domein = await domeinVan(sb, l.id, taal);
-        const kort = (l.short_code ? `${domein}/s/${l.short_code}` : `https://www.${domein}/v/${l.id}`) + (taal === 'fr' || taal === 'de' ? `?lang=${taal}` : '');
-        const pe: any = pVan.get(l.id) || {};
-        return { ...l, url: kort.startsWith('http') ? kort : 'https://' + kort, fb: await fbZin(sb, l.id, kort, taal, pe.haak, pe.kenmerk) };
-      })) });
+      return apiJson({ items: await recenteReacties(sb, 30) });
     }
   }
   return apiJson({ error: 'onbekende op' }, 400);
@@ -1749,6 +1766,7 @@ serve(async (req: Request) => {
         { command: 'stats', description: 'Tellers: live, tips, wachtrij' },
         { command: 'meer', description: 'Volgende kaartjes uit de wachtrij' },
         { command: 'oproep', description: 'Facebook-teksten om te kopiëren' },
+        { command: 'reacties', description: 'Reacties van de laatste markten kopiëren' },
         { command: 'help', description: 'Wat kan deze bot' },
       ] });
       const admin = await cfg(sb, 'telegram_admin_chat');
@@ -1867,6 +1885,8 @@ async function verwerkUpdate(sb: any, upd: any, admin: string | null) {
     } else if (/^\/oproep\b/.test(tekst)) {
       await send(chat, '📣 <b>Teksten voor Facebook</b>\nKies wat je nodig hebt. Je krijgt de tekst als los bericht met 📋 om te kopiëren en 🔄 voor een andere versie.', {
         reply_markup: { inline_keyboard: Object.entries(OPROEPEN).map(([k, o]) => [{ text: o.knop, callback_data: `om:${k}` }]) } });
+    } else if (/^\/reacties\b/.test(tekst)) {
+      await reactiesMenu(sb, chat);
     } else if (/^\/help\b/.test(tekst)) {
       await send(chat, [
         '<b>YardiGo-bot</b>',
@@ -1876,8 +1896,9 @@ async function verwerkUpdate(sb: any, upd: any, admin: string | null) {
         '✅/❌ op een kaartje → publiceren of afwijzen. Na publiceren krijg je een kant-en-klare Facebook-reactie.',
         '📣 /oproep → menu met Facebook-teksten om te kopiëren (kerstmarkten, reacties, opritverkoop, organisatoren)',
         '📋 Onder elke Facebook-reactie: Kopiëren met één tik, 🔄 voor een andere zin',
+        '💬 /reacties → de reacties van de laatste 10 markten, één tik om te kopiëren',
         '💼 /sponsor → sponsorvakken op de homepage per domein (nl, be, de): overzicht, plaatsen en weghalen',
-        '/stats · /meer · /oproep · /sponsor',
+        '/stats · /meer · /oproep · /reacties · /sponsor',
       ].join('\n'));
     } else if (m.reply_to_message?.from?.is_bot && await aanvulling(sb, chat, tekst, m.reply_to_message)) {
       // afgehandeld
