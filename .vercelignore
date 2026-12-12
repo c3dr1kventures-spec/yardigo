@@ -21,3 +21,30 @@ ios_icons/
 ios_icons_OLD_2026-04-05/
 play-store-assets/
 test_uploads/
+
+# Interne documenten, testpagina's en bronbestanden: niet publiek serveren (audit YG-14)
+avg compliance rapport
+*.docx
+*.command
+IMG_9123.jpeg
+ChatGPT Image*
+cedrik1.png
+cedrik2.png
+bouwen.png
+vercel-firewall.json
+capacitor.config.json
+.claude/
+.impeccable/
+.playwright-mcp/
+.vercel/
+docs/
+fb-groepen/
+onderzoek/
+overzicht/
+index-backup.html
+cedrik-preview.html
+seller-card-mockup.html
+event-markers-preview.html
+cluster-icon-preview.html
+yardigo-overhaul-test.html
+build/sfeer-plekken.py

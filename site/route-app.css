@@ -1,5 +1,5 @@
 /* Gemaakt door scripts/route-app-css.js uit site/site.css: niet met de hand aanpassen. */
-:root { --yg-forest: #3A6B4A; --yg-forest-dark: #2A5038; --yg-fern: #7BA67B; --yg-terra: #E07B39; --yg-terra-dark: #C5612A; --yg-amber: #F2A830; --yg-amber-text: #7A5A10; --yg-wood: #8A5A2B; --yg-wood-text: #6B4520; --yg-wood-tint: #F1E6D3; --yg-ink: #1E2922; --yg-muted: #55625A; --yg-line: #E1E7DE; --yg-line-strong: #D3DACF; --yg-land: #EEF2EA; --yg-tint: #F3F6F1; --yg-paper: #FFFFFF; --yg-focus: #2F6FDB; --yg-live: #46A03C; --yg-font: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --yg-radius-s: 10px; --yg-radius-m: 14px; --yg-radius-l: 18px; --yg-wrap: 1200px; --yg-shadow-float: 0 6px 20px rgba(30, 41, 34, .16); }
+:root { --yg-forest: #3A6B4A; --yg-forest-dark: #2A5038; --yg-fern: #7BA67B; --yg-terra: #E07B39; --yg-terra-dark: #C5612A; --yg-amber: #F2A830; --yg-amber-text: #7A5A10; --yg-plum: #7A4E8C; --yg-plum-text: #643C75; --yg-kerst: #B4262F; --yg-wood: #8A5A2B; --yg-wood-text: #6B4520; --yg-wood-tint: #F1E6D3; --yg-ink: #1E2922; --yg-muted: #55625A; --yg-line: #E1E7DE; --yg-line-strong: #D3DACF; --yg-land: #EEF2EA; --yg-tint: #F3F6F1; --yg-paper: #FFFFFF; --yg-focus: #2F6FDB; --yg-live: #46A03C; --yg-font: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --yg-radius-s: 10px; --yg-radius-m: 14px; --yg-radius-l: 18px; --yg-wrap: 1200px; --yg-shadow-float: 0 6px 20px rgba(30, 41, 34, .16); }
 .yg-btn { touch-action: manipulation; }
 .yg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .yg-meta { font-size: 14px; color: var(--yg-muted); }
@@ -57,6 +57,7 @@
 .yg-badge--oprit { background: var(--yg-amber); color: var(--yg-ink); }
 .yg-badge--route { background: var(--yg-terra); color: var(--yg-ink); }
 .yg-badge--markt { background: var(--yg-forest); color: #FFFFFF; }
+.yg-badge--beurs { background: var(--yg-plum); color: #FFFFFF; }
 .yg-routepaneel { position: fixed; z-index: 1100; right: 0; top: 0; bottom: 0; width: min(400px, 100%); overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px max(24px, env(safe-area-inset-bottom, 0px)); background: var(--yg-paper); box-shadow: -10px 0 40px rgba(30, 41, 34, .2); display: flex; flex-direction: column; gap: 14px; }
 @media (max-width: 599px) {
   .yg-routepaneel { top: auto; max-height: 85vh; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 40px rgba(30, 41, 34, .25); }
@@ -83,6 +84,7 @@
 .yg-routepaneel .yg-btn--ghost { align-self: flex-start; }
 .yg-routeknop[aria-pressed="true"] { background: var(--yg-land); border-color: var(--yg-forest); color: var(--yg-forest-dark); }
 .yg-stop--markt { background: var(--yg-forest); }
+.yg-stop--beurs { background: var(--yg-plum); }
 .yg-stop--start { background: var(--yg-paper); color: var(--yg-ink); border-color: var(--yg-ink); }
 .yg-routepaneel__kop { gap: 8px; }
 .yg-routepaneel__kop h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -161,3 +163,6 @@
   .yg-routelijst__btns { grid-template-columns: repeat(2, 40px); }
   .yg-routelijst__btns button { width: 40px; height: 40px; }
 }
+.yg-btn.ygf-klein { font-size: 14px; color: inherit; min-height: 40px; padding: 8px 14px; }
+.ygf-markt .yg-btn { flex: none; }
+.acc-org > .yg-meta { margin: 2px 0 10px; }

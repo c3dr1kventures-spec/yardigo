@@ -387,7 +387,9 @@ function isFacebook(u: string): boolean {
 async function fbPreview(url: string): Promise<{ tekst: string; image: string | null } | null> {
   try {
     const r = await fetch(url, { redirect: 'follow', headers: {
-      'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+      // Eerlijke User-Agent: we doen ons niet voor als de crawler van Facebook (audit YG-09).
+      // Gevolg: Facebook geeft vaak een inlogpagina zonder og-tags; dan valt de flow terug op de doorgestuurde tekst.
+      'User-Agent': 'YardiGo/1.0 (+https://www.yardigo.nl; yardigo.app@gmail.com)',
       'Accept-Language': 'nl-NL,nl;q=0.9,en;q=0.5',
     } });
     const html = (await r.text()).slice(0, 600_000);

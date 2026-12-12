@@ -1886,7 +1886,7 @@ body.dark .bv-addr-row:active { background: var(--bg); }
             <span data-i18n-html="ob.s4.terms">Ik ga akkoord met de <a href="/voorwaarden" target="_blank" rel="noopener" style="color:#E07B39;font-weight:600">Gebruiksvoorwaarden</a> en heb de <a href="/privacy" target="_blank" rel="noopener" style="color:#E07B39;font-weight:600">Privacyverklaring</a> gelezen.</span>
           </label>
           <label for="ob-news" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;cursor:pointer;font-size:12px;color:#4A3E32;line-height:1.5">
-            <input type="checkbox" id="ob-news" checked style="margin-top:2px;accent-color:#E07B39;flex-shrink:0">
+            <input type="checkbox" id="ob-news" style="margin-top:2px;accent-color:#E07B39;flex-shrink:0">
             <span data-i18n="ob.s4.news_opt_in">Houd me op de hoogte van nieuwe features en service-updates van YardiGo (optioneel)</span>
           </label>
           <label for="ob-promo" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;cursor:pointer;font-size:12px;color:#4A3E32;line-height:1.5">
@@ -10139,9 +10139,9 @@ async function obRegister() {
       localStorage.setItem('yg-user', JSON.stringify(currentUser));
       var promoEl = document.getElementById('ob-promo');
       var promoOptIn = promoEl ? promoEl.checked : false;
-      // Service-update opt-in (e-mail over nieuwe features) — standaard aan voor net geregistreerden
+      // Service-update opt-in (e-mail over nieuwe features): alleen na actief aanvinken (art. 7 AVG, Planet49)
       var newsEl = document.getElementById('ob-news');
-      var newsOptIn = newsEl ? newsEl.checked : true;
+      var newsOptIn = newsEl ? newsEl.checked : false;
       ensureProfile(signedUpId, name, email);
       if (sbClient && signedUpId) {
         var prefPayload = {};
@@ -10682,6 +10682,9 @@ function createListingPopup(sale) {
   var addrHtml;
   if (isGuest) {
     addrHtml = '📍 ' + _popCity + ' <span style="filter:blur(3px)">••••••</span> 🔒';
+  } else if (sale.address_hidden && sale.placed_by === 'yardigo' && !sale.claimed_by_user_id) {
+    // Door YardiGo overgenomen particuliere verkoop: exact adres alleen via de verkoper (audit YG-05)
+    addrHtml = '📍 ' + _popCity + ' · <span style="color:#3A6B4A;font-weight:700">🔒 ' + escapeHtml(i18n('detail.addr_via_seller', 'Exact adres via de verkoper')) + '</span>';
   } else if (sale.address_hidden && sale.address_reveal_mode === 'day_before') {
     var _popCd = formatCountdownDetail(sale.address_visible_at);
     addrHtml = '📍 ' + _popCity + ' · <span style="color:#3A6B4A;font-weight:700">🔒 Adres ' + (_popCd ? 'over ' + escapeHtml(_popCd) : '24u vooraf') + '</span>';
@@ -12090,7 +12093,7 @@ function _emptyTipSale() {
 // DETAIL
 // ══════════════════════════════════════════════════
 // Contact van de organisator bij een door YardiGo verzameld event. De gegevens
-// staan in listing_contacts; RLS geeft alleen ingelogde gebruikers leestoegang,
+// staan in listing_contacts en zijn alleen per listing op te vragen via de RPC get_listing_contact,
 // dus gasten krijgen een inlog-uitnodiging i.p.v. de gegevens.
 async function renderCuratedContact(listingId) {
   var el = document.getElementById('det-contact');
@@ -12104,9 +12107,10 @@ async function renderCuratedContact(listingId) {
     el.style.display = '';
     return;
   }
-  var res = await sbClient.from('listing_contacts').select('organizer_name,website_url,email,phone').eq('listing_id', listingId).maybeSingle();
+  // Via RPC: één listing per keer, met limiet per gebruiker (audit YG-07)
+  var res = await sbClient.rpc('get_listing_contact', { p_listing_id: listingId });
   if (String(detailSaleId) !== String(listingId)) return; // gebruiker zit inmiddels op een ander event
-  var c = res.data;
+  var c = Array.isArray(res.data) ? res.data[0] : res.data;
   if (!c || (!c.website_url && !c.email && !c.phone)) return;
   var veiligeUrl = c.website_url && /^https?:\/\//i.test(c.website_url) ? c.website_url : null;
   var html = titel + (c.organizer_name ? '<div style="margin-bottom:6px">' + escapeHtml(c.organizer_name) + '</div>' : '');
@@ -12308,7 +12312,26 @@ function openDetail(id) {
     document.getElementById('det-addr-pending').style.display = 'block';
     var _pcity = prettyCity(s.address);
     document.getElementById('det-addr-pending-city').textContent = '📍 ' + _pcity + ' · ';
-    startDetailCountdown(s.address_visible_at);
+    // Regel onder het adres: aftelling, of bij door YardiGo overgenomen particuliere
+    // verkopen een vaste tekst (adres alleen via de verkoper, audit YG-05).
+    var _cdRegel = document.getElementById('det-addr-countdown');
+    var _cdWrap = _cdRegel ? _cdRegel.parentNode : null;
+    var _viaTekst = document.getElementById('det-addr-via-seller');
+    if (_cdWrap && !_viaTekst) {
+      _viaTekst = document.createElement('div');
+      _viaTekst.id = 'det-addr-via-seller';
+      _viaTekst.style.cssText = 'margin-top:4px;font-size:11px;color:#3A6B4A;font-weight:600;display:none';
+      _cdWrap.parentNode.appendChild(_viaTekst);
+    }
+    if (s.placed_by === 'yardigo' && !s.claimed_by_user_id) {
+      stopDetailCountdown();
+      if (_cdWrap) _cdWrap.style.display = 'none';
+      if (_viaTekst) { _viaTekst.textContent = i18n('detail.addr_via_seller_long', 'Het exacte adres staat niet op YardiGo. Kijk bij de oorspronkelijke aankondiging of vraag het de verkoper.'); _viaTekst.style.display = 'block'; }
+    } else {
+      if (_cdWrap) _cdWrap.style.display = '';
+      if (_viaTekst) _viaTekst.style.display = 'none';
+      startDetailCountdown(s.address_visible_at);
+    }
     var _rb = document.getElementById('det-route-btn');
     _rb.onclick = function() { toast(i18n('toast.address_visible_in', '🔒 Volledig adres zichtbaar {when}').replace('{when}', formatCountdownDetail(s.address_visible_at) || i18n('toast.address_visible_soon', 'binnenkort'))); };
     _rb.style.opacity = '0.55';
@@ -17131,8 +17154,9 @@ async function saveProfileField(field, value) {
   if (field === 'display_name' && value) {
     var isSingleWord = !value.includes(' ');
     if (isSingleWord) {
-      var dupCheck = await sbClient.from('profiles_public').select('id').ilike('display_name', value).neq('id', currentUser.id).limit(1);
-      if (dupCheck.data && dupCheck.data.length > 0) {
+      // Via RPC: controleert de naam zonder alle profielen op te halen (audit YG-15)
+      var dupCheck = await sbClient.rpc('display_name_bezet', { p_naam: value });
+      if (dupCheck.data === true) {
         toast('⚠️ "' + value + '" is al in gebruik. Voeg je achternaam toe om je te onderscheiden.');
         var inp = document.getElementById('set-name');
         if (inp) inp.value = inp.defaultValue || '';
