@@ -1787,13 +1787,13 @@ async function verwerkUpdate(sb: any, upd: any, admin: string | null) {
       // Kant-en-klare posts voor Facebook-groepen; wisselende tekst zodat
       // groepen niet steeds exact hetzelfde bericht zien.
       const oprit = [
-        `Ga je binnenkort spullen verkopen op je oprit, in de tuin of vanuit de garage? 🏡\nZet het gratis op de kaart van YardiGo, dan zien mensen uit de buurt het meteen. Je adres wordt pas de dag ervoor getoond.\n👉 ${SITE}/verkoop`,
-        `Opruimen en verkopen vanaf je oprit? 🧺\nOp YardiGo zet je je garage sale in 2 minuten gratis op de kaart. Bezoekers zien je adres pas 24 uur van tevoren.\n👉 ${SITE}/verkoop`,
-        `Tip voor iedereen die een garage sale of tuinverkoop houdt: plaats 'm gratis op YardiGo, de kaart met alle rommelmarkten en opritverkopen in de buurt 📍\n👉 ${SITE}/verkoop`,
+        `Ga je binnenkort spullen verkopen op je oprit, in de tuin of vanuit de garage? 🏡\nZet het gratis op de kaart van YardiGo, dan zien mensen uit de buurt het meteen. Je adres wordt pas de dag ervoor getoond.\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
+        `Opruimen en verkopen vanaf je oprit? 🧺\nOp YardiGo zet je je garage sale in 2 minuten gratis op de kaart. Bezoekers zien je adres pas 24 uur van tevoren.\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
+        `Tip voor iedereen die een garage sale of tuinverkoop houdt: plaats 'm gratis op YardiGo, de kaart met alle rommelmarkten en opritverkopen in de buurt 📍\n👉 ${SITE}/verkoop?utm_source=fb-groep`,
       ];
       const org = [
-        `Organiseer je een rommelmarkt, rommelroute, kofferbakverkoop of kinderbeurs? 🗺\nZet 'm gratis op YardiGo, de kaart waar mensen zoeken wat er dit weekend te doen is.\n👉 ${SITE}/aanmelden`,
-        `Rommelroute of garage sale met de hele straat of wijk? 🏘\nMeld 'm gratis aan op YardiGo, dan staat hij met alle deelnemers op de kaart.\n👉 ${SITE}/aanmelden`,
+        `Organiseer je een rommelmarkt, rommelroute, kofferbakverkoop of kinderbeurs? 🗺\nZet 'm gratis op YardiGo, de kaart waar mensen zoeken wat er dit weekend te doen is.\n👉 ${SITE}/aanmelden?utm_source=fb-groep`,
+        `Rommelroute of garage sale met de hele straat of wijk? 🏘\nMeld 'm gratis aan op YardiGo, dan staat hij met alle deelnemers op de kaart.\n👉 ${SITE}/aanmelden?utm_source=fb-groep`,
       ];
       const kies = (a: string[]) => a[Math.floor(Math.random() * a.length)];
       await send(chat, '📣 Twee berichten om te kopiëren: één voor buurtgroepen (opritverkoop), één voor organisatoren. Stuur /oproep opnieuw voor een andere tekst.');

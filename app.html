@@ -8377,6 +8377,9 @@ async function trackPageView() {
     var uid = (currentUser && currentUser.id) ? currentUser.id : null;
     var lang = (typeof currentLang !== 'undefined') ? currentLang : 'nl';
     var ref = (document.referrer || '').slice(0, 180);
+    // Getagde links (12 dec 2026): ?utm_source=fb-ad / fb-groep of ?via=fb-x telt als 'via:<bron>', net als site.js
+    var _qs = new URLSearchParams(location.search), _via = (_qs.get('via') || _qs.get('utm_source') || '').toLowerCase();
+    if (/^[a-z0-9][a-z0-9-]{0,29}$/.test(_via)) ref = 'via:' + _via;
     // RPC (fire-and-forget)
     sbClient.rpc('track_page_view', {
       p_path: path, p_session_id: sid, p_user_id: uid, p_referrer: ref, p_lang: lang

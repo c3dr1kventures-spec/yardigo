@@ -521,8 +521,11 @@
       // Alleen de site waar je vandaan komt (geen volledige verwijzende URL).
       var ref = ''; try { ref = document.referrer ? new URL(document.referrer).origin : ''; } catch (e) { /* geen */ }
       // Link onder een Facebook-post (/s/<code>?h=x → ?via=fb-x): telt als 'via:fb-x'.
-      var via = new URLSearchParams(location.search).get('via');
-      if (via && /^fb-[a-z]$/.test(via)) ref = 'via:' + via;
+      // Getagde links (12 dec 2026): ?utm_source=fb-ad (advertentie), ?utm_source=fb-groep
+      // (posts van /oproep in FB-groepen) tellen als 'via:fb-ad' en 'via:fb-groep'.
+      var qs = new URLSearchParams(location.search);
+      var via = (qs.get('via') || qs.get('utm_source') || '').toLowerCase();
+      if (/^[a-z0-9][a-z0-9-]{0,29}$/.test(via)) ref = 'via:' + via;
       fetch('https://fwehqudhwzcnkcuypuqw.supabase.co/rest/v1/rpc/track_page_view', {
         method: 'POST', keepalive: true,
         headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
