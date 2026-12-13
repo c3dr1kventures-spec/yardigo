@@ -49,6 +49,7 @@
 .yg-plek label { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; min-height: 32px; }
 .yg-plek input { width: 18px; height: 18px; margin: 0; accent-color: var(--yg-forest); }
 .yg-plek button { border: 0; background: none; padding: 6px 0; font: inherit; font-weight: 600; color: var(--yg-forest); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.yg-badge--lt { background: #E4ECF7; color: #1F3F6E; }
 .yg-btn--big { min-height: 52px; font-size: 16px; }
 .yg-btn--big svg { width: 20px; height: 20px; }
 .yg-btn[aria-busy="true"] { opacity: .75; cursor: progress; }
