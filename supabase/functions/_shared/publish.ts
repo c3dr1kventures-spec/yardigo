@@ -87,6 +87,26 @@ export async function curatorId(sb: any): Promise<string | null> {
 
 // Zet een pending_event om in een actieve listing + contactrij.
 // Geeft het listing-id terug, of gooit een Error.
+// Overdekt of buiten (13 dec 2026): eerst wat de AI van de affiche las
+// (parse_event.locatie, of kenmerk "binnen"), anders duidelijke woorden in
+// titel, tekst en adres. Twijfel = null; liever niets dan een verkeerd label.
+const LT_BEIDE = /binnen[- ]\s*(en|&)\s*buiten|deels overdekt|overdekt(e)? en buiten/i;
+const LT_BINNEN = /\b(overdekt\w*|indoor|binnenmarkt|onder één dak|evenementenhal|beurshal|expohal|markthal|fabriekshal|in (het |de |een )?(hal|hallen|zaal|kerk|kas|schuur|stal|kantine|aula|gymzaal|cafetaria|sporthal|dorpshuis|buurthuis|wijkcentrum|wijkhuis|gemeenschapshuis|cultureel centrum|mfc|mfr|huis van de wijk))/i;
+const LT_BUITEN = /\b(op (het|de) (\w+)?plein|op de (grote )?markt|marktplein|openlucht|buitenlucht|buitenmarkt|in het park|op straat|in de straten|in (het|de) (centrum|binnenstad)|chalets|kasteeltuin|openluchtmuseum)/i;
+export async function locatieType(sb: any, p: PendingLike): Promise<'binnen' | 'buiten' | 'beide' | null> {
+  let ai = p.raw_ai_response?.parse_event;
+  if (ai === undefined && p.id) {
+    const r = await sb.from('pending_events').select('l:raw_ai_response->parse_event->>locatie, k:raw_ai_response->parse_event->>kenmerk').eq('id', p.id).maybeSingle();
+    ai = r.data ? { locatie: r.data.l, kenmerk: r.data.k } : null;
+  }
+  if (ai && ['binnen', 'buiten', 'beide'].includes(ai.locatie)) return ai.locatie;
+  if (ai && ai.kenmerk === 'binnen') return 'binnen';
+  const t = [p.title, p.description, p.address].filter(Boolean).join(' ');
+  if (LT_BEIDE.test(t)) return 'beide';
+  const bi = LT_BINNEN.test(t), bu = LT_BUITEN.test(t);
+  return bi && !bu ? 'binnen' : bu && !bi ? 'buiten' : null;
+}
+
 export async function publishPending(sb: any, p: PendingLike, reviewer: string | null, autoInfo: AutoCheck | null): Promise<string> {
   const curator = await curatorId(sb);
   if (!curator) throw new Error('geen admin-profiel gevonden als curator');
@@ -157,6 +177,7 @@ export async function publishPending(sb: any, p: PendingLike, reviewer: string |
     images:              p.poster_url ? [p.poster_url] : [],
     user_id:             curator,
     curator_user_id:     reviewer || curator,
+    locatie_type:        await locatieType(sb, p).catch(() => null),
   };
   const ins = await sb.from('listings').insert(payload).select('id').single();
   if (ins.error) throw new Error('listing insert: ' + ins.error.message);

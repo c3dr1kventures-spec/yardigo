@@ -334,6 +334,10 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-card__nieuw:hover { background: var(--yg-amber); color: var(--yg-ink); }
 .yg-card__nieuw::after { content: " \2193"; }
 .yg-nieuw { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: var(--yg-paper); color: var(--yg-forest-dark); font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(30, 41, 34, .25); }
+/* Overdekt of buiten (13 dec 2026): klein label achter de plaats, en naast de soort op de verkooppagina. */
+.yg-lt { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; background: var(--yg-land); color: var(--yg-forest-dark); }
+.yg-lt--binnen, .yg-lt--beide { background: #E4ECF7; color: #1F3F6E; }
+.yg-badge--lt { background: #E4ECF7; color: #1F3F6E; }
 /* Op de telefoon is het beeld klein (lijstje): daar zegt de kop al dat het nieuw is. */
 @media (max-width: 759px) { .yg-nieuw { display: none; } }
 @media (min-width: 960px) { #nieuw-lijst { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

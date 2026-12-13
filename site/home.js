@@ -243,7 +243,7 @@
     var html = '<div class="yg-pop">' + K.beeldHtml(v, true) + '<div>' +
       '<span class="yg-badge yg-badge--' + v.soort + '">' + K.esc(K.soortTekst(v)) + '</span>' +
       '<h3>' + K.esc(v.titel) + '</h3>' +
-      '<p>' + K.esc([K.dagTekst(v), v.plaats].filter(Boolean).join(', ')) + '</p>' +
+      '<p>' + K.esc([K.dagTekst(v), v.plaats, K.locatieTekst(v)].filter(Boolean).join(', ')) + '</p>' +
       '</div><div class="yg-btns"><a class="yg-btn yg-btn--primary" href="' + K.link(v) + '">' + K.esc(YG.t('map.view')) + '</a>' + K.routeKnop(K.stopVan(v)) + '</div>' +
       '</div>';
     popup = L.popup({ className: 'yg-popup', offset: [0, -30], maxWidth: 320, autoPanPadding: [20, 20] })

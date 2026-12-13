@@ -86,6 +86,8 @@
     v.dagen = dagen(v);
     $('soort').textContent = K.soortTekst(v);
     $('soort').className = 'yg-badge yg-badge--' + v.soort;
+    $('locatie').textContent = K.locatieTekst(v);
+    $('locatie').hidden = !v.locatie;
     $('titel').textContent = v.titel;
     $('datum-dag').textContent = K.dagKort(v.dagen[0]);
     $('datum-nr').textContent = Number(v.dagen[0].slice(8));

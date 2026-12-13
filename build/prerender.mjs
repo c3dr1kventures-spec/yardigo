@@ -141,12 +141,22 @@ async function fetchListings() {
     data.push(...deel);
     if (deel.length < 1000) break;
   }
+  // Overdekt of buiten (13 dec 2026): los, klein lijstje; mislukt = gewoon zonder label.
+  let LT = {};
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_locatie_types`, {
+      method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: '{}',
+    });
+    if (r.ok) for (const x of await r.json()) LT[x.id] = x.locatie_type;
+    else console.warn('  locatie_types ophalen mislukt:', r.status);
+  } catch (e) { console.warn('  locatie_types ophalen mislukt:', e.message); }
   // Normaliseer naar SPA-shape voor de rest van het script
   return data
     .filter(l => !l.confirmation_status || l.confirmation_status === 'confirmed')
     .filter(l => !l.status || l.status === 'active' || l.status === 'published')
     .map(l => ({
       id: l.id,
+      locatie: LT[l.id] || null,
       title: l.title,
       category: l.category, // behouden voor landing-page grouping
       // Rommelroutes staan in de database als rommelmarkt met subsoort
@@ -309,6 +319,7 @@ function renderVerkoopHtml(shell, sale, listings) {
     h = vervangVerplicht(h, '<p class="yg-det__txt" id="tekst"></p>', `<p class="yg-det__txt" id="tekst">${esc(sale.description)}</p>`, 'tekst');
   }
   h = vervangVerplicht(h, '<span class="yg-badge" id="soort"></span>', `<span class="yg-badge yg-badge--${soort}" id="soort">${SOORT_LABEL[soort]}</span>`, 'soort');
+  if (sale.locatie) h = vervangVerplicht(h, '<span class="yg-badge yg-badge--lt" id="locatie" hidden></span>', `<span class="yg-badge yg-badge--lt" id="locatie">${LT_LABEL[sale.locatie]}</span>`, 'locatie');
   h = vervangVerplicht(h, '<h1 class="yg-det__h1" id="titel"></h1>', `<h1 class="yg-det__h1" id="titel">${esc(sale.title)}</h1>`, 'titel');
   h = vervangVerplicht(h, '<span id="datum-dag"></span><strong id="datum-nr"></strong>', `<span id="datum-dag">${esc(dagKort)}</span><strong id="datum-nr">${datum ? datum.getUTCDate() : ''}</strong>`, 'datum');
   h = vervangVerplicht(h, '<p id="wanneer"></p>', `<p id="wanneer">${esc(wanneer)}</p>`, 'wanneer');
@@ -413,10 +424,15 @@ function renderKerstIndexHtml(template, t, listings, groups) {
   if (plaatsen.length) blokken += `<section><h2>Kerstmarkten per plaats</h2><div class="nearby-grid">`
     + plaatsen.map(g => `<a class="nearby-link" href="/${t.path}/${g.citySlug}">${esc(g.city)} <span style="color:#9A8E82;font-weight:500;font-size:11px">(${g.upcoming.length})</span></a>`).join('') + '</div></section>';
   const periode = za === zo ? datumKort(za) : `${Number(za.slice(8))} en ${datumKort(zo)}`;
+  const overdekt = komend.filter(l => l.locatie === 'binnen' || l.locatie === 'beide');
+  const vraagOverdekt = overdekt.length ? [[`Welke kerstmarkten zijn overdekt?`, `Op YardiGo staan ${overdekt.length} komende kerstmarkten die (deels) binnen zijn, handig bij regen of kou. Bijvoorbeeld ` +
+    overdekt.slice(0, 6).map(l => `<a href="/v/${l.id}">${esc(l.title)}</a> (${esc(l.city || '')}, ${esc(datumKort(l.date))})`).join(', ') +
+    '. Klik bovenaan deze pagina op Alleen overdekt om alleen die te zien. Staat er niets bij een kerstmarkt, dan weten we het niet zeker.']] : [];
   const vragen = komend.length ? [
     [`Wanneer zijn de kerstmarkten in ${jaar}?`, `Op YardiGo staan ${komend.length} komende kerstmarkten, van ${esc(datumKort(komend[0].date))} tot en met ${esc(datumKort(komend[komend.length - 1].date))}.` +
       (drukste ? ` De meeste zijn er ${new Date(drukste[0] + 'T12:00:00Z').getUTCDay() === 6 ? 'in het ' : 'op '}${esc(weekendNaam(drukste[0]))}: ${drukste[1].length} kerstmarkten.` : '')],
     ['Welke kerstmarkten zijn er dit weekend?', `Dit weekend (${esc(periode)}) staan er ${weekend.length} kerstmarkten op YardiGo. Je vindt ze bovenaan deze pagina en op <a href="/${t.path}/dit-weekend">kerstmarkten dit weekend</a>.`],
+    ...vraagOverdekt,
     ['Hoe vind ik een kerstmarkt bij mij in de buurt?', 'Open <a href="/kaart?soort=kerst">de kaart</a>, zoek je plaats en zet de knop Kerstmarkten aan. Je ziet dan alleen de kerstmarkten, met datum, tijd en route. Of kies hieronder je provincie of plaats.'],
     ['Kan ik ook rommelmarkten en garagesales in de buurt zien?', 'Ja. Op de kaart staan ook rommelmarkten, rommelroutes, garagesales en kringloopwinkels. Zo maak je van een kerstmarkt een dagje uit.'],
     ['Ik organiseer een kerstmarkt. Hoe zet ik hem erop?', 'Gratis, via <a href="/aanmelden">aanmelden</a>. Je kunt er een affiche, tijden en info voor bezoekers en standhouders bij zetten.'],
@@ -431,8 +447,8 @@ function renderKerstIndexHtml(template, t, listings, groups) {
       `<strong>${plaatsen.length}</strong> plaatsen`,
     ]),
     listTitle: `Kerstmarkten dit weekend (${periode})`,
-    listHtml: weekend.length ? saleCardsHtml(weekend.slice(0, 40), '') + (weekend.length > 40 ? `<p><a href="/${t.path}/dit-weekend" style="color:#E07B39;font-weight:700">Alle ${weekend.length} kerstmarkten dit weekend →</a></p>` : '')
-      : `<div class="empty-box">${komend.length ? 'Dit weekend staan er geen kerstmarkten op YardiGo. Hieronder zie je de volgende.' : `Het kerstmarktseizoen ${jaar} is voorbij. Vanaf november staan hier weer de kerstmarkten van dit jaar.`}</div>`,
+    listHtml: overdektFilterHtml(overdekt.length) + (weekend.length ? saleCardsHtml(weekend.slice(0, 40), '') + (weekend.length > 40 ? `<p><a href="/${t.path}/dit-weekend" style="color:#E07B39;font-weight:700">Alle ${weekend.length} kerstmarkten dit weekend →</a></p>` : '')
+      : `<div class="empty-box">${komend.length ? 'Dit weekend staan er geen kerstmarkten op YardiGo. Hieronder zie je de volgende.' : `Het kerstmarktseizoen ${jaar} is voorbij. Vanaf november staan hier weer de kerstmarkten van dit jaar.`}</div>`),
     extraHtml: blokken + (vragen.length ? faqHtml(vragen) : ''),
     nearbyHtml: '', labelSingular: 'kerstmarkt',
     h1: `Kerstmarkten ${jaar}`,
@@ -574,14 +590,24 @@ function dagEnTijd(s) {
   return dag + (s.from ? ', ' + uur(s.from) + (s.till ? ' tot ' + uur(s.till) : '') : '');
 }
 
+const LT_LABEL = { binnen: 'Overdekt', buiten: 'Buiten', beide: 'Binnen en buiten' };
+// Knop "Alleen overdekt" op /kerstmarkten: verbergt de rest, en lege weekendblokken.
+function overdektFilterHtml(n) {
+  if (!n) return '';
+  return `<p class="lt-filter"><button type="button" aria-pressed="false" id="alleen-overdekt">Alleen overdekt <span>(${n})</span></button></p>` +
+    '<script>(function(){var b=document.getElementById("alleen-overdekt");if(!b)return;b.addEventListener("click",function(){var aan=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(aan));' +
+    'document.querySelectorAll(".sale-card").forEach(function(c){var lt=c.getAttribute("data-lt");c.hidden=aan&&lt!=="binnen"&&lt!=="beide";});' +
+    'document.querySelectorAll(".sales-list").forEach(function(l){var s=l.closest("section");if(s&&!s.contains(b))s.hidden=aan&&!l.querySelector(".sale-card:not([hidden])");});});})();</script>';
+}
+
 function saleCardsHtml(sales, fallbackCity, { verleden = false } = {}) {
   let html = '<div class="sales-list">';
   for (const s of sales) {
     const loc = s.address_hidden ? (s.city || fallbackCity) : (s.address || s.city || fallbackCity);
-    html += `<a class="sale-card" href="/v/${s.id}" data-date="${esc(s.date)}" data-soort="${soortVan(s)}"${verleden ? ' data-past' : ''}>
+    html += `<a class="sale-card" href="/v/${s.id}" data-date="${esc(s.date)}" data-soort="${soortVan(s)}"${s.locatie ? ` data-lt="${s.locatie}"` : ''}${verleden ? ' data-past' : ''}>
         <span class="sc-date">${esc(dagEnTijd(s))}</span>
         <span class="sc-title">${esc(s.title)}</span>
-        <span class="sc-loc">${esc(loc)}</span>
+        <span class="sc-loc">${esc(loc)}${s.locatie ? ` <span class="sc-lt sc-lt--${s.locatie}">${LT_LABEL[s.locatie]}</span>` : ''}</span>
       </a>`;
   }
   return html + '</div>';

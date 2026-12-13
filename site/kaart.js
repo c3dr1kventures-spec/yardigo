@@ -17,7 +17,7 @@
   var SUPABASE_URL = 'https://fwehqudhwzcnkcuypuqw.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
   var CARTO_KEY = 'cb1_2pvc_1_3258ad842f08e23ffc14ee4e';
-  var CACHE = 'yg-site-listings-4';
+  var CACHE = 'yg-site-listings-5';
   var NL_MIDDEN = { lat: 52.2, lng: 5.3 };
   var GROEP_TOT_ZOOM = 10;
 
@@ -87,6 +87,22 @@
     };
   }
 
+  // Overdekt of buiten (13 dec 2026): klein lijstje id → binnen/buiten/beide
+  // (get_locatie_types). Leeg = onbekend, dan zeggen we niets.
+  var LOCATIES = null;
+  function locaties() {
+    if (!LOCATIES) {
+      LOCATIES = fetch(SUPABASE_URL + '/rest/v1/rpc/get_locatie_types', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: '{}'
+      }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        .then(function (rows) { var m = {}; (rows || []).forEach(function (r) { m[r.id] = r.locatie_type; }); return m; });
+    }
+    return LOCATIES;
+  }
+  function locatieTekst(v) { return v && v.locatie ? YG.t('lt.' + v.locatie) : ''; }
+
   function laad() {
     var c = opslag(function () { return JSON.parse(sessionStorage.getItem(CACHE)); });
     if (c && c.t > Date.now() - 10 * 60 * 1000 && Array.isArray(c.d)) return Promise.resolve(c.d);
@@ -95,8 +111,11 @@
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
       body: '{}'
     }).then(function (r) { if (!r.ok) throw new Error('listings ' + r.status); return r.json(); })
-      .then(function (rows) {
+      .then(function (rows) { return locaties().then(function (m) { return [rows, m]; }); })
+      .then(function (rm) {
+        var rows = rm[0], m = rm[1];
         var lijst = rows.filter(function (r) { return r.status === 'active' || !r.status; }).map(naarVerkoop).filter(Boolean);
+        lijst.forEach(function (v) { if (m[v.id]) v.locatie = m[v.id]; });
         opslag(function () { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), d: lijst })); });
         return lijst;
       });
@@ -345,10 +364,12 @@
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_id: id })
     }).then(function (r) { if (!r.ok) throw new Error('detail ' + r.status); return r.json(); })
-      .then(function (item) {
-        var v = item && naarVerkoop(item);
+      .then(function (item) { return locaties().then(function (m) { return [item, m]; }); })
+      .then(function (im) {
+        var item = im[0], v = item && naarVerkoop(item);
         if (!v) return null;
         return Object.assign(v, {
+          locatie: im[1][v.id] || null,
           fotosAlle: (item.images || []).filter(Boolean), fotos: (item.images || []).length,
           beschrijving: item.description || '', tags: item.tags || [], adres: item.address || '',
           adresVanaf: item.address_visible_at || null, bron: item.source_label || ''
@@ -492,7 +513,8 @@
       '<span class="yg-item__txt">' +
         '<span class="yg-item__day yg-item__day--' + v.soort + '">' + esc(dagTekst(v)) + '</span>' +
         '<strong>' + esc(v.titel) + '</strong>' +
-        '<span class="yg-meta">' + esc([v.plaats, v.km != null ? Math.round(v.km) + ' ' + YG.t('unit.km') : ''].filter(Boolean).join(', ')) + '</span>' +
+        '<span class="yg-meta">' + esc([v.plaats, v.km != null ? Math.round(v.km) + ' ' + YG.t('unit.km') : ''].filter(Boolean).join(', ')) +
+          (v.locatie ? ' <span class="yg-lt yg-lt--' + v.locatie + '">' + esc(locatieTekst(v)) + '</span>' : '') + '</span>' +
       '</span></a>';
     return li;
   }
@@ -834,7 +856,7 @@
   })();
 
   window.YGKaart = {
-    laad: laad, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
+    laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,
     plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,

@@ -98,6 +98,7 @@ interface EventSchema {
   taal: 'nl' | 'fr' | 'de' | 'en' | null;
   haak: 'kaart' | 'claimen' | 'kraam' | 'kenmerk' | 'zelf' | null;
   kenmerk: 'binnen' | 'avond' | 'kinderen' | 'gratis' | 'groot' | null;
+  locatie: 'binnen' | 'buiten' | 'beide' | null;
   datums: Array<{ datum: string; starttijd: string | null; eindtijd: string | null }>;
   verkooppunten: number | null;
   land: 'NL' | 'BE' | 'DE' | 'LU' | 'FR' | null;
@@ -386,6 +387,7 @@ function buildSystemPrompt(today: string, hintCountry: string, keepAddress = fal
     '  "taal": "nl" | "fr" | "de" | "en" | null,',
     '  "haak": "kaart" | "claimen" | "kraam" | "kenmerk" | "zelf",',
     '  "kenmerk": "binnen" | "avond" | "kinderen" | "gratis" | "groot" | null,',
+    '  "locatie": "binnen" | "buiten" | "beide" | null,',
     '  "datums": [{ "datum": "YYYY-MM-DD", "starttijd": "HH:MM" | null, "eindtijd": "HH:MM" | null }],',
     '  "verkooppunten": number | null,',
     '  "land": "NL" | "BE" | "DE" | "LU" | "FR" | null,',
@@ -412,6 +414,7 @@ function buildSystemPrompt(today: string, hintCountry: string, keepAddress = fal
     '- taal = de taal waarin de affiche of post zelf geschreven is (nl, fr, de of en). Kijk naar de zinnen, niet naar los geplakte links. Andere taal of twijfel: null.',
     '- haak = welke reactie onder de Facebook-post het best past, kies er één: "zelf" bij een particuliere verkoop (één huis of gezin, of bewoners die zelf verkopen); "kraam" als de affiche kraamhuur, inschrijven, aanmelden of "standhouders gezocht" noemt; "kenmerk" als er iets duidelijk opvalt (zie kenmerk); "claimen" bij een markt van een organisatie, vereniging, school of bedrijf met een naam, website of telefoonnummer; anders "kaart".',
     '- kenmerk = alleen als het duidelijk op de affiche staat: "binnen" (overdekt, in een hal/zaal/kerk), "avond" (begint na 16:00 of heet avondmarkt), "kinderen" (kinderrommelmarkt, kinderen verkopen zelf), "gratis" (gratis entree), "groot" (100 of meer kramen genoemd). Anders null. haak = "kenmerk" mag alleen als kenmerk niet null is.',
+    '- locatie = waar de markt is, ALLEEN als de bron het duidelijk maakt: "binnen" (overdekt, indoor, in een zaal, hal, sporthal, kerk, school, dorpshuis, wijkcentrum, schuur, kas of winkelcentrum met dak), "buiten" (op een plein, markt, straat of in het centrum, in een park, openlucht, chalets buiten), "beide" (binnen- en buitenkramen). Twijfel of alleen een adres zonder aanwijzing: null.',
     '',
     'Als de bron GEEN lokaal-verkoop-evenement en ook geen vaste plek (zie vaste_plek) bevat (onleesbaar, ander onderwerp, alleen een meme, enz.), antwoord dan met EXACT:',
     '{"error": "geen event gevonden"}',
@@ -629,6 +632,7 @@ function normalizeEvent(raw: Record<string, unknown>): EventSchema {
     email:        clean(raw.email),
     taal:         (() => { const t = clean(raw.taal)?.toLowerCase(); return t && ['nl', 'fr', 'de', 'en'].includes(t) ? t as EventSchema['taal'] : null; })(),
     kenmerk:      (() => { const k = clean(raw.kenmerk)?.toLowerCase(); return k && ['binnen', 'avond', 'kinderen', 'gratis', 'groot'].includes(k) ? k as EventSchema['kenmerk'] : null; })(),
+    locatie:      (() => { const l = clean(raw.locatie)?.toLowerCase(); return l && ['binnen', 'buiten', 'beide'].includes(l) ? l as EventSchema['locatie'] : null; })(),
     haak:         (() => { const h = clean(raw.haak)?.toLowerCase(); const k = clean(raw.kenmerk)?.toLowerCase();
                     if (h === 'kenmerk' && !(k && ['binnen', 'avond', 'kinderen', 'gratis', 'groot'].includes(k))) return 'kaart';
                     return h && ['kaart', 'claimen', 'kraam', 'kenmerk', 'zelf'].includes(h) ? h as EventSchema['haak'] : null; })(),
