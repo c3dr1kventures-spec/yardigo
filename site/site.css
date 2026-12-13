@@ -951,6 +951,25 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-shp__cta { margin-top: 32px; }
 @media (max-width: 480px) { .yg-shp__kop { flex-direction: column; align-items: flex-start; } .yg-shp__logo { width: 92px; height: 92px; } }
 
+/* /kramen: register van standhouders (nog verborgen) */
+.yg-kr { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+.yg-kr h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 36px); line-height: 1.1; }
+.yg-kr__lede { font-size: 18px; margin: 0 0 18px; color: var(--yg-muted); }
+.yg-kr__zoek { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0 0 12px; }
+@media (min-width: 720px) { .yg-kr__zoek { grid-template-columns: 2fr 1fr 1fr; align-items: end; } }
+.yg-kr__select { width: 100%; border: 1.5px solid var(--yg-ink); border-radius: 12px; padding: 12px 10px; background: var(--yg-paper); font: inherit; font-size: 16px; color: var(--yg-ink); }
+.yg-kr__soorten { margin: 0 0 14px; }
+.yg-kr__lijst { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
+@media (min-width: 720px) { .yg-kr__lijst { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.yg-kr__item { border: 1px solid var(--yg-line); border-radius: var(--yg-radius-m); padding: 16px; background: var(--yg-paper); display: grid; gap: 10px; align-content: start; }
+.yg-kr__kop { display: flex; gap: 12px; align-items: center; color: inherit; text-decoration: none; }
+.yg-kr__kop > span { display: grid; gap: 2px; min-width: 0; }
+.yg-kr__kop strong { font-size: 17px; }
+.yg-kr__kop:hover strong { text-decoration: underline; }
+.yg-kr__oms { margin: 0; }
+.yg-kr__volgende { display: flex; gap: 12px; align-items: center; margin: 0; padding-top: 10px; border-top: 1px solid var(--yg-line); font-size: 14px; }
+.yg-kr__volgende a { color: var(--yg-forest); font-weight: 600; }
+
 /* Omslagfoto (standhouders) */
 .ygf-cover { aspect-ratio: 3 / 1; border-radius: 12px; overflow: hidden; background: var(--yg-land); border: 1.5px solid var(--yg-line); display: grid; place-items: center; font-size: 13px; color: var(--yg-muted); margin: 0 0 8px; }
 .ygf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }

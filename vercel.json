@@ -46,6 +46,12 @@
       ]
     },
     {
+      "source": "/kramen",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
       "source": "/route/:code",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex" }
