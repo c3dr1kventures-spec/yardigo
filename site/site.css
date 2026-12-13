@@ -334,6 +334,9 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-card__nieuw:hover { background: var(--yg-amber); color: var(--yg-ink); }
 .yg-card__nieuw::after { content: " \2193"; }
 .yg-nieuw { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: var(--yg-paper); color: var(--yg-forest-dark); font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(30, 41, 34, .25); }
+/* Op de telefoon is het beeld klein (lijstje): daar zegt de kop al dat het nieuw is. */
+@media (max-width: 759px) { .yg-nieuw { display: none; } }
+@media (min-width: 960px) { #nieuw-lijst { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .yg-section { padding-block: 40px 8px; }
 .yg-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }

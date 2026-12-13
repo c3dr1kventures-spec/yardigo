@@ -102,6 +102,7 @@
 
   // herplaats: kaart opnieuw op de plek zetten (laden, nieuwe plek); niet bij lagen of periode.
   function toon(herplaats) {
+    if (herplaats) toonBoven();
     var wk = weekend();
     var lijst = sorteer(wk.filter(telt));
     var n = lijst.length;
@@ -121,7 +122,7 @@
     // Wat al bij de garagesales staat, komt hier niet nog een keer.
     var ul = $('lijst');
     ul.innerHTML = '';
-    var rest = lijst.filter(function (v) { return !alGetoond[v.id] && inGebied(v); });
+    var rest = lijst.filter(function (v) { return !alGetoond[v.id] && !boven[v.id] && inGebied(v); });
     rest.slice(0, 8).forEach(function (v) { ul.appendChild(kaartje(v)); });
     if (rest.length && window.YGSponsors) window.YGSponsors.inLijst(ul);   // sponsor als vierde kaartje (site/sponsors.js)
     $('leeg').hidden = rest.length > 0;
@@ -141,7 +142,6 @@
       if (breed()) kaart.map.panBy([-240, 0], { animate: false });
     }
     kaart.zet(lijst, state.plek, { metDatum: state.wanneer === 'alles' || state.wanneer === 'volgend' });
-    if (herplaats) toonNieuw();
   }
 
   // Nieuw binnen (Christian, 13 dec 2026): wat sinds je vorige bezoek op de
@@ -150,7 +150,8 @@
   // het ijkpunt gelijk (sessionStorage 'yg-sinds'), zodat herladen het niet wist.
   // Minder dan NIEUW_MIN sinds je vorige bezoek, eerste bezoek of langer dan
   // 30 dagen weg: dan "Deze week nieuw".
-  var NIEUW_MIN = 3, NIEUW_MAX = 6;
+  var NIEUW_MIN = 3, NIEUW_MAX = 4, KERST_MAX = 8;
+  var boven = {};   // id's die al in Nieuw of Kerstmarkten staan: niet nog eens in Binnenkort
   var sinds = (function () {
     var nu = Date.now(), s = null;
     try {
@@ -189,6 +190,24 @@
     return d.toLocaleDateString(taal, { day: 'numeric', month: 'long' });
   }
 
+  // Kerstmarkten (seizoen, 13 dec 2026): komende kerstmarkten, rond je plek als
+  // die bekend is. Geen kerstmarkten meer, dan is het blok weg.
+  function toonKerst() {
+    var v = K.vandaagISO();
+    var lijst = K.voegSamen(K.inPeriode(alles.filter(function (x) { return x.kerst && x.tot >= v && !boven[x.id] && inGebied(x); }), K.periode('alles')));
+    lijst = sorteer(lijst);
+    if (!state.plek) lijst.sort(function (a, b) { return a.dagen[0].localeCompare(b.dagen[0]) || (!a.foto - !b.foto); });
+    else lijst.sort(function (a, b) { return a.dagen[0].localeCompare(b.dagen[0]) || a.km - b.km; });
+    lijst = lijst.slice(0, KERST_MAX);
+    $('kerst-blok').hidden = !lijst.length;
+    $('kerst-kop').textContent = state.plek ? YG.t('home.xmasNear', { p: state.plek.naam }) : YG.t('home.xmasTitle');
+    var ul = $('kerst-lijst');
+    ul.innerHTML = '';
+    lijst.forEach(function (x) { boven[x.id] = 1; ul.appendChild(K.kaartje(x)); });
+  }
+
+  function toonBoven() { boven = {}; toonNieuw(); toonKerst(); }
+
   function toonNieuw() {
     var r = nieuw(), n = r.lijst.length;
     $('nieuw').hidden = !n;
@@ -201,6 +220,7 @@
     var ul = $('nieuw-lijst');
     ul.innerHTML = '';
     r.lijst.slice(0, NIEUW_MAX).forEach(function (v) {
+      boven[v.id] = 1;
       var li = K.kaartje(v), a = li.firstChild;
       a.href += (a.href.indexOf('?') > -1 ? '&' : '?') + 'via=nieuw';   // telt in /admin als 'via:nieuw'
       var lbl = document.createElement('span');
