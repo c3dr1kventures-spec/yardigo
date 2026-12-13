@@ -141,6 +141,79 @@
       if (breed()) kaart.map.panBy([-240, 0], { animate: false });
     }
     kaart.zet(lijst, state.plek, { metDatum: state.wanneer === 'alles' || state.wanneer === 'volgend' });
+    if (herplaats) toonNieuw();
+  }
+
+  // Nieuw binnen (Christian, 13 dec 2026): wat sinds je vorige bezoek op de
+  // kaart kwam, binnen STRAAL_KM als we je plek weten. Het vorige bezoek staat
+  // alleen in deze browser (localStorage 'yg-laatst'); binnen één sessie blijft
+  // het ijkpunt gelijk (sessionStorage 'yg-sinds'), zodat herladen het niet wist.
+  // Minder dan NIEUW_MIN sinds je vorige bezoek, eerste bezoek of langer dan
+  // 30 dagen weg: dan "Deze week nieuw".
+  var NIEUW_MIN = 3, NIEUW_MAX = 6;
+  var sinds = (function () {
+    var nu = Date.now(), s = null;
+    try {
+      s = sessionStorage.getItem('yg-sinds');
+      if (s === null) { s = localStorage.getItem('yg-laatst') || ''; sessionStorage.setItem('yg-sinds', s); }
+      localStorage.setItem('yg-laatst', String(nu));
+    } catch (e) { s = null; }
+    s = Number(s) || 0;
+    return s && nu - s < 30 * 864e5 ? s : 0;
+  })();
+
+  function nieuw() {
+    var v = K.vandaagISO();
+    var basis = alles.filter(function (x) { return x.nieuw && x.tot >= v && inGebied(x); });
+    if (state.plek) {
+      basis = basis.map(function (x) { return Object.assign({}, x, { km: K.afstand(state.plek, x) }); })
+        .filter(function (x) { return x.km <= STRAAL_KM; });
+    }
+    function na(t) {
+      return K.voegSamen(K.inPeriode(basis.filter(function (x) { return Date.parse(x.nieuw) > t; }), K.periode('alles')));
+    }
+    var lijst = sinds ? na(sinds) : [], vanaf = sinds;
+    if (lijst.length < NIEUW_MIN) { lijst = na(Date.now() - 7 * 864e5); vanaf = 0; }
+    // Eerst wat het eerst gebeurt; bij gelijke dag met foto of affiche voorop.
+    lijst.sort(function (a, b) { return a.dagen[0].localeCompare(b.dagen[0]) || (!a.foto - !b.foto) || (a.begin || '').localeCompare(b.begin || ''); });
+    return { lijst: lijst, sinds: vanaf };
+  }
+
+  // "dinsdag", "gisteren", "10:15" (vandaag) of "3 december".
+  function sindsTekst(t) {
+    var taal = document.documentElement.lang || 'nl', d = new Date(t), nu = new Date();
+    var dag = function (x) { return x.toLocaleDateString('sv-SE'); };
+    if (dag(d) === dag(nu)) return d.toLocaleTimeString(taal, { hour: '2-digit', minute: '2-digit' });
+    if (dag(d) === dag(new Date(nu - 864e5))) return YG.t('home.newYesterday');
+    if (nu - d < 6 * 864e5) return d.toLocaleDateString(taal, { weekday: 'long' });
+    return d.toLocaleDateString(taal, { day: 'numeric', month: 'long' });
+  }
+
+  function toonNieuw() {
+    var r = nieuw(), n = r.lijst.length;
+    $('nieuw').hidden = !n;
+    var tip = $('nieuw-tip');
+    tip.hidden = !(n && r.sinds);
+    if (!n) return;
+    if (r.sinds) tip.textContent = YG.t('home.newTip', { n: n, d: sindsTekst(r.sinds) });
+    $('nieuw-kop').textContent = YG.t(r.sinds ? 'home.newSince' : 'home.newWeek');
+    $('nieuw-n').textContent = state.plek ? YG.t('home.newNNear', { n: n, km: STRAAL_KM }) : YG.t('home.newN', { n: n });
+    var ul = $('nieuw-lijst');
+    ul.innerHTML = '';
+    r.lijst.slice(0, NIEUW_MAX).forEach(function (v) {
+      var li = K.kaartje(v), a = li.firstChild;
+      a.href += (a.href.indexOf('?') > -1 ? '&' : '?') + 'via=nieuw';   // telt in /admin als 'via:nieuw'
+      var lbl = document.createElement('span');
+      lbl.className = 'yg-nieuw';
+      lbl.textContent = YG.t('home.newBadge');
+      a.querySelector('.yg-item__img').appendChild(lbl);
+      ul.appendChild(li);
+    });
+  }
+
+  function naar(id) {
+    var rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $(id).scrollIntoView({ behavior: rustig ? 'auto' : 'smooth', block: 'start' });
   }
 
   function sluitPopup() { if (popup) { kaart.map.closePopup(popup); popup = null; } }
@@ -312,11 +385,12 @@
     });
 
     // Pijltjes onder de kaart: soepel naar de uitleg (zonder JS een gewone ankerlink).
+    // Staat er iets nieuws, dan schuiven de pijltjes daarheen (dat staat er nu bovenaan).
     $('verder').addEventListener('click', function (e) {
       e.preventDefault();
-      var rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      $('zo-werkt').scrollIntoView({ behavior: rustig ? 'auto' : 'smooth', block: 'start' });
+      naar($('nieuw').hidden ? 'zo-werkt' : 'nieuw');
     });
+    $('nieuw-tip').addEventListener('click', function (e) { e.preventDefault(); naar('nieuw'); });
 
     K.laad().then(function (lijst) { alles = lijst; telling(); toon(true); })
       .catch(function (e) { console.error(e); fout(YG.t('home.none')); });

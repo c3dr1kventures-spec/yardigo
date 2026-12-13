@@ -429,6 +429,12 @@
     'rp.fit': 'Ganze Route zeigen', 'rp.addrApprox': 'Gebiet, die Hausnummer steht in der App', 'rp.loading': 'Laden…', 'rp.backMap': 'Zurück zur Karte', 'rp.bigView': 'Routenplaner öffnen'
   });
 
+  // Nieuw binnen op de startpagina (13 dec 2026).
+  Object.assign(T.nl, { 'home.newSince': 'Nieuw sinds je vorige bezoek', 'home.newWeek': 'Deze week nieuw op de kaart', 'home.newN': '{n} nieuw', 'home.newNNear': '{n} nieuw binnen {km} km', 'home.newTip': '{n} nieuw sinds {d}', 'home.newBadge': 'Nieuw', 'home.newYesterday': 'gisteren' });
+  Object.assign(T.en, { 'home.newSince': 'New since your last visit', 'home.newWeek': 'New on the map this week', 'home.newN': '{n} new', 'home.newNNear': '{n} new within {km} km', 'home.newTip': '{n} new since {d}', 'home.newBadge': 'New', 'home.newYesterday': 'yesterday' });
+  Object.assign(T.fr, { 'home.newSince': 'Nouveau depuis votre dernière visite', 'home.newWeek': 'Nouveau sur la carte cette semaine', 'home.newN': '{n} nouveautés', 'home.newNNear': '{n} nouveautés à moins de {km} km', 'home.newTip': '{n} nouveautés depuis {d}', 'home.newBadge': 'Nouveau', 'home.newYesterday': 'hier' });
+  Object.assign(T.de, { 'home.newSince': 'Neu seit deinem letzten Besuch', 'home.newWeek': 'Diese Woche neu auf der Karte', 'home.newN': '{n} neu', 'home.newNNear': '{n} neu im Umkreis von {km} km', 'home.newTip': '{n} neu seit {d}', 'home.newBadge': 'Neu', 'home.newYesterday': 'gestern' });
+
   function opslag(fn) { try { return fn(); } catch (e) { return null; } }
 
   function kiesTaal() {
