@@ -270,3 +270,29 @@ revoke execute on function public.sh_meld_bot(text, jsonb) from anon, authentica
 -- zijn daarvoor opnieuw aangemaakt (migratie standhouders_omslagfoto): cover is
 -- optioneel, moet in de eigen map staan en telt mee voor de melding "gewijzigd".
 alter table public.standhouders add column if not exists cover_url text;
+
+-- /kramen (13 dec 2026): alle actieve kramen met hun eerstvolgende markt.
+create or replace function public.get_standhouders_lijst() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by (x->>'volgende_datum') nulls last, x->>'naam'), '[]'::jsonb) from (
+    select jsonb_build_object(
+      'slug', s.slug, 'naam', s.naam, 'soorten', s.soorten, 'omschrijving', s.omschrijving, 'logo_url', s.logo_url,
+      'kenmerken', s.kenmerken, 'plaats', s.plaats, 'provincies', s.provincies, 'sinds', coalesce(s.goedgekeurd_at, s.created_at),
+      'komend', (select count(*) from standhouder_deelnames d join listings l on l.id = d.listing_id
+                 where d.standhouder_id = s.id and d.status = 'gemeld' and l.status = 'active' and coalesce(l.date_end, l.date_start) >= current_date),
+      'volgende_datum', v.datum, 'volgende_titel', v.title, 'volgende_plaats', v.city, 'volgende_id', v.id,
+      'lat', v.latitude, 'lng', v.longitude
+    ) x
+    from standhouders s
+    left join lateral (
+      select l.id, l.title, l.city, l.latitude, l.longitude, greatest(l.date_start, current_date) as datum
+      from standhouder_deelnames d join listings l on l.id = d.listing_id
+      where d.standhouder_id = s.id and d.status = 'gemeld' and l.status = 'active' and coalesce(l.date_end, l.date_start) >= current_date
+      order by greatest(l.date_start, current_date), l.date_start limit 1
+    ) v on true
+    where s.status = 'actief'
+    limit 1000
+  ) q
+$$;
+revoke all on function public.get_standhouders_lijst() from public;
+grant execute on function public.get_standhouders_lijst() to anon, authenticated;
