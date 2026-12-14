@@ -143,6 +143,10 @@ async function mobiel() {
   const { browser, page } = await start(Object.assign({}, dev, { viewport: { width: 393, height: 798 }, screen: { width: 393, height: 852 }, deviceScaleFactor: 3 }));
   await page.goto(BASE + `/kaart?lat=${o.lat}&lng=${o.lng}&p=${encodeURIComponent(o.plaats)}`, { waitUntil: 'networkidle', timeout: 90000 });
   await page.waitForTimeout(2000);
+  // Alleen eigen beeld: stop als de verkoop inmiddels een foto of affiche van derden heeft
+  // (Kerstmarkt Zeist kreeg er op 14 dec 2026 een, na de opname van de Hub-beelden).
+  const foto = await page.evaluate(async id => { const v = (await YGKaart.laad()).find(x => x.id === id); return v ? !!v.foto : true; }, o.detail);
+  if (foto) throw new Error('Verkoop ' + o.detail + ' heeft een foto of affiche van derden: kies in OPNAMES.mobiel een andere');
   await klikMarker(page, o.popup, '.yg-split__map');
   await page.waitForTimeout(2500); await plaatjesKlaar(page);
   // De lijst schuift naar de gekozen rij; voor het beeld weer bovenaan beginnen.
