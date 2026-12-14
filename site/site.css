@@ -756,11 +756,10 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-lightbox--deel { display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 12px 0; cursor: default; }
 .yg-lightbox__beeld { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; cursor: zoom-out; touch-action: pinch-zoom pan-x pan-y; }
 .yg-lightbox--deel img { max-width: 100%; max-height: 100%; cursor: default; touch-action: pinch-zoom pan-x pan-y; }
-.yg-lightbox__balk { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; padding: 12px 12px max(14px, env(safe-area-inset-bottom)); min-height: 72px; opacity: 0; transform: translateY(18px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
+.yg-lightbox__balk { flex: none; display: flex; justify-content: center; align-items: center; padding: 6px 12px max(8px, env(safe-area-inset-bottom)); opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
 .yg-lightbox__balk.is-open { opacity: 1; transform: none; pointer-events: auto; }
-.yg-lightbox__balk .yg-btn { min-height: 46px; }
-.yg-lightbox__klein { min-height: 40px !important; padding: 8px 14px; font-size: 14px; background: rgba(255, 255, 255, .12); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .45); }
-.yg-lightbox__klein:hover { background: rgba(255, 255, 255, .2); }
+.yg-lightbox__deel { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .12); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.yg-lightbox__deel:hover, .yg-lightbox__deel:focus-visible { background: rgba(255, 255, 255, .22); }
 @media (prefers-reduced-motion: reduce) { .yg-lightbox__balk { transition: none; transform: none; } }
 .yg-gal__big img.is-vergrootbaar { cursor: zoom-in; }
 

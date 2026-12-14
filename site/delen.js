@@ -7,10 +7,9 @@
 // Elke deelactie telt anoniem mee in page_views als pad
 // 'share:<listing-id>:<bron>:<methode>' (geen persoonsgegevens).
 //
-// YGDelen.vergroot(v, src, alt): affiche schermvullend met onderaan een balk
-// "Deel deze markt" en, als het toestel bestanden kan delen, "Deel als afbeelding"
-// (affiche met daaronder een smalle YardiGo-balk). Nooit bij garagesales of
-// rommelroutes: op hun foto's kan een huis of adres staan.
+// YGDelen.vergroot(v, src, alt): affiche schermvullend met onderaan een smalle
+// strook met een kleine knop "Deel deze markt". Geen "Deel als afbeelding"
+// (Christian, 14 dec 2026: opslaan kan al via de telefoon; meer ruimte voor de affiche).
 //
 // Vereist: site.js en kaart.js. Geen onclick in HTML: knoppen krijgen listeners.
 (function () {
@@ -21,7 +20,6 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var codes = {};   // listing-id → short_code (de verkooppagina kent hem niet uit get_listing_detail)
 
-  function prive(v) { return v.soort === 'oprit' || v.soort === 'route'; }
   function domein() { return /\.be$/.test(location.hostname) ? 'yardigo.be' : 'yardigo.nl'; }
 
   function link(v, bron) {
@@ -29,10 +27,6 @@
     return code
       ? 'https://' + domein() + '/s/' + encodeURIComponent(code) + '?ref=share&src=' + bron
       : 'https://' + domein() + '/v/' + encodeURIComponent(v.id) + '?via=share-' + bron;
-  }
-  function kortLink(v) {
-    var code = v.kort || codes[v.id];
-    return domein() + (code ? '/s/' + code : '');
   }
 
   // Short_code vooraf ophalen: navigator.share moet direct op de tik volgen,
@@ -163,49 +157,6 @@
     menu(v, bron, knop);
   }
 
-  // ── Affiche als afbeelding ─────────────────────────────────────────────
-  function laadBeeld(src, cors) {
-    return new Promise(function (ok, nee) {
-      var img = new Image();
-      if (cors) img.crossOrigin = 'anonymous';
-      img.onload = function () { ok(img); };
-      img.onerror = nee;
-      img.src = src;
-    });
-  }
-  function kanBestanden() {
-    try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' })] })); }
-    catch (e) { return false; }
-  }
-  // Affiche met daaronder (niet eroverheen) een smalle balk: logo + korte link.
-  function maakBestand(v, src) {
-    // Eigen query, zodat Safari geen eerder geladen kopie zonder CORS-kop hergebruikt.
-    var los = src + (src.indexOf('?') < 0 ? '?' : '&') + 'deel=1';
-    return Promise.all([laadBeeld(los, true), laadBeeld('/site/logo.svg', false).catch(function () { return null; })]).then(function (b) {
-      var img = b[0], logo = b[1];
-      var w = Math.min(img.naturalWidth, 1600), h = Math.round(img.naturalHeight * (w / img.naturalWidth));
-      var balk = Math.max(64, Math.round(w * 0.075));
-      var c = document.createElement('canvas');
-      c.width = w; c.height = h + balk;
-      var x = c.getContext('2d');
-      x.drawImage(img, 0, 0, w, h);
-      x.fillStyle = '#3A6B4A'; x.fillRect(0, h, w, balk);
-      var pad = Math.round(balk * 0.25), lh = balk - pad * 2, lx = pad;
-      if (logo) { var lw = Math.round(lh * 22 / 28); x.drawImage(logo, lx, h + pad, lw, lh); lx += lw + pad * 0.8; }
-      x.fillStyle = '#FFFFFF'; x.textBaseline = 'middle';
-      x.font = '700 ' + Math.round(balk * 0.36) + 'px Geologica, system-ui, sans-serif';
-      x.fillText('YardiGo', lx, h + balk / 2);
-      x.textAlign = 'right';
-      x.font = '600 ' + Math.round(balk * 0.32) + 'px Geologica, system-ui, sans-serif';
-      x.fillText(kortLink(v), w - pad, h + balk / 2);
-      return new Promise(function (ok, nee) {
-        // toBlob gooit SecurityError als het canvas 'tainted' is: dan geen knop.
-        try { c.toBlob(function (blob) { blob ? ok(new File([blob], 'yardigo-' + (v.kort || codes[v.id] || v.id.slice(0, 8)) + '.png', { type: 'image/png' })) : nee(new Error('leeg')); }, 'image/png'); }
-        catch (e) { nee(e); }
-      });
-    });
-  }
-
   // ── Schermvullende affiche ─────────────────────────────────────────────
   function vergroot(v, src, alt) {
     var laag = document.createElement('div');
@@ -214,10 +165,10 @@
     var label = v && v.soort === 'markt' ? t('share.market') : t('share.sale');
     laag.innerHTML =
       '<div class="yg-lightbox__beeld"><img src="' + esc(src) + '" alt="' + esc(alt || '') + '"></div>' +
-      (v ? '<div class="yg-lightbox__balk"><button type="button" class="yg-btn yg-btn--primary" data-deel="link"><span aria-hidden="true">📤</span> ' + esc(label) + '</button>' +
-        '<button type="button" class="yg-btn yg-lightbox__klein" data-deel="beeld" hidden>' + esc(t('share.asImage')) + '</button></div>' : '') +
+      (v ? '<div class="yg-lightbox__balk"><button type="button" class="yg-lightbox__deel" data-deel="link">' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>' + esc(label) + '</button></div>' : '') +
       '<button type="button" class="yg-lightbox__dicht" aria-label="' + esc(t('img.close')) + '">×</button>';
-    var terug = document.activeElement, bestand = null, weg = false;
+    var terug = document.activeElement, weg = false;
     function dicht() { weg = true; sluitMenu(); document.removeEventListener('keydown', toets); laag.remove(); if (terug && terug.focus) terug.focus(); }
     function toets(e) { if (e.key === 'Escape' && !open) dicht(); }
     // Tik naast de affiche of op het kruisje sluit; de balk en het beeld zelf niet
@@ -232,22 +183,9 @@
     bereid(v);
 
     var balk = laag.querySelector('.yg-lightbox__balk');
-    var knop = balk.querySelector('[data-deel="link"]'), beeldKnop = balk.querySelector('[data-deel="beeld"]');
+    var knop = balk.querySelector('[data-deel="link"]');
     knop.addEventListener('click', function () { deel(v, 'affiche', knop); });
     setTimeout(function () { if (!weg) balk.classList.add('is-open'); }, 1000);
-
-    if (!prive(v) && kanBestanden()) {
-      maakBestand(v, src).then(function (f) {
-        if (weg || !navigator.canShare({ files: [f] })) return;
-        bestand = f; beeldKnop.hidden = false;
-      }).catch(function () { /* geen CORS of te groot: alleen de gewone knop */ });
-    }
-    beeldKnop.addEventListener('click', function () {
-      if (!bestand) return;
-      var url = link(v, 'affiche');
-      navigator.share({ files: [bestand], title: v.titel, text: tekst(v, url) })
-        .then(function () { log(v, 'affiche', 'afbeelding'); }, function (e) { if (!geannuleerd(e)) toast(t('share.failed')); });
-    });
   }
 
   window.YGDelen = { deel: deel, vergroot: vergroot, bereid: bereid, link: link, toast: toast };
