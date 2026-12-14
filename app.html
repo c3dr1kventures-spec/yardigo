@@ -367,6 +367,8 @@ body.dark #dm-toggle-row .toggle-ball{left:21px;}
 .logo-sub{font-size:7px;color:rgba(255,255,255,.5);letter-spacing:1.5px;font-weight:600;display:block;margin-top:-2px;}
 .terug-site{font-size:11px;font-weight:600;color:rgba(255,255,255,.85);text-decoration:none;display:block;margin-top:-1px;padding:2px 0;white-space:nowrap;}
 .terug-site:hover{color:#fff;text-decoration:underline;}
+/* In de native app blijft hij verborgen: display:block hierboven overschreef het hidden-attribuut (1.5.0). */
+.terug-site[hidden]{display:none;}
 body.web-app .logo-sub{display:none !important;}
 .header-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
 
