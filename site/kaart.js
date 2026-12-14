@@ -17,7 +17,7 @@
   var SUPABASE_URL = 'https://fwehqudhwzcnkcuypuqw.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
   var CARTO_KEY = 'cb1_2pvc_1_3258ad842f08e23ffc14ee4e';
-  var CACHE = 'yg-site-listings-5';
+  var CACHE = 'yg-site-listings-6';
   var NL_MIDDEN = { lat: 52.2, lng: 5.3 };
   var GROEP_TOT_ZOOM = 10;
 
@@ -83,7 +83,8 @@
       bevestigd: item.placed_by === 'user' || !!item.claimed_by_user_id,
       foto: (item.images && item.images[0]) || null, fotos: item.photo_count || 0,
       sub: (item.category === 'kofferbakverkoop' ? 'kofferbak ' : '') + String(item.event_subtype || '').toLowerCase(),
-      nieuw: item.created_at || null   // wanneer op de kaart gezet: blok 'Nieuw binnen' op de startpagina
+      nieuw: item.created_at || null,  // wanneer op de kaart gezet: blok 'Nieuw binnen' op de startpagina
+      kort: item.short_code || null    // korte deellink yardigo.nl/s/<code> (site/delen.js)
     };
   }
 

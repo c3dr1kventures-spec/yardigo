@@ -88,7 +88,7 @@ async function fetchEvent(id) {
   try {
     const url = `${SUPABASE_URL}/rest/v1/listings`
       + `?id=eq.${encodeURIComponent(id)}`
-      + `&select=id,title,event_subtype,category,date_start,date_end,time_start,time_end,city,status,confirmation_status`;
+      + `&select=id,title,event_subtype,category,date_start,date_end,time_start,time_end,city,status,confirmation_status,images`;
     const r = await fetch(url, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -133,9 +133,20 @@ function buildJsonLd(id, ev) {
   });
 }
 
+// Linkvoorvertoning (14 dec 2026): openbare markten en beurzen tonen hun affiche;
+// garagesales, opritverkopen en rommelroutes NOOIT een eigen foto (daar kan een
+// huis of adres op staan), maar het gegenereerde plaatje zonder adres.
+const PRIVE_CATEGORIE = new Set(['garagesale', 'garageverkoop', 'buurtverkoop', 'overig']);
+const PRIVE_SUBTYPE = new Set(['rommelroute', 'opritverkoop', 'buurtverkoop', 'garagesale']);
+function afficheVoor(ev) {
+  if (!ev || PRIVE_CATEGORIE.has(ev.category) || PRIVE_SUBTYPE.has(String(ev.event_subtype || '').toLowerCase())) return null;
+  const img = Array.isArray(ev.images) ? ev.images.find(x => typeof x === 'string' && /^https:\/\//.test(x)) : null;
+  return img || null;
+}
+
 function buildOgHtml(id, ev) {
   const canonical  = `${BASE_URL}/v/${encodeURIComponent(id)}`;
-  const ogImageUrl = `${BASE_URL}/api/og/${encodeURIComponent(id)}`;
+  const ogImageUrl = afficheVoor(ev) || `${BASE_URL}/api/og/${encodeURIComponent(id)}`;
 
   let title, desc;
   if (ev) {
@@ -171,16 +182,16 @@ function buildOgHtml(id, ev) {
 <meta property="og:url"           content="${canonical}">
 <meta property="og:title"         content="${esc(title)}">
 <meta property="og:description"   content="${esc(desc)}">
-<meta property="og:image"         content="${ogImageUrl}">
-<meta property="og:image:width"   content="1200">
+<meta property="og:image"         content="${esc(ogImageUrl)}">
+${afficheVoor(ev) ? '' : `<meta property="og:image:width"   content="1200">
 <meta property="og:image:height"  content="630">
-<meta property="og:image:type"    content="image/png">
+<meta property="og:image:type"    content="image/png">`}
 <meta property="og:image:alt"     content="${esc(title)}">
 
 <meta name="twitter:card"         content="summary_large_image">
 <meta name="twitter:title"        content="${esc(title)}">
 <meta name="twitter:description"  content="${esc(desc)}">
-<meta name="twitter:image"        content="${ogImageUrl}">
+<meta name="twitter:image"        content="${esc(ogImageUrl)}">
 ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ''}
 </head>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:32px;color:#2C2416;background:#FEF6EE">

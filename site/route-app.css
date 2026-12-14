@@ -164,6 +164,7 @@
   .yg-routelijst__btns { grid-template-columns: repeat(2, 40px); }
   .yg-routelijst__btns button { width: 40px; height: 40px; }
 }
+.yg-lightbox__balk .yg-btn { min-height: 46px; }
 .yg-btn.ygf-klein { font-size: 14px; color: inherit; min-height: 40px; padding: 8px 14px; }
 .ygf-markt .yg-btn { flex: none; }
 .acc-org > .yg-meta { margin: 2px 0 10px; }

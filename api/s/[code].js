@@ -40,7 +40,12 @@ export default async function handler(req) {
           : '/kaart?id=' + id + '&' + via;
         return new Response(null, { status: 302, headers: { Location: BASE_URL + doel, 'Cache-Control': 'private, no-store', Vary: 'User-Agent' } });
       }
-      return new Response(null, { status: h ? 302 : 301, headers: { Location: BASE_URL + '/v/' + id + (lang ? '?lang=' + lang : ''), 'Cache-Control': h ? 'private, no-store' : 'public, max-age=86400', Vary: 'User-Agent' } });
+      // Deelknop op de site (?ref=share&src=affiche|pagina, 14 dec 2026): telt in
+      // page_views als 'via:share-affiche' of 'via:share-pagina'.
+      const src = url.searchParams.get('ref') === 'share' && /^(affiche|pagina)$/.test(url.searchParams.get('src') || '') ? url.searchParams.get('src') : '';
+      const qs = [lang ? 'lang=' + lang : '', src && !CRAWLER.test(ua) ? 'via=share-' + src : ''].filter(Boolean).join('&');
+      const tijdelijk = h || src;
+      return new Response(null, { status: tijdelijk ? 302 : 301, headers: { Location: BASE_URL + '/v/' + id + (qs ? '?' + qs : ''), 'Cache-Control': tijdelijk ? 'private, no-store' : 'public, max-age=86400', Vary: 'User-Agent' } });
     }
   } catch (_) { /* naar de kaart */ }
   return Response.redirect(BASE_URL + '/', 302);

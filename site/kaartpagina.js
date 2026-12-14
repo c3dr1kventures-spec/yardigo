@@ -100,6 +100,19 @@
 
   function sluitPopup() { if (popup) { kaart.map.closePopup(popup); popup = null; } state.gekozen = null; }
 
+  // Compacte deelknop in het popupje (site/delen.js); de klik vangt de kaart zelf op.
+  function deelKnop() {
+    return '<button type="button" class="yg-btn yg-btn--outline yg-popup__deel" aria-haspopup="true" aria-label="' + K.esc(YG.t('det.share')) + '" title="' + K.esc(YG.t('det.share')) + '">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button>';
+  }
+  function gekozen() {
+    var id = state.gekozen;
+    if (!id) return null;
+    // Met dagen binnen de gekozen periode, zodat de deeltekst de juiste dag noemt.
+    return K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer))).filter(function (x) { return x.id === id; })[0] ||
+      alles.filter(function (x) { return x.id === id; })[0] || null;
+  }
+
   function open(v, centreer) {
     state.gekozen = v.id;
     kaart.kies(v.id);
@@ -113,7 +126,7 @@
     var html = foto + '<h3>' + K.esc(v.titel) + '</h3><p>' + K.esc(dagen) + (v.begin ? ', ' + K.esc(K.tijden(v)) : '') + '<br>' + K.esc(v.plaats) +
       (v.benadering ? '<br>' + K.esc(YG.t('map.approx')) : '') + '</p>' +
       '<div class="yg-btns"><a class="yg-btn yg-btn--primary" href="' + K.link(v) + '">' + K.esc(YG.t('map.view')) + '</a>' + K.routeKnop(K.stopVan(v)) +
-      '</div>';
+      deelKnop() + '</div>';
     // Eerst centreren, dan openen: het popupje schuift de kaart daarna zelf bij.
     if (centreer) kaart.map.panTo([v.lat, v.lng], { animate: false });
     popup = L.popup({ className: 'yg-popup', offset: [0, -30], autoPanPaddingTopLeft: [20, klein ? 8 : 70], autoPanPaddingBottomRight: [20, klein ? 8 : 20], maxWidth: 300 }).setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
@@ -152,8 +165,10 @@
     return true;
   }
 
-  // Schermvullend beeld; tik ergens of Escape sluit weer.
-  function vergroot(src, alt) {
+  // Schermvullend beeld; tik ernaast of Escape sluit weer. Met een verkoop erbij
+  // komt er onderaan een deelknop (site/delen.js).
+  function vergroot(src, alt, v) {
+    if (window.YGDelen && v) { YGDelen.vergroot(v, src, alt); return; }
     var laag = document.createElement('div');
     laag.className = 'yg-lightbox';
     laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', alt);
@@ -261,10 +276,12 @@
     // Tik op het affiche in een popupje: schermvullend. Via de kaart zelf, want
     // Leaflet zet de inhoud van een popup soms opnieuw neer.
     kaart.map.getContainer().addEventListener('click', function (e) {
+      var deel = e.target.closest && e.target.closest('.yg-popup__deel');
+      if (deel) { YGDelen.deel(gekozen(), 'pagina', deel); return; }
       var knop = e.target.closest && e.target.closest('.yg-popup__foto');
       if (!knop) return;
       var img = knop.querySelector('img');
-      vergroot(img.getAttribute('src'), img.getAttribute('alt'));
+      vergroot(img.getAttribute('src'), img.getAttribute('alt'), gekozen());
     });
 
     // Je route als genummerde stops op de kaart (site/route.js).

@@ -233,7 +233,8 @@ function buildJsonLd(sale) {
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     isAccessibleForFree: true,
     location,
-    image: Array.isArray(sale.photos) && sale.photos.length ? sale.photos.slice(0, 4) : [DEFAULT_OG_IMAGE],
+    // Garagesale of rommelroute: geen eigen foto's in de gestructureerde gegevens (privacy).
+    image: (soortVan(sale) === 'markt' || soortVan(sale) === 'beurs') && Array.isArray(sale.photos) && sale.photos.length ? sale.photos.slice(0, 4) : [`${baseFor(sale.land)}/api/og/${encodeURIComponent(sale.id)}`],
     description: (sale.description || `${typeLabel} in ${city} op ${fmtDate(date)}.`).slice(0, 500),
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url: pagina, validFrom },
     // Nooit YardiGo zelf: de opgegeven organisator, anders de particuliere
@@ -280,7 +281,11 @@ function renderVerkoopHtml(shell, sale, listings) {
   const beeld = fotos[0] || sfeerbeeld(soort, sale.category, sale.event_subtype);
   const titel = `${sale.title}, ${fmtDateShort(sale.date)} in ${city}`;
   const metaDesc = (sale.description || `${SOORT_LABEL[soort]} in ${city} op ${wanneer}. Bekijk wat er te koop is, de route en wat er die dag nog meer in de buurt is.`).slice(0, 200);
-  const ogImage = fotos[0] || DEFAULT_OG_IMAGE;
+  // Linkvoorvertoning (14 dec 2026): bij openbare markten en beurzen de affiche;
+  // bij garagesales en rommelroutes NOOIT een eigen foto (daar kan een huis of
+  // adres op staan), maar het gegenereerde plaatje zonder adres (/api/og).
+  const ogGegenereerd = `${base}/api/og/${encodeURIComponent(sale.id)}`;
+  const ogImage = prive ? ogGegenereerd : (fotos[0] || ogGegenereerd);
 
   // Maak er een dag van: dezelfde dag, binnen 15 km, garagesales eerst.
   const volgorde = { oprit: 0, route: 1, markt: 2, beurs: 3 };

@@ -750,6 +750,30 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-lightbox__dicht { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); color: #1E2922; font-size: 28px; line-height: 1; cursor: pointer; }
 @keyframes yg-lb-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .yg-lightbox { animation: none; } }
+
+/* Schermvullende affiche met deelbalk (site/delen.js, 14 dec 2026). De balk heeft
+   een eigen strook onder het beeld en ligt dus nooit over de affiche. */
+.yg-lightbox--deel { display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 12px 0; cursor: default; }
+.yg-lightbox__beeld { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; cursor: zoom-out; touch-action: pinch-zoom pan-x pan-y; }
+.yg-lightbox--deel img { max-width: 100%; max-height: 100%; cursor: default; touch-action: pinch-zoom pan-x pan-y; }
+.yg-lightbox__balk { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; padding: 12px 12px max(14px, env(safe-area-inset-bottom)); min-height: 72px; opacity: 0; transform: translateY(18px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
+.yg-lightbox__balk.is-open { opacity: 1; transform: none; pointer-events: auto; }
+.yg-lightbox__balk .yg-btn { min-height: 46px; }
+.yg-lightbox__klein { min-height: 40px !important; padding: 8px 14px; font-size: 14px; background: rgba(255, 255, 255, .12); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .45); }
+.yg-lightbox__klein:hover { background: rgba(255, 255, 255, .2); }
+@media (prefers-reduced-motion: reduce) { .yg-lightbox__balk { transition: none; transform: none; } }
+.yg-gal__big img.is-vergrootbaar { cursor: zoom-in; }
+
+/* Deelmenu op de computer en de melding "Link gekopieerd" */
+.yg-deelmenu { position: fixed; z-index: 3100; min-width: 200px; display: grid; padding: 6px; background: var(--yg-paper); border: 1px solid var(--yg-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(30, 41, 34, .2); }
+.yg-deelmenu a, .yg-deelmenu button { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 15px; color: var(--yg-ink); text-decoration: none; cursor: pointer; }
+.yg-deelmenu a:hover, .yg-deelmenu button:hover, .yg-deelmenu a:focus-visible, .yg-deelmenu button:focus-visible { background: var(--yg-land); }
+.yg-toast { position: fixed; z-index: 3200; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 12px); padding: 10px 16px; border-radius: 999px; background: var(--yg-ink); color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility .2s; pointer-events: none; }
+.yg-toast.is-open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .yg-toast { transition: none; } }
+
+/* Compacte deelknop in het popupje op de kaart (Leaflet: !important nodig) */
+.yg-popup .yg-btns .yg-popup__deel { flex: 0 0 auto !important; width: 38px !important; padding: 0 !important; display: inline-grid !important; place-items: center !important; color: var(--yg-ink) !important; }
 .yg-popup p { margin: 0 0 10px; color: var(--yg-muted); }
 .yg-popup .yg-btns { display: flex; gap: 8px; }
 .yg-popup .yg-btn { min-height: 38px; padding: 8px 12px; font-size: 14px; }

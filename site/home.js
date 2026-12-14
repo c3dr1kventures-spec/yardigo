@@ -244,10 +244,15 @@
       '<span class="yg-badge yg-badge--' + v.soort + '">' + K.esc(K.soortTekst(v)) + '</span>' +
       '<h3>' + K.esc(v.titel) + '</h3>' +
       '<p>' + K.esc([K.dagTekst(v), v.plaats, K.locatieTekst(v)].filter(Boolean).join(', ')) + '</p>' +
-      '</div><div class="yg-btns"><a class="yg-btn yg-btn--primary" href="' + K.link(v) + '">' + K.esc(YG.t('map.view')) + '</a>' + K.routeKnop(K.stopVan(v)) + '</div>' +
+      '</div><div class="yg-btns"><a class="yg-btn yg-btn--primary" href="' + K.link(v) + '">' + K.esc(YG.t('map.view')) + '</a>' + K.routeKnop(K.stopVan(v)) +
+      '<button type="button" class="yg-btn yg-btn--outline yg-popup__deel" aria-haspopup="true" aria-label="' + K.esc(YG.t('det.share')) + '" title="' + K.esc(YG.t('det.share')) + '">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>' +
       '</div>';
     popup = L.popup({ className: 'yg-popup', offset: [0, -30], maxWidth: 320, autoPanPadding: [20, 20] })
       .setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
+    // Deelknop (site/delen.js); listener na het neerzetten, geen onclick in de HTML.
+    var deel = popup.getElement() && popup.getElement().querySelector('.yg-popup__deel');
+    if (deel && window.YGDelen) deel.addEventListener('click', function () { YGDelen.deel(v, 'pagina', deel); });
   }
 
   function telling() {

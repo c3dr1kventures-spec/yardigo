@@ -47,6 +47,17 @@
       if (e.key === 'ArrowRight') toonFoto(nu + 1);
     });
     toonFoto(0);
+    // Tik op de affiche of foto: schermvullend, met onderaan een deelknop.
+    // Niet bij een sfeertekening (geen eigen beeld).
+    if (v.fotosAlle.length) {
+      var img = $('groot');
+      img.classList.add('is-vergrootbaar');
+      img.setAttribute('role', 'button'); img.setAttribute('tabindex', '0');
+      img.setAttribute('aria-label', YG.t('img.enlarge'));
+      var openGroot = function () { YGDelen.vergroot(v, fotos[nu], img.alt || v.titel); };
+      img.addEventListener('click', openGroot);
+      img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGroot(); } });
+    }
   }
 
   // ── Knoppen ──────────────────────────────────────────────────────────
@@ -70,14 +81,8 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
-  function delen() {
-    var url = location.href;
-    if (navigator.share) { navigator.share({ title: v.titel, url: url }).catch(function () {}); return; }
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () {
-      $('delen-txt').textContent = YG.t('det.copied');
-      setTimeout(function () { $('delen-txt').textContent = YG.t('det.share'); }, 2500);
-    });
-  }
+  // Delen via site/delen.js: korte link, deelmenu of WhatsApp/Facebook/kopieer.
+  function delen() { YGDelen.deel(v, 'pagina', $('delen')); }
 
   // ── Invullen ─────────────────────────────────────────────────────────
   function vulIn() {
@@ -229,11 +234,13 @@
     var pad = /\/v\/([0-9a-f-]{36})/i.exec(location.pathname);
     var id = new URLSearchParams(location.search).get('id') || document.body.getAttribute('data-id') || (pad && pad[1]) || '';
     if (!/^[0-9a-f-]{36}$/i.test(id)) { fout(YG.t('det.notFound')); return; }
-    $('delen').addEventListener('click', delen);
+    $('delen').addEventListener('click', function () { if (v) delen(); });
+    $('delen').setAttribute('aria-haspopup', 'true');
     $('agenda').addEventListener('click', agenda);
     K.detail(id).then(function (x) {
       if (!x) { fout(YG.t('det.notFound')); return; }
       v = x;
+      YGDelen.bereid(v);   // korte link alvast ophalen
       vulIn();
       standhouders();
       organisator();
