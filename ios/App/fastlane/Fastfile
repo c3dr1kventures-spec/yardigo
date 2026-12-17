@@ -42,6 +42,43 @@ platform :ios do
     )
   end
 
+  desc "Zet de App Store-screenshots (appstore-screenshots/2026-12) op een versie in App Store Connect. Geen build, geen teksten, niet indienen."
+  desc "Gebruik: fastlane screenshots version:1.5.1   (maakt die versie aan als ze nog niet bestaat)"
+  desc "Opties: map:<andere map onder appstore-screenshots>, formaten:6.5 (alleen 6,5\" als je fastlane 6,9\" nog niet kent)"
+  lane :screenshots do |options|
+    asc_api_key
+    # Repo-wortel zoeken, waar fastlane ook vandaan draait.
+    wortel = Dir.pwd
+    wortel = File.dirname(wortel) until File.directory?(File.join(wortel, "appstore-screenshots")) || wortel == "/"
+    bron = File.join(wortel, "appstore-screenshots", options[:map] || "2026-12")
+    formaten = (options[:formaten] || "6.9,6.5").to_s.split(",").map { |f| "iphone-#{f.strip}" }
+    # deliver wil per taal een map; het toestel leest hij af aan de afmeting.
+    # Namen beginnen met 01-…07-: dat is de volgorde in de App Store.
+    doel = File.join(wortel, "ios", "App", "fastlane", "screenshots", "nl-NL")
+    FileUtils.rm_rf(File.dirname(doel))
+    FileUtils.mkdir_p(doel)
+    formaten.each do |map|
+      bestanden = Dir[File.join(bron, map, "*.png")].sort
+      UI.user_error!("Geen screenshots in #{File.join(bron, map)}") if bestanden.empty?
+      bestanden.each { |f| FileUtils.cp(f, File.join(doel, "#{File.basename(f, '.png')}-#{map}.png")) }
+    end
+    UI.message("#{Dir[File.join(doel, '*.png')].size} screenshots voor nl-NL uit #{bron}")
+    upload_to_app_store(
+      app_version: options[:version],
+      skip_app_version_update: options[:version].nil?,   # met version: maakt deliver die versie aan als ze ontbreekt
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: false,
+      screenshots_path: File.dirname(doel),
+      overwrite_screenshots: true,   # vervangt alleen de nl-NL-screenshots van deze versie
+      submit_for_review: false,      # indienen doe je zelf, na een laatste check
+      automatic_release: false,
+      force: true,
+      run_precheck_before_submit: false
+    )
+    UI.success("✅ Screenshots staan op versie #{options[:version] || '(bewerkbare versie)'}. Kies de build en dien zelf in.")
+  end
+
   desc "Bouwt de app en uploadt 'm naar App Store Connect (NIET automatisch indienen voor review)"
   lane :release do
     asc_api_key
