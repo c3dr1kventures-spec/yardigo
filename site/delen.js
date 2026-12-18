@@ -54,7 +54,7 @@
   function log(v, bron, methode) {
     try {
       if (localStorage.getItem('yg-intern') === '1') return;
-      if (navigator.webdriver || /^(localhost|127\.|.*\.vercel\.app$)/.test(location.hostname)) return;
+      if (navigator.webdriver || /^(localhost|127\.|.*\.vercel\.app$)|\.?yardigo\.(be|de)$/.test(location.hostname)) return;
       var opslag = window.sessionStorage, sid = opslag.getItem('yg-ssid');
       if (!sid) { sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12); opslag.setItem('yg-ssid', sid); }
       fetch(SUPABASE + '/rest/v1/rpc/track_page_view', {

@@ -8362,7 +8362,8 @@ function applyLang() {
 var LANG_FLAGS = { nl: '🇳🇱', en: '🇬🇧', de: '🇩🇪', fr: '🇫🇷' };
 
 // Lightweight tracking stub — wordt via RPC 'track_page_view' gevuurd
-// Gebruikt een sessie-id (anoniem) in localStorage. Dedup: max 1x per 30 min per (path,session).
+// Willekeurig bezoeknummer in sessionStorage (weg als het tabblad dicht gaat), niet gekoppeld aan
+// een account. Hooguit 1x per 30 min per pagina. Niet op yardigo.be en .de. Zie teller-zuinig.sql.
 async function trackPageView() {
   try {
     if (!window.sbClient) return;
@@ -8370,26 +8371,28 @@ async function trackPageView() {
     var im = /[?&]intern=([01])\b/.exec(location.search || '');
     if (im) { if (im[1] === '1') localStorage.setItem('yg-intern', '1'); else localStorage.removeItem('yg-intern'); }
     if (localStorage.getItem('yg-intern') === '1') return;
-    var path = (location.pathname || '/') + (location.hash || '');
-    var sid = localStorage.getItem('yg-sid');
+    // Tot 18 dec 2026 stond hier een blijvend nummer in localStorage: opruimen.
+    Object.keys(localStorage).forEach(function(k){ if (k === 'yg-sid' || k.indexOf('yg-pv:') === 0) localStorage.removeItem(k); });
+    if (/\.?yardigo\.(be|de)$/.test(location.hostname)) return;
+    var path = location.pathname || '/';
+    var sid = sessionStorage.getItem('yg-ssid');
     if (!sid) {
       sid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
-      localStorage.setItem('yg-sid', sid);
+      sessionStorage.setItem('yg-ssid', sid);
     }
     // Client-side dedup: sla tijdstempel per path op
     var key = 'yg-pv:' + path;
-    var last = parseInt(localStorage.getItem(key) || '0', 10);
+    var last = parseInt(sessionStorage.getItem(key) || '0', 10);
     if (Date.now() - last < 30 * 60 * 1000) return; // minder dan 30 min geleden — skip
-    localStorage.setItem(key, String(Date.now()));
-    var uid = (currentUser && currentUser.id) ? currentUser.id : null;
+    sessionStorage.setItem(key, String(Date.now()));
     var lang = (typeof currentLang !== 'undefined') ? currentLang : 'nl';
-    var ref = (document.referrer || '').slice(0, 180);
+    var ref = ''; try { ref = document.referrer ? new URL(document.referrer).origin : ''; } catch(e) {}
     // Getagde links (12 dec 2026): ?utm_source=fb-ad / fb-groep of ?via=fb-x telt als 'via:<bron>', net als site.js
     var _qs = new URLSearchParams(location.search), _via = (_qs.get('via') || _qs.get('utm_source') || '').toLowerCase();
     if (/^[a-z0-9][a-z0-9-]{0,29}$/.test(_via)) ref = 'via:' + _via;
     // RPC (fire-and-forget)
     sbClient.rpc('track_page_view', {
-      p_path: path, p_session_id: sid, p_user_id: uid, p_referrer: ref, p_lang: lang
+      p_path: path, p_session_id: sid, p_referrer: ref, p_lang: lang
     }).then(function(){}, function(){}); // negeer fouten stilletjes
   } catch(e) { /* stil */ }
 }

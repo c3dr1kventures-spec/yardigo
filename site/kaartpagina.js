@@ -339,7 +339,9 @@
     }).catch(function (e) { console.error(e); });
     $('kramen').addEventListener('click', function () { zetKramen($('kramen').getAttribute('aria-pressed') !== 'true'); });
 
-    kaart.map.on('popupclose', function () { state.gekozen = null; kaart.kies(null); });
+    // Pas na de klik opnieuw tekenen: Leaflet sluit de popup vóór het de klik op
+    // een andere pin afhandelt. Meteen tekenen haalde die pin weg en dan deed de klik niets.
+    kaart.map.on('popupclose', function () { state.gekozen = null; setTimeout(function () { kaart.kies(state.gekozen); }, 0); });
 
     if (plek && typeof plek.lat === 'number') { state.plek = plek; $('plaats').value = plek.naam === YG.t('loc.mine') ? '' : plek.naam; kaart.map.setView([plek.lat, plek.lng], 10); }
     else kaart.map.setView([K.NL_MIDDEN.lat, K.NL_MIDDEN.lng], 8);
