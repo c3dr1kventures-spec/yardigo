@@ -28,7 +28,7 @@
   <span style="float:right;font-size:12px;color:#7A6E62"><a href="/privacy-fr" style="color:#3A6B4A;text-decoration:none">🇫🇷 Version française</a></span>
 
   <h1>Privacyverklaring</h1>
-  <p class="last-updated">Versie 2.6 · Laatst bijgewerkt: 12 december 2026</p>
+  <p class="last-updated">Versie 2.7 · Laatst bijgewerkt: 18 december 2026</p>
 
   <p>YardiGo is een Nederlandse app en website waarmee je garagesales, buurtverkopen, kofferbakverkopen en rommelmarkten bij jou in de buurt kunt vinden en plaatsen. In deze privacyverklaring leggen we uit welke persoonsgegevens wij verwerken, waarom, hoe lang en op welke rechtsgrond, en welke rechten jij hebt onder de Algemene Verordening Gegevensbescherming (AVG / GDPR).</p>
 
@@ -85,6 +85,12 @@
         <td>Beveiliging, fraudedetectie, foutdiagnose, rate-limiting</td>
         <td>art. 6.1.f – gerechtvaardigd belang</td>
         <td>Maximaal 90 dagen in logs</td>
+      </tr>
+      <tr>
+        <td>Bezoekcijfers (pagina, taal, browsertype, verwijzende site, willekeurig bezoeknummer, versleutelde code van je IP-adres)</td>
+        <td>Zien hoeveel YardiGo wordt gebruikt en welke pagina's werken; misbruik herkennen</td>
+        <td>art. 6.1.f – gerechtvaardigd belang</td>
+        <td>180 dagen; de code van je IP-adres 2 dagen</td>
       </tr>
       <tr>
         <td>Service-e-mails (wachtwoord reset, accountnotificaties)</td>
@@ -188,12 +194,16 @@
   <p><strong>Bewaartermijn:</strong> actief tot en met de datum van de buurtverkoop; daarna worden adres-, postcode- en coördinaatgegevens van bevestigde bewoners (plus het optionele herkenningslabel van de organisator) binnen 30 dagen gewist. Pending of geweigerde entries worden direct of na 7 dagen gewist, zoals hierboven beschreven.</p>
 
   <h2>6. Cookies en lokale opslag</h2>
-  <p>YardiGo gebruikt <strong>geen</strong> tracking-cookies, <strong>geen</strong> analytics-diensten met persoonsgegevens (zoals Google Analytics of Meta Pixel) en <strong>geen</strong> advertentiepixels. Wij plaatsen uitsluitend:</p>
+  <p>YardiGo gebruikt <strong>geen</strong> tracking-cookies, <strong>geen</strong> analytics-diensten met persoonsgegevens (zoals Google Analytics of Meta Pixel) en <strong>geen</strong> advertentiepixels. Wij gebruiken uitsluitend:</p>
   <ul>
-    <li><strong>Technische localStorage</strong> – om je inlogstatus en voorkeuren (zoals geselecteerde categorieën) op jouw apparaat op te slaan. Dit zijn geen cookies en de gegevens verlaten je apparaat niet.</li>
+    <li><strong>Technische localStorage</strong> – om je inlogstatus en voorkeuren (zoals geselecteerde categorieën) op jouw apparaat op te slaan. Dit zijn geen cookies.</li>
     <li><strong>Functionele sessiecookies van Supabase Auth</strong> – strikt noodzakelijk om je ingelogd te houden. Voor strikt noodzakelijke cookies is op grond van artikel 11.7a Telecommunicatiewet geen toestemming vereist.</li>
+    <li><strong>Een bezoeknummer in sessionStorage</strong> – een willekeurig nummer om bezoeken te tellen. Het verdwijnt als je het tabblad sluit.</li>
   </ul>
-  <p>Omdat we geen analytische of marketing-scripts laden, tonen we bewust geen cookiebanner. Mocht YardiGo in de toekomst analytics of andere niet-noodzakelijke cookies gebruiken, dan plaatsen we op dat moment een consent-banner met gelijkwaardige 'Accepteer'- en 'Weiger'-opties, en zullen die scripts pas laden ná toestemming.</p>
+  <h3>Bezoeken tellen</h3>
+  <p>We tellen zelf hoe vaak pagina's worden geopend, zonder Google of andere partijen. Dat doen we op yardigo.nl en in de app, niet op yardigo.be. We bewaren de pagina, taal, het browsertype, de site waar je vandaan komt en het bezoeknummer. Onze server rekent dat nummer elke dag om, zodat we je niet van dag tot dag kunnen volgen. Je IP-adres bewaren we hierbij niet, alleen 2 dagen een versleutelde code ervan om misbruik te herkennen. We koppelen dit niet aan je account. Per verkoop en per sponsor tellen we alleen totalen.</p>
+  <p><strong>Vanaf 1 februari 2027</strong> tellen we op yardigo.nl ook hoe vaak een verkoop of plek op de kaart is gezien, geopend of aangeklikt. Ook daarbij bewaren we geen IP-adres, account, zoektekst of locatie van jou. Het bezoeknummer wissen we daar na 7 dagen; daarna blijven alleen totalen over. Organisatoren kunnen later totalen over hun eigen verkoop krijgen, nooit gegevens over bezoekers. Staat in je browser "Niet volgen" of Global Privacy Control aan, dan doe je aan deze telling niet mee.</p>
+  <p>We tonen geen cookiebanner, omdat we alleen tellen en je niet volgen. Willen we ooit meer dan dat, zoals advertentiecookies, dan vragen we eerst je toestemming. Bezwaar maken kan altijd via <a href="mailto:privacy@yardigo.nl">privacy@yardigo.nl</a>.</p>
 
   <h2>7. Beveiliging</h2>
   <ul>
@@ -249,6 +259,7 @@
 
   <h3>Versiehistorie</h3>
   <ul>
+    <li><strong>v2.7 · 18 december 2026</strong>: §6 gecorrigeerd. De vorige tekst noemde onze eigen bezoekersteller niet. Die bewaart sinds vandaag minder en telt niet meer op yardigo.be. Ook aangekondigd: tellen op de kaart vanaf 1 februari 2027. §3 heeft een rij voor bezoekcijfers.</li>
     <li><strong>v2.6 · 12 december 2026</strong>: bewaartermijn advertenties verduidelijkt: adresgegevens van particuliere verkopen 30 dagen na de verkoop, markten en evenementen 13 maanden (voor de uitnodiging om het evenement een jaar later opnieuw te plaatsen). Opschoning gebeurt automatisch.</li>
     <li><strong>v2.5 · 9 mei 2026</strong>: in-app berichtensysteem en gepersonaliseerde e-mailreminders toegevoegd. §2 aangevuld met promo opt-in vlag, e-mailfrequentie. §3 nieuwe tabelrij voor gepersonaliseerde verkoop-tips (aparte opt-in, art. 6.1.a AVG). E-mailparagraaf herschreven om beide soorten e-mail te onderscheiden. Uitschrijfmechanisme voor promo-mails gedocumenteerd.</li>
     <li><strong>v2.4 · 2 mei 2026</strong>: nieuwe paragraaf over service-updates per e-mail. §2 aangevuld met de categorie 'communicatievoorkeuren' (opt-in vlag, landcode, uitschrijftoken). §3 nieuwe tabelrij voor service-updates op basis van toestemming (art. 6.1.a AVG, niet-vooraangevinkte opt-in). §5 verwerker Resend Inc. (VS) toegevoegd voor het verzenden van service-updates en transactionele e-mails. Geen marketing of commerciële nieuwsbrieven.</li>

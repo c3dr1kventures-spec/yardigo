@@ -31,7 +31,7 @@
   </span>
 
   <h1>Datenschutzerklärung</h1>
-  <p class="last-updated">Version 2.6 · Zuletzt aktualisiert: 12. Dezember 2026</p>
+  <p class="last-updated">Version 2.7 · Zuletzt aktualisiert: 18. Dezember 2026</p>
 
   <p>YardiGo ist eine niederländische App und Website, mit der du Garagenverkäufe, Hofflohmärkte, Kofferraumflohmärkte und Trödelmärkte in deiner Nähe finden und veröffentlichen kannst. In dieser Datenschutzerklärung erklären wir, welche personenbezogenen Daten wir verarbeiten, warum, wie lange, auf welcher Rechtsgrundlage und welche Rechte dir nach der Datenschutz-Grundverordnung (DSGVO / GDPR) zustehen.</p>
 
@@ -89,6 +89,12 @@
         <td>Sicherheit, Betrugserkennung, Fehlersuche, Rate-Limiting</td>
         <td>Art. 6 Abs. 1 lit. f – berechtigtes Interesse</td>
         <td>Maximal 90 Tage in Logs</td>
+      </tr>
+      <tr>
+        <td>Besuchszahlen (Seite, Sprache, Browsertyp, verweisende Website, zufällige Besuchsnummer, verschlüsselter Code deiner IP-Adresse)</td>
+        <td>Sehen, wie viel YardiGo genutzt wird und welche Seiten funktionieren; Missbrauch erkennen</td>
+        <td>Art. 6 Abs. 1 lit. f – berechtigtes Interesse</td>
+        <td>180 Tage; der Code deiner IP-Adresse 2 Tage</td>
       </tr>
       <tr>
         <td>Service-E-Mails (Passwort-Reset, Kontobenachrichtigungen)</td>
@@ -192,12 +198,16 @@
   <p><strong>Speicherfrist:</strong> aktiv bis einschließlich zum Datum des Hofflohmarkts; danach werden Adress-, Postleitzahl- und Koordinatendaten bestätigter Bewohner (samt optionalem Erkennungs-Label des Organisators) innerhalb von 30 Tagen gelöscht. Pending- oder abgelehnte Einträge werden sofort bzw. nach 7 Tagen gelöscht, wie oben beschrieben.</p>
 
   <h2>6. Cookies und lokaler Speicher</h2>
-  <p>YardiGo verwendet <strong>keine</strong> Tracking-Cookies, <strong>keine</strong> Analysedienste mit personenbezogenen Daten (wie Google Analytics oder Meta Pixel) und <strong>keine</strong> Werbe-Pixel. Wir setzen ausschließlich ein:</p>
+  <p>YardiGo verwendet <strong>keine</strong> Tracking-Cookies, <strong>keine</strong> Analysedienste mit personenbezogenen Daten (wie Google Analytics oder Meta Pixel) und <strong>keine</strong> Werbe-Pixel. Wir verwenden ausschließlich:</p>
   <ul>
-    <li><strong>Technischer localStorage</strong> – um deinen Anmeldestatus und Einstellungen (z. B. ausgewählte Kategorien) auf deinem Gerät zu speichern. Dies sind keine Cookies, und die Daten verlassen dein Gerät nicht.</li>
+    <li><strong>Technischer localStorage</strong> – um deinen Anmeldestatus und Einstellungen (z. B. ausgewählte Kategorien) auf deinem Gerät zu speichern. Dies sind keine Cookies.</li>
     <li><strong>Funktionale Sitzungscookies von Supabase Auth</strong> – unbedingt erforderlich, um dich angemeldet zu halten. Für unbedingt erforderliche Cookies ist nach § 25 Abs. 2 Nr. 2 TTDSG keine Einwilligung notwendig.</li>
+    <li><strong>Eine Besuchsnummer im sessionStorage</strong> – eine zufällige Nummer, um Besuche zu zählen. Sie verschwindet, wenn du den Tab schließt.</li>
   </ul>
-  <p>Da wir keine analytischen oder Marketing-Skripte laden, zeigen wir bewusst kein Cookie-Banner. Sollte YardiGo künftig Analyse- oder andere nicht notwendige Cookies verwenden, platzieren wir zu diesem Zeitpunkt ein Consent-Banner mit gleichwertigen Optionen „Annehmen" und „Ablehnen", und diese Skripte werden erst nach Einwilligung geladen.</p>
+  <h3>Besuche zählen</h3>
+  <p>Wir zählen selbst, wie oft Seiten geöffnet werden, ohne Google oder andere Dritte. Das tun wir auf yardigo.nl und in der App, nicht auf yardigo.be. Wir speichern die Seite, die Sprache, den Browsertyp, die Website, von der du kommst, und die Besuchsnummer. Unser Server rechnet diese Nummer jeden Tag um, sodass wir dich nicht von Tag zu Tag verfolgen können. Deine IP-Adresse speichern wir hierbei nicht, nur 2 Tage lang einen verschlüsselten Code davon, um Missbrauch zu erkennen. Wir verknüpfen das nicht mit deinem Konto. Pro Verkauf und pro Sponsor zählen wir nur Summen.</p>
+  <p><strong>Ab dem 1. Februar 2027</strong> zählen wir auf yardigo.nl auch, wie oft ein Verkauf oder Ort auf der Karte gesehen, geöffnet oder angeklickt wurde. Auch dabei speichern wir keine IP-Adresse, kein Konto, keinen Suchtext und keinen Standort von dir. Die Besuchsnummer löschen wir dort nach 7 Tagen; danach bleiben nur Summen. Veranstalter können später Summen zu ihrem eigenen Verkauf erhalten, niemals Daten über Besucher. Ist in deinem Browser „Nicht verfolgen“ oder Global Privacy Control aktiv, wirst du dabei nicht mitgezählt.</p>
+  <p>Wir zeigen kein Cookie-Banner, weil wir nur zählen und dich nicht verfolgen. Wollen wir jemals mehr, etwa Werbe-Cookies, fragen wir zuerst nach deiner Einwilligung. Widersprechen kannst du jederzeit über <a href="mailto:privacy@yardigo.nl">privacy@yardigo.nl</a>.</p>
 
   <h2>7. Sicherheit</h2>
   <ul>
@@ -251,6 +261,7 @@
 
   <h3>Versionsverlauf</h3>
   <ul>
+    <li><strong>v2.7 · 18. Dezember 2026</strong>: §6 korrigiert. Der vorige Text erwähnte unseren eigenen Besucherzähler nicht. Er speichert seit heute weniger und zählt nicht mehr auf yardigo.be. Ebenfalls angekündigt: Zählung auf der Karte ab dem 1. Februar 2027. §3 enthält eine Zeile für Besuchszahlen.</li>
     <li><strong>v2.6 · 12. Dezember 2026</strong>: Speicherdauer von Anzeigen präzisiert: Adressdaten privater Verkäufe 30 Tage nach dem Verkauf, Märkte und Veranstaltungen 13 Monate (für die Einladung, die Veranstaltung ein Jahr später erneut einzutragen). Die Bereinigung erfolgt automatisch.</li>
     <li><strong>v2.5 · 9. Mai 2026</strong>: In-App-Nachrichtensystem und personalisierte E-Mail-Erinnerungen hinzugefügt. §2 ergänzt um Promo-Opt-in-Flag, E-Mail-Frequenz. §3 neue Tabellenzeile für personalisierte Verkaufstipps (separates Opt-in, Art. 6 Abs. 1 lit. a DSGVO). E-Mail-Abschnitt umgeschrieben, um beide E-Mail-Arten zu unterscheiden. Abmeldemechanismus für Promo-Mails dokumentiert.</li>
     <li><strong>v2.4 · 2. Mai 2026</strong>: Neuer Abschnitt zu Service-Updates per E-Mail. §2 ergänzt um die Kategorie „Kommunikationspräferenzen" (Opt-in-Flag, Ländercode, Abmelde-Token). §3 neue Tabellenzeile für Service-Updates auf Einwilligungsbasis (Art. 6 Abs. 1 lit. a DSGVO, nicht vorausgewähltes Opt-in). §5 Verarbeiter Resend Inc. (USA) hinzugefügt zum Versand von Service-Updates und transaktionsbezogenen E-Mails. Keine Marketing- oder kommerziellen Newsletter.</li>
