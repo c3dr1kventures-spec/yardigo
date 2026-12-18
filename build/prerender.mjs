@@ -38,6 +38,11 @@ const BASE_URL = process.env.BASE_URL || 'https://www.yardigo.nl';
 // Geheime sleutel voor get_listings_seo_build (alleen in Vercel-env; zie
 // seo-afscherming.sql). Zonder sleutel kan niemand de volledige set ophalen.
 const SEO_BUILD_KEY = process.env.SEO_BUILD_KEY || '';
+// x-yardigo-build: zo telt de build niet mee als vreemde bezoeker (scrape-rem.sql).
+const BUILD_HEADERS = {
+  apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json',
+  ...(SEO_BUILD_KEY ? { 'x-yardigo-build': SEO_BUILD_KEY.trim() } : {}),
+};
 const BASE_URL_BE = 'https://www.yardigo.be';
 const DEFAULT_OG_IMAGE = BASE_URL + '/og-image.png';
 
@@ -130,7 +135,7 @@ async function fetchListings() {
     for (let poging = 1; poging <= 3 && !deel; poging++) {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+        headers: BUILD_HEADERS,
         body: JSON.stringify({ p_sleutel: SEO_BUILD_KEY }),
       });
       if (res.ok) { deel = await res.json(); break; }
@@ -145,7 +150,7 @@ async function fetchListings() {
   let LT = {};
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_locatie_types`, {
-      method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: '{}',
+      method: 'POST', headers: BUILD_HEADERS, body: '{}',
     });
     if (r.ok) for (const x of await r.json()) LT[x.id] = x.locatie_type;
     else console.warn('  locatie_types ophalen mislukt:', r.status);
@@ -941,7 +946,7 @@ async function fetchWinkels() {
     for (let offset = 0; ; offset += 1000) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_winkels_publiek?order=id&limit=1000&offset=${offset}`, {
         method: 'POST',
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+        headers: BUILD_HEADERS,
         body: '{}',
       });
       if (!res.ok) throw new Error(`status ${res.status}`);
@@ -963,7 +968,7 @@ async function fetchExtraWinkelRijen() {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_lokvogels_build`, {
       method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      headers: BUILD_HEADERS,
       body: JSON.stringify({ p_sleutel: SEO_BUILD_KEY }),
     });
     if (!res.ok) throw new Error(`status ${res.status}`);
@@ -982,7 +987,7 @@ async function fetchPlekken(laag, poging = 1) {
     for (let offset = 0; ; offset += 1000) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_osm_plekken_publiek?order=id&limit=1000&offset=${offset}`, {
         method: 'POST',
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+        headers: BUILD_HEADERS,
         body: JSON.stringify({ p_laag: laag }),
       });
       if (!res.ok) throw new Error(`status ${res.status}`);
@@ -1156,7 +1161,7 @@ async function fetchKramen() {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_oliebollen_publiek`, {
       method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      headers: BUILD_HEADERS,
       body: '{}',
     });
     if (!res.ok) throw new Error(`status ${res.status}`);

@@ -25,7 +25,8 @@ end $$;
 revoke all on function public.get_lokvogels_build(text) from public;
 grant execute on function public.get_lokvogels_build(text) to anon, authenticated;
 
--- Maandelijkse check (1e van de maand, 9:00 UTC): edge function lokvogel-check
+-- Sinds 18 dec 2026 wekelijks, als onderdeel van het weekrapport (scrape-rem.sql).
+-- Daarvoor maandelijks (1e van de maand, 9:00 UTC): edge function lokvogel-check
 -- zoekt de namen via Brave en meldt het in Telegram. Ingepland 3 dec 2026:
 -- select cron.schedule('yardigo-lokvogel-check', '0 9 1 * *', $$
 --   select net.http_post(url := 'https://fwehqudhwzcnkcuypuqw.supabase.co/functions/v1/lokvogel-check',
