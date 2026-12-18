@@ -1348,6 +1348,7 @@ const GEBLOKKEERDE_BOTS = [
   'Bytespider', 'meta-externalagent', 'FacebookBot', 'Amazonbot', 'cohere-ai', 'cohere-training-data-crawler',
   'Diffbot', 'ImagesiftBot', 'Omgilibot', 'Omgili', 'Timpibot', 'Webzio-Extended', 'AI2Bot', 'img2dataset',
   'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'BLEXBot', 'PetalBot', 'SeekportBot', 'Scrapy',
+  'SERankingBacklinksBot', 'ExaSearchBot',
 ];
 
 function buildRobotsTxt() {
