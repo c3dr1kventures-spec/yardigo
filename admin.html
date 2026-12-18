@@ -52,6 +52,18 @@ body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min
 .nav-tab:hover:not(.active){color:var(--text);}
 .tab-badge{background:var(--red);color:white;font-size:9px;font-weight:800;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center;}
 
+button.nav-tab{background:none;border-width:0 0 2.5px;font-family:inherit;flex-shrink:0;}
+.nav-tab:not(.active){color:#6B6459;}
+.nav-balk{display:flex;background:white;border-bottom:1.5px solid var(--border);padding-right:10px;}
+.nav-balk .nav{flex:1;min-width:0;border-bottom:0;}
+.nav-tab:focus-visible{outline:2px solid var(--terra);outline-offset:-2px;border-radius:6px;}
+.meer-menu{background:white;border-bottom:1.5px solid var(--border);padding:14px 20px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 20px;box-shadow:0 8px 20px rgba(44,36,22,.08);}
+.meer-menu[hidden]{display:none;}
+.meer-kop{font-size:12px;font-weight:700;color:#6B6459;padding:0 10px 4px;}
+.meer-menu .nav-tab{width:100%;border:0;border-radius:8px;padding:10px;font-size:13px;color:var(--text);text-align:left;}
+.meer-menu .nav-tab:hover{background:var(--bg2);}
+.meer-menu .nav-tab.active{background:#FFF0E8;color:#A84F15;}
+
 /* ── CONTENT ── */
 .content{padding:24px 20px;max-width:1200px;margin:0 auto;}
 .tab-pane{display:none;}
@@ -325,7 +337,11 @@ textarea.setting-input{min-height:72px;resize:vertical;}
 .stat-card.blue{border-color:#3B82F6;}.stat-card.blue .s-value{color:#3B82F6;}
 @media(max-width:640px){
   .content{padding:12px 10px;}
-  .nav-tab{padding:11px 10px;font-size:11px;}
+  .nav{padding:0 10px;}
+  .nav-tab{padding:13px 10px;font-size:12px;}
+  .nav-balk{padding-right:0;}
+  .nav-meer{box-shadow:-8px 0 10px -8px rgba(44,36,22,.3);}
+  .meer-menu{grid-template-columns:1fr 1fr;padding:12px 10px 14px;gap:12px 8px;}
   th,td{padding:8px 9px;font-size:12px;}
   .stat-grid{grid-template-columns:1fr 1fr;gap:8px;}
   .topbar{padding:0 12px;}
@@ -365,25 +381,39 @@ textarea.setting-input{min-height:72px;resize:vertical;}
   </div>
   <div id="meting-alarm" role="alert" hidden style="background:#FDECEA;border-bottom:2px solid #C0392B;color:#7B1E14;padding:10px 16px;font-size:13px;line-height:1.45"></div>
 
-  <div class="nav">
-    <div class="nav-tab active" onclick="switchTab('dashboard',this)">📊 Dashboard</div>
-    <div class="nav-tab" onclick="switchTab('dekking',this)">🗺️ Dekking</div>
-    <div class="nav-tab" onclick="switchTab('analytics',this)">📈 Analytics</div>
-    <div class="nav-tab" id="nav-moderation" onclick="switchTab('moderation',this)">🔔 Moderatie <span class="tab-badge" id="pending-badge" style="display:none">0</span></div>
-    <div class="nav-tab" onclick="switchTab('listings',this)">📋 Advertenties</div>
-    <div class="nav-tab" id="nav-curated" onclick="switchTab('curated',this)">📍 Curated <span class="tab-badge" id="claims-badge" style="display:none">0</span></div>
-    <div class="nav-tab" onclick="switchTab('users',this)">👥 Gebruikers</div>
-    <div class="nav-tab" onclick="switchTab('photos',this)">📸 Foto's</div>
-    <div class="nav-tab" onclick="switchTab('log',this)">📜 Log</div>
-    <div class="nav-tab" onclick="switchTab('errors',this)">🐛 Fouten <span class="tab-badge" id="error-badge" style="display:none">0</span></div>
-    <div class="nav-tab" onclick="switchTab('broadcast',this)">📢 Berichten</div>
-    <div class="nav-tab" onclick="switchTab('reviews',this)">⭐ Reviews</div>
-    <div class="nav-tab" onclick="switchTab('guestbook',this)">💬 Gastenboek</div>
-    <div class="nav-tab" onclick="switchTab('buurt',this)">🏘️ Buurtverkopen</div>
-    <div class="nav-tab" onclick="switchTab('reminders',this)">📅 Herinneringen</div>
-    <div class="nav-tab" onclick="switchTab('settings',this)">⚙️ Instellingen</div>
-    <div class="nav-tab" onclick="switchTab('oliebollen',this)">🍩 Oliebollen <span class="tab-badge" id="ob-badge" style="display:none">0</span></div>
-    <div class="nav-tab" onclick="switchTab('plekken',this)">📍 Plekken <span class="tab-badge" id="pm-badge" style="display:none">0</span></div>
+  <!-- Bovenin de tabs voor het dagelijkse werk, de rest onder Meer. Wisselen:
+       verplaats de regel; knoppen en tellers werken op data-tab en id. -->
+  <div class="nav-balk"><div class="nav" id="nav">
+    <button type="button" class="nav-tab active" data-tab="dashboard">📊 Dashboard</button>
+    <button type="button" class="nav-tab" data-tab="analytics">📈 Analytics</button>
+    <button type="button" class="nav-tab" data-tab="curated">📥 Curated <span class="tab-badge" id="claims-badge" style="display:none">0</span></button>
+    <button type="button" class="nav-tab" data-tab="listings">📋 Advertenties</button>
+    <button type="button" class="nav-tab" data-tab="plekken">📍 Plekken <span class="tab-badge" id="pm-badge" style="display:none">0</span></button>
+    <button type="button" class="nav-tab" data-tab="users">👥 Gebruikers</button>
+    <button type="button" class="nav-tab" data-tab="errors">🐛 Fouten <span class="tab-badge" id="error-badge" style="display:none">0</span></button>
+  </div>
+    <button type="button" class="nav-tab nav-meer" id="nav-meer" aria-expanded="false" aria-controls="meer-menu"><span id="meer-label">☰ Meer</span> <span class="tab-badge" id="meer-badge" style="display:none">0</span> <span aria-hidden="true">▾</span></button>
+  </div>
+  <div class="meer-menu" id="meer-menu" hidden>
+    <div class="meer-groep"><div class="meer-kop">Cijfers</div>
+      <button type="button" class="nav-tab" data-tab="dekking">🗺️ Dekking</button>
+    </div>
+    <div class="meer-groep"><div class="meer-kop">Inhoud</div>
+      <button type="button" class="nav-tab" data-tab="moderation">🔔 Moderatie <span class="tab-badge" id="pending-badge" style="display:none">0</span></button>
+      <button type="button" class="nav-tab" data-tab="oliebollen">🍩 Oliebollen <span class="tab-badge" id="ob-badge" style="display:none">0</span></button>
+      <button type="button" class="nav-tab" data-tab="buurt">🏘️ Buurtverkopen</button>
+      <button type="button" class="nav-tab" data-tab="photos">📸 Foto's</button>
+    </div>
+    <div class="meer-groep"><div class="meer-kop">Contact</div>
+      <button type="button" class="nav-tab" data-tab="broadcast">📢 Berichten</button>
+      <button type="button" class="nav-tab" data-tab="reminders">📅 Herinneringen</button>
+      <button type="button" class="nav-tab" data-tab="reviews">⭐ Reviews</button>
+      <button type="button" class="nav-tab" data-tab="guestbook">💬 Gastenboek</button>
+    </div>
+    <div class="meer-groep"><div class="meer-kop">Beheer</div>
+      <button type="button" class="nav-tab" data-tab="log">📜 Log</button>
+      <button type="button" class="nav-tab" data-tab="settings">⚙️ Instellingen</button>
+    </div>
   </div>
 
   <div class="content">
@@ -1521,6 +1551,7 @@ function showApp(){
   try{ localStorage.setItem('yg-intern','1'); }catch(e){}
   loadSettings().then(function(){loadDashboard();loadListings();loadUsers();});
   controleerMeting();
+  loadErrors(); loadPlekken(); loadOliebollen(); loadClaimsQueue();   // tellers op de tabs
 }
 
 // Bezoekersmeting bewaken (analytics-gezondheid.sql): rode balk als de telling
@@ -1534,7 +1565,7 @@ async function controleerMeting(){
     var rij=r.data||[];
     if(!rij.length){ el.hidden=true; el.innerHTML=''; return; }
     el.innerHTML='<strong>📉 Bezoekersmeting:</strong> '+rij.map(function(x){return escapeHtml(x.melding);}).join(' · ')+
-      ' <a href="#" onclick="switchTab(\'analytics\',document.querySelector(\'.nav-tab[onclick*=analytics]\'));return false" style="color:#7B1E14;font-weight:700">Bekijk Analytics →</a>';
+      ' <a href="#" onclick="switchTab(\'analytics\');return false" style="color:#7B1E14;font-weight:700">Bekijk Analytics →</a>';
     el.hidden=false;
   }catch(e){
     el.innerHTML='<strong>📉 Bezoekersmeting:</strong> de controle zelf liep vast ('+escapeHtml(e.message||String(e))+').';
@@ -1545,10 +1576,35 @@ async function controleerMeting(){
 // ══════════════════════════════════════════════════
 // NAVIGATION
 // ══════════════════════════════════════════════════
-function switchTab(name,el){
+function meerOpen(open){
+  document.getElementById('meer-menu').hidden=!open;
+  document.getElementById('nav-meer').setAttribute('aria-expanded',open?'true':'false');
+}
+// Teller op Meer: wat er nog openstaat in de tabs die eronder zitten.
+function telMeer(){
+  var som=0;
+  document.querySelectorAll('#meer-menu .tab-badge').forEach(function(b){ if(b.style.display!=='none') som+=Number(b.textContent)||0; });
+  var m=document.getElementById('meer-badge'); m.textContent=som; m.style.display=som?'':'none';
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('.nav-tab');
+  if(t&&t.id==='nav-meer'){ meerOpen(document.getElementById('meer-menu').hidden); return; }
+  if(t&&t.dataset.tab){ switchTab(t.dataset.tab); return; }
+  if(!e.target.closest('#meer-menu')) meerOpen(false);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!document.getElementById('meer-menu').hidden){ meerOpen(false); document.getElementById('nav-meer').focus(); }
+});
+new MutationObserver(telMeer).observe(document.getElementById('meer-menu'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style']});
+
+function switchTab(name){
   document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
   document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});
+  var el=document.querySelector('.nav-tab[data-tab="'+name+'"]'), inMeer=!!el.closest('#meer-menu');
   el.classList.add('active');
+  document.getElementById('nav-meer').classList.toggle('active',inMeer);
+  document.getElementById('meer-label').textContent=inMeer?el.firstChild.textContent.trim():'☰ Meer';
+  meerOpen(false);
   document.getElementById('tab-'+name).classList.add('active');
   if(name==='photos') renderPhotoGrid();
   if(name==='log') renderLog();
@@ -2188,7 +2244,7 @@ function showCleanupDialog(){
   var cutoffStr=cutoff.toISOString().split('T')[0];
   var toDelete=allListings.filter(function(l){return l.date_start&&l.date_start<cutoffStr;});
   document.getElementById('cleanup-preview').textContent='⚠️ Dit verwijdert '+toDelete.length+' verlopen advertenties ouder dan '+days+' dagen (voor '+cutoffStr+').';
-  switchTab('settings',document.querySelectorAll('.nav-tab')[6]);
+  switchTab('settings');
   setTimeout(function(){document.getElementById('cleanup-preview').scrollIntoView({behavior:'smooth',block:'center'});},100);
 }
 async function runCleanup(){
@@ -2243,8 +2299,24 @@ function listingsPerUser(listings){
 
 // DASHBOARD
 // ══════════════════════════════════════════════════
+// De database geeft hooguit 1000 rijen per keer; hier alle verkopen, in porties.
+// Dashboard en Advertenties laden tegelijk: één keer ophalen voor allebei.
+var _alle=null;
+function haalAlleListings(){
+  if(_alle&&Date.now()-_alle.t<10000) return _alle.p;
+  _alle={t:Date.now(),p:(async function(){
+    var rijen=[];
+    for(var van=0;;van+=1000){
+      var r=await sb.rpc('admin_listings').range(van,van+999);
+      if(r.error) return {data:null,error:r.error};
+      rijen=rijen.concat(r.data||[]);
+      if((r.data||[]).length<1000) return {data:rijen,error:null};
+    }
+  })()};
+  return _alle.p;
+}
 async function loadDashboard(){
-  var{data:listings}=await sb.rpc('admin_listings');
+  var{data:listings}=await haalAlleListings();
   listings=listings||[];
   var today=new Date().toISOString().split('T')[0];
   var active=listings.filter(function(l){return l.status==='active'&&l.date_start>=today;});
@@ -2457,7 +2529,7 @@ async function moderateListing(id,newStatus){
 // LISTINGS
 // ══════════════════════════════════════════════════
 async function loadListings(){
-  var{data,error}=await sb.rpc('admin_listings');
+  var{data,error}=await haalAlleListings();
   allListings=data||[];
   document.getElementById('listings-count').textContent=allListings.length+' totaal';
   renderListingsTable(allListings);

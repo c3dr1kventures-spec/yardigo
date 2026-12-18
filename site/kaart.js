@@ -23,6 +23,40 @@
 
   function opslag(fn) { try { return fn(); } catch (e) { return null; } }
 
+  // Toegangspas voor de lijsten (api/pas.js, scrape-pas.sql). Niet in de app:
+  // die wordt aan zijn eigen adres herkend. Lukt de pas niet, dan toch proberen;
+  // de database beslist.
+  var PAS = null;
+  function haalPas() {
+    if (window.Capacitor || location.protocol === 'file:') return Promise.resolve('');
+    if (PAS && PAS.tot > Date.now()) return PAS.p;
+    var c = opslag(function () { return JSON.parse(sessionStorage.getItem('yg-pas')); });
+    if (c && c.pas && c.tot > Date.now()) { PAS = { tot: c.tot, p: Promise.resolve(c.pas) }; return PAS.p; }
+    PAS = { tot: Date.now() + 13 * 60 * 1000 };
+    PAS.p = fetch('/api/pas', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('pas ' + r.status); return r.json(); })
+      .then(function (j) {
+        opslag(function () { sessionStorage.setItem('yg-pas', JSON.stringify({ pas: j.pas, tot: PAS.tot })); });
+        return j.pas;
+      }).catch(function (e) { console.error(e); PAS = null; return ''; });
+    return PAS.p;
+  }
+  // Openbare databasefunctie die een lijst geeft: met pas, en bij weigering één
+  // keer opnieuw met een verse pas.
+  function haalLijst(pad, body) {
+    function vraag() {
+      return haalPas().then(function (pas) {
+        var h = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
+        if (pas) h['x-yardigo-pas'] = pas;
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/' + pad, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
+      });
+    }
+    return vraag().then(function (r) {
+      if (r.status !== 403) return r;
+      PAS = null; opslag(function () { sessionStorage.removeItem('yg-pas'); });
+      return vraag();
+    });
+  }
+
   // ── Datums (altijd Nederlandse tijd) ─────────────────────────────────
   function vandaagISO() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }); }
   function plus(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -107,11 +141,7 @@
   function laad() {
     var c = opslag(function () { return JSON.parse(sessionStorage.getItem(CACHE)); });
     if (c && c.t > Date.now() - 10 * 60 * 1000 && Array.isArray(c.d)) return Promise.resolve(c.d);
-    return fetch(SUPABASE_URL + '/rest/v1/rpc/get_listings_map', {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-      body: '{}'
-    }).then(function (r) { if (!r.ok) throw new Error('listings ' + r.status); return r.json(); })
+    return haalLijst('get_listings_map').then(function (r) { if (!r.ok) throw new Error('listings ' + r.status); return r.json(); })
       .then(function (rows) { return locaties().then(function (m) { return [rows, m]; }); })
       .then(function (rm) {
         var rows = rm[0], m = rm[1];
@@ -148,11 +178,7 @@
     if (c && c.t > Date.now() - 60 * 60 * 1000 && Array.isArray(c.d)) return metGemeldeWinkels(c.d);
     var alle = [];
     function deel(offset) {
-      return fetch(SUPABASE_URL + '/rest/v1/rpc/get_winkels_publiek?order=id&limit=1000&offset=' + offset, {
-        method: 'POST',
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-        body: '{}'
-      }).then(function (r) { if (!r.ok) throw new Error('winkels ' + r.status); return r.json(); })
+      return haalLijst('get_winkels_publiek?order=id&limit=1000&offset=' + offset).then(function (r) { if (!r.ok) throw new Error('winkels ' + r.status); return r.json(); })
         .then(function (rij) { alle = alle.concat(rij); return rij.length < 1000 ? alle : deel(offset + 1000); });
     }
     function viaDatabase() {
@@ -198,11 +224,7 @@
     if (PLEKKEN[laag]) return PLEKKEN[laag];
     var alle = [];
     function deel(offset) {
-      return fetch(SUPABASE_URL + '/rest/v1/rpc/get_osm_plekken_publiek?order=id&limit=1000&offset=' + offset, {
-        method: 'POST',
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_laag: laag })
-      }).then(function (r) { if (!r.ok) throw new Error('plekken ' + r.status); return r.json(); })
+      return haalLijst('get_osm_plekken_publiek?order=id&limit=1000&offset=' + offset, { p_laag: laag }).then(function (r) { if (!r.ok) throw new Error('plekken ' + r.status); return r.json(); })
         .then(function (rij) { alle = alle.concat(rij); return rij.length < 1000 ? alle : deel(offset + 1000); });
     }
     function viaDatabase() {
@@ -312,11 +334,7 @@
   function kramen() {
     var c = opslag(function () { return JSON.parse(sessionStorage.getItem(KRAAM_CACHE)); });
     if (c && c.t > Date.now() - 30 * 60 * 1000 && Array.isArray(c.d)) return Promise.resolve(c.d);
-    return fetch(SUPABASE_URL + '/rest/v1/rpc/get_oliebollen_publiek', {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-      body: '{}'
-    }).then(function (r) { if (!r.ok) throw new Error('oliebollen ' + r.status); return r.json(); })
+    return haalLijst('get_oliebollen_publiek').then(function (r) { if (!r.ok) throw new Error('oliebollen ' + r.status); return r.json(); })
       .then(function (rij) {
         var lijst = rij.map(function (k) {
           return { id: 'o' + k.id, naam: k.naam || '', soort: k.soort, lat: k.latitude, lng: k.longitude, plaats: k.plaats || '',
@@ -856,7 +874,7 @@
     document.addEventListener('keydown', verberg);
   })();
 
-  window.YGKaart = {
+  window.YGKaart = { haalLijst: haalLijst, haalPas: haalPas,
     laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,

@@ -19,12 +19,14 @@ export default async function handler(req) {
   const BASE_URL = /(^|\.)yardigo\.(nl|be|de|app)$/.test(url.hostname) ? url.origin : BASE_NL;
   if (!/^[a-z0-9]{4,12}$/.test(code)) return Response.redirect(BASE_URL + '/', 302);
   try {
-    const r = await fetch(SUPABASE_URL + '/rest/v1/listings?select=id&limit=1&short_code=eq.' + code, {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/listing_deelinfo', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: code }),
     });
-    const rows = r.ok ? await r.json() : [];
-    if (rows[0]?.id) {
-      const id = rows[0].id;
+    const rij = r.ok ? await r.json() : null;
+    if (rij?.id) {
+      const id = rij.id;
       const lang = ['nl', 'fr', 'de', 'en'].includes(url.searchParams.get('lang')) ? url.searchParams.get('lang') : '';
       const h = url.searchParams.get('h') || '';
       const ua = req.headers.get('user-agent') || '';

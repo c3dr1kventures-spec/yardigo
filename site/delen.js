@@ -34,10 +34,11 @@
   function bereid(v) {
     if (!v || v.kort || codes[v.id] !== undefined) return;
     codes[v.id] = null;
-    fetch(SUPABASE + '/rest/v1/listings?select=short_code&limit=1&id=eq.' + encodeURIComponent(v.id), {
-      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
-    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-      if (rows && rows[0] && rows[0].short_code) codes[v.id] = rows[0].short_code;
+    fetch(SUPABASE + '/rest/v1/rpc/listing_deelinfo', {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: v.id })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.short_code) codes[v.id] = d.short_code;
     }).catch(function () {});
   }
 

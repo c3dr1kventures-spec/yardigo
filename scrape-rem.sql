@@ -1,4 +1,6 @@
 -- Rem en logboek op de openbare datafuncties (18 dec 2026)
+-- LET OP: rem_tel() is dezelfde dag vervangen door rem_ok(), zie scrape-pas.sql.
+-- Dit bestand niet opnieuw draaien.
 --
 -- De kaart haalt haar data rechtstreeks bij Supabase op, buiten de
 -- Vercel-firewall om. Dit telt die verzoeken per bezoeker per uur, geeft 429

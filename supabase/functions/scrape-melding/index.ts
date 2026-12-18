@@ -19,13 +19,17 @@ type Melding = { id?: number; dag: string; bezoeker: string; reden: string; wat:
 
 const REDEN: Record<string, string> = {
   limiet: 'liep tegen de rem aan',
-  vreemd: 'haalde data rechtstreeks op, buiten onze site en app om',
+  vreemd: 'wilde data rechtstreeks ophalen, buiten onze site en app om (lijsten worden geweigerd)',
   paginas: 'bekeek opvallend veel pagina\'s',
 };
 const WAT: Record<string, string> = { map: 'alle verkopen', detail: 'losse verkopen', laag: 'winkels, plekken of kramen' };
 const watTekst = (w: string | null) => (w ?? '').split(', ').map((x) => WAT[x] ?? x).join(', ');
 
 function regel(m: Melding): string {
+  if (m.reden === 'geenpas') {
+    return `• ${esc(m.wat)} bezoekers van onze eigen site kregen geen verkopen te zien (toegangspas ontbrak)\n` +
+      `   Vaak een storing en geen scraper: kijk of de kaart op yardigo.nl nog laadt.`;
+  }
   return `• Bezoeker <code>${esc(m.bezoeker.slice(0, 6))}</code>${m.land ? ` (${esc(m.land)})` : ''} ${REDEN[m.reden] ?? esc(m.reden)}\n` +
     `   ${esc(watTekst(m.wat))}: ${m.calls ?? '?'} keer\n` +
     `   <i>${esc((m.ua || 'geen browsernaam').slice(0, 90))}</i>`;
@@ -78,7 +82,7 @@ serve(async (req) => {
     const m = (data ?? []) as Melding[];
     if (!m.length) return json({ ok: true, aantal: 0 });
     ids = m.map((x) => x.id!);
-    tekst = `🛡️ <b>Mogelijk kopieert iemand YardiGo</b>\n\n${m.slice(0, 8).map(regel).join('\n\n')}` +
+    tekst = `${m.every((x) => x.reden === 'geenpas') ? '⚠️ <b>Kaart geweigerd bij bezoekers</b>' : '🛡️ <b>Mogelijk kopieert iemand YardiGo</b>'}\n\n${m.slice(0, 8).map(regel).join('\n\n')}` +
       (m.length > 8 ? `\n\n… en nog ${m.length - 8}` : '');
   }
 

@@ -131,7 +131,9 @@
   var alle = null;
   function kramen() {
     if (alle) return Promise.resolve(alle);
-    return fetch(URL_ + 'get_oliebollen_publiek', { method: 'POST', headers: H, body: '{}' })
+    // Lijsten geeft de database alleen met een pas (api/pas.js).
+    return fetch('/api/pas', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return {}; })
+      .then(function (j) { return fetch(URL_ + 'get_oliebollen_publiek', { method: 'POST', headers: Object.assign({ 'x-yardigo-pas': j.pas || '' }, H), body: '{}' }); })
       .then(function (r) { return r.ok ? r.json() : []; }).then(function (r) { alle = r || []; return alle; });
   }
   function norm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }

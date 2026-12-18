@@ -4641,7 +4641,14 @@ async function fetchListings() {
     // Slanke kaartversie (zelfde privacyregels als get_listings_for_user):
     // beschrijving, alle foto's en bronlink komen pas bij openen via
     // get_listing_detail, zie laadVolledigeSale().
-    const { data, error } = await sbClient.rpc('get_listings_map');
+    // Website (/app): toegangspas meesturen, zie api/pas.js. De app zelf heeft die niet nodig.
+    var _pas = '';
+    if (!window.Capacitor && /^https?:$/.test(location.protocol)) {
+      try { _pas = (await (await fetch('/api/pas', { cache: 'no-store' })).json()).pas || ''; } catch(e) { console.warn('pas:', e); }
+    }
+    var _vraag = sbClient.rpc('get_listings_map');
+    if (_pas) _vraag = _vraag.setHeader('x-yardigo-pas', _pas);
+    const { data, error } = await _vraag;
 
     if (error) {
       console.error('Fout bij ophalen listings:', error);
@@ -9641,7 +9648,7 @@ function renderRouteBeheer() {
 function routeKopieer() {
   var link = routeLink(_routeData.code);
   try {
-    navigator.clipboard.writeText(link).then(function() { toast(i18n('route.copied', 'Link gekopieerd')); });
+    navigator.clipboard.writeText(link).then(function() { toast(i18n('route.copied', 'Link gekopieerd')); }, function() { toast(link); });
   } catch(e) { toast(link); }
 }
 function routeDeel() {
@@ -12778,7 +12785,7 @@ function copyClaimToken() {
   if (!_currentClaimToken) return;
   if (navigator.clipboard) navigator.clipboard.writeText(_currentClaimToken).then(function(){
     toast(i18n('toast.claim_token_copied', '📋 Verificatiecode gekopieerd'));
-  });
+  }, function() { toast(_currentClaimToken); });
 }
 
 function detailShare() {
@@ -12845,7 +12852,7 @@ function copyShareLink() {
   if (navigator.clipboard) navigator.clipboard.writeText(link).then(function() {
     var btn = document.getElementById('share-copy-btn'); btn.textContent = '✓ Gekopieerd'; btn.style.background = '#3A6B4A';
     setTimeout(function() { btn.textContent = 'Kopieer'; btn.style.background = ''; }, 2000);
-  });
+  }, function() { toast(link); });
 }
 
 function shareFacebook() {
@@ -16055,7 +16062,8 @@ async function publishSale() {
               await sbClient.from('listings').update({ floorplan_url: fpUrl })
                 .eq('neighborhood_group_id', bvId)
                 .eq('user_id', currentUserId)
-                .is('confirmation_token', null);
+                .eq('confirmation_method', 'self_confirmed')
+                .eq('confirmation_status', 'confirmed');
               // Update lokale state
               var fpSale = sales.find(function(x) { return x.neighborhood_sale_id === bvId && !x.confirmation_token; });
               if (fpSale) fpSale.floorplan_url = fpUrl;

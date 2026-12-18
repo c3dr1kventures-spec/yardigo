@@ -66,19 +66,18 @@ function extractIdFromPath(pathname) {
 async function fetchEvent(id) {
   if (!id) return null;
   try {
-    const url = `${SUPABASE_URL}/rest/v1/listings`
-      + `?id=eq.${encodeURIComponent(id)}`
-      + `&select=id,title,event_subtype,category,date_start,time_start,time_end,city,status,confirmation_status`;
-    const r = await fetch(url, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/listing_deelinfo`, {
+      method: 'POST',
+      body: JSON.stringify({ p_id: id }),
       headers: {
+        'Content-Type': 'application/json',
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       },
     });
     if (!r.ok) return null;
-    const rows = await r.json();
-    if (!Array.isArray(rows) || rows.length === 0) return null;
-    const row = rows[0];
+    const row = await r.json();
+    if (!row) return null;
     if (row.status && !['active','published'].includes(row.status)) return null;
     if (row.confirmation_status && row.confirmation_status !== 'confirmed') return null;
     return row;
