@@ -498,6 +498,41 @@
   window.YG = { t: function (k, w) { return t(k, w, nu()); }, vertaal: function (wortel) { vertaal(nu(), wortel); } };
   Object.defineProperty(window.YG, 'taal', { get: nu, enumerable: true });
 
+  // ── YardiGo Analytics (ANALYTICS.md) ───────────────────────────────────
+  // Per domein 'uit', 'pagina' (niets op het apparaat) of 'sessie' (tabblad-id).
+  // STAAT UIT tot Christian de privacykeuze heeft gemaakt. Ook de database heeft
+  // een schakelaar (app_config 'meet_aan'). Testen op localhost of een
+  // Vercel-voorbeeld: ?meettest=pagina of ?meettest=sessie.
+  var MEET = { nl: 'uit', be: 'uit', de: 'uit', app: 'uit' };
+  function meetStand() {
+    try {
+      if (app || navigator.webdriver && !/[?&]meettest=/.test(location.search)) return '';
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return '';
+      if (/^(localhost|127\.0\.0\.1|.*\.vercel\.app)$/.test(location.hostname)) return (/[?&]meettest=(pagina|sessie)\b/.exec(location.search) || [])[1] || '';
+      var m = /(^|\.)yardigo\.(nl|be|de|app)$/.exec(location.hostname);
+      var s = m && MEET[m[2]];
+      return (s === 'pagina' || s === 'sessie') && !isIntern() ? s : '';
+    } catch (e) { return ''; }
+  }
+  var stand = meetStand();
+  window.YG.meetStand = stand;
+  window.YG.meetRij = [];
+  function meetDoor(wat) {
+    return function () {
+      if (!stand) return;
+      if (window.YGMeet) window.YGMeet[wat].apply(null, arguments);
+      else if (window.YG.meetRij && window.YG.meetRij.length < 500) window.YG.meetRij.push([wat, arguments]);
+    };
+  }
+  window.YG.meet = meetDoor('tel');          // (gebeurtenis, object, eigenschappen)
+  window.YG.meetKaart = meetDoor('kaart');   // Leaflet-kaart volgen
+  window.YG.meetLijst = meetDoor('rij');     // rij met data-id volgen
+  if (stand) {
+    var ms = document.createElement('script');
+    ms.src = '/site/meten.js'; ms.async = true;
+    document.head.appendChild(ms);
+  }
+
   // Bezoek tellen voor /admin (Analytics), via dezelfde RPC als /app. Zonder
   // cookies en zonder blijvend id: het sessie-id staat in sessionStorage (weg
   // zodra het tabblad dicht gaat) en wordt niet aan een account gekoppeld.

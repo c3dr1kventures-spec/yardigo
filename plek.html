@@ -267,6 +267,7 @@
       var titel = winkel ? (p.naam || K.winkelSoort(p)) : K.plekTitel(p);
       var soort = winkel ? K.winkelSoort(p) : K.plekSoort(p);
       document.title = titel + ' | YardiGo';
+      document.body.setAttribute('data-mo', p.id); YG.meet('listing_page_view', p.id);
       var adres = [p.adres, p.plaats].filter(Boolean).join(', ');
       var feiten = [];
       if (winkel) { if (p.tijden) feiten.push([tt('open'), E(K.openingstijden(p.tijden))]); }

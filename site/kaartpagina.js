@@ -56,7 +56,7 @@
     }).join('');
     soortKnoppen();
     $('dagen').querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () { state.wanneer = b.getAttribute('data-w'); sluitPopup(); dagknoppen(); zet(); bewaarInLink(); });
+      b.addEventListener('click', function () { state.wanneer = b.getAttribute('data-w'); YG.meet('filter_used', null, { filter: 'wanneer', waarde: state.wanneer }); sluitPopup(); dagknoppen(); zet(); bewaarInLink(); });
     });
   }
 
@@ -89,7 +89,9 @@
       a.addEventListener('focus', function () { kaart.licht(v.id, true); });
       a.addEventListener('blur', function () { kaart.licht(v.id, false); });
       // Eerste klik toont de verkoop op de kaart; de link zelf opent de pagina.
+      YG.meetLijst(a);
       a.addEventListener('click', function (e) {
+        YG.meet('search_result_click', v.id);
         if (state.gekozen === v.id) return;
         e.preventDefault();
         open(v, true);
@@ -123,10 +125,10 @@
     var kaartH = kaart.map.getSize().y, klein = kaartH < 420;
     var fotoH = Math.round(Math.max(64, Math.min(160, kaartH - 215)));
     var foto = v.foto ? '<button type="button" class="yg-popup__foto" aria-label="' + K.esc(YG.t('img.enlarge')) + '"><img style="height:' + fotoH + 'px" src="' + K.esc(v.foto) + '" alt="' + K.esc(YG.t('home.poster', { t: v.titel })) + '"></button>' : '';
-    var html = foto + '<h3>' + K.esc(v.titel) + '</h3><p>' + K.esc(dagen) + (v.begin ? ', ' + K.esc(K.tijden(v)) : '') + '<br>' + K.esc(v.plaats) +
+    var html = '<div data-mo="' + K.esc(v.id) + '">' + foto + '<h3>' + K.esc(v.titel) + '</h3><p>' + K.esc(dagen) + (v.begin ? ', ' + K.esc(K.tijden(v)) : '') + '<br>' + K.esc(v.plaats) +
       (v.benadering ? '<br>' + K.esc(YG.t('map.approx')) : '') + '</p>' +
       '<div class="yg-btns"><a class="yg-btn yg-btn--primary" href="' + K.link(v) + '">' + K.esc(YG.t('map.view')) + '</a>' + K.routeKnop(K.stopVan(v)) +
-      deelKnop() + '</div>';
+      deelKnop() + '</div></div>';
     // Eerst centreren, dan openen: het popupje schuift de kaart daarna zelf bij.
     if (centreer) kaart.map.panTo([v.lat, v.lng], { animate: false });
     popup = L.popup({ className: 'yg-popup', offset: [0, -30], autoPanPaddingTopLeft: [20, klein ? 8 : 70], autoPanPaddingBottomRight: [20, klein ? 8 : 20], maxWidth: 300 }).setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
@@ -310,7 +312,7 @@
           opKaart(l);
         }).catch(function (e) { console.error(e); bezig = null; b.removeAttribute('aria-busy'); b.setAttribute('aria-pressed', 'false'); });
       }
-      b.addEventListener('click', function () { zet(b.getAttribute('aria-pressed') !== 'true', true); });
+      b.addEventListener('click', function () { YG.meet('filter_used', null, { filter: 'laag', waarde: naam }); zet(b.getAttribute('aria-pressed') !== 'true', true); });
       var aan = false;
       try { aan = localStorage.getItem('yg-laag-aan-' + naam) === '1'; } catch (e) {}
       if (vraagLaag === naam) aan = true;
@@ -337,7 +339,7 @@
       var aan = false; try { aan = sessionStorage.getItem('yg-kramen-aan') === '1'; } catch (e) {}
       zetKramen(aan || new URLSearchParams(location.search).get('laag') === 'oliebollen');
     }).catch(function (e) { console.error(e); });
-    $('kramen').addEventListener('click', function () { zetKramen($('kramen').getAttribute('aria-pressed') !== 'true'); });
+    $('kramen').addEventListener('click', function () { YG.meet('filter_used', null, { filter: 'laag', waarde: 'oliebollen' }); zetKramen($('kramen').getAttribute('aria-pressed') !== 'true'); });
 
     // Pas na de klik opnieuw tekenen: Leaflet sluit de popup vóór het de klik op
     // een andere pin afhandelt. Meteen tekenen haalde die pin weg en dan deed de klik niets.
@@ -359,6 +361,7 @@
       b.addEventListener('click', function () {
         var s = b.getAttribute('data-soort');
         state.soorten[s] = !state.soorten[s];
+        YG.meet('filter_used', null, { filter: 'soort', waarde: s });
         sluitPopup(); dagknoppen(); zet(); bewaarInLink();
       });
     });
@@ -366,6 +369,7 @@
     $('zoek').addEventListener('submit', function (e) {
       e.preventDefault();
       K.zoekPlaats($('plaats').value, alles).then(function (p) {
+        K.meetZoek(p, huidig());
         if (!p) { fout(YG.t('home.placeFail')); return; }
         fout(''); sluitPopup(); zetPlek(p, 10);
       });

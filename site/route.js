@@ -113,7 +113,7 @@
     var i = plek(stop.id);
     if (i < 0 && !magToevoegen()) return;
     terug = null; geslimd = false;
-    if (i > -1) stops.splice(i, 1); else stops.push(stop);
+    if (i > -1) stops.splice(i, 1); else { stops.push(stop); if (window.YG && YG.meet) YG.meet('route_planner_add', stop.id); }
     bewaar();
     meld(t(i > -1 ? 'rt.removed' : 'rt.added', { t: stop.titel }));
   }
@@ -859,6 +859,7 @@
   function focusKop() { var h = paneel.querySelector('#yg-route-kop'); if (h) h.focus(); }
 
   function open(aan) {
+    if (aan && window.YG && YG.meet) YG.meet('route_planner_open');
     if (pagina()) { if (aan) { weergave = 'route'; tekenPaneel(); } return; }
     if (ingebed()) {
       weergave = 'route'; tekenPaneel();

@@ -64,6 +64,11 @@ button.nav-tab{background:none;border-width:0 0 2.5px;font-family:inherit;flex-s
 .meer-menu .nav-tab:hover{background:var(--bg2);}
 .meer-menu .nav-tab.active{background:#FFF0E8;color:#A84F15;}
 
+#tab-interesse .panel{min-width:0;}
+#in-bron table,#in-apparaat table,#in-gebruik table{min-width:0;}
+#tab-interesse .section-header,#tab-interesse .section-actions{flex-wrap:wrap;}
+#tab-interesse .info-box,#tab-interesse .s-label,#tab-interesse .s-sub,#tab-interesse .panel-title span{color:#6B6459;}
+
 /* ── CONTENT ── */
 .content{padding:24px 20px;max-width:1200px;margin:0 auto;}
 .tab-pane{display:none;}
@@ -396,6 +401,7 @@ textarea.setting-input{min-height:72px;resize:vertical;}
   </div>
   <div class="meer-menu" id="meer-menu" hidden>
     <div class="meer-groep"><div class="meer-kop">Cijfers</div>
+      <button type="button" class="nav-tab" data-tab="interesse">🧭 Interesse</button>
       <button type="button" class="nav-tab" data-tab="dekking">🗺️ Dekking</button>
     </div>
     <div class="meer-groep"><div class="meer-kop">Inhoud</div>
@@ -439,6 +445,47 @@ textarea.setting-input{min-height:72px;resize:vertical;}
         <div class="panel"><div class="panel-title">Per provincie <span id="dek-weekend-label"></span></div><div id="dek-prov"><div class="spinner"></div></div></div>
         <div class="panel"><div class="panel-title">Witte vlekken <span>20.000+ inwoners, niets binnen 10 km in 30 dagen</span></div><div id="dek-vlekken" style="max-height:520px;overflow-y:auto;overflow-x:hidden"><div class="spinner"></div></div></div>
       </div>
+    </div>
+
+    <!-- ════ INTERESSE (YardiGo Analytics, zie ANALYTICS.md) ════ -->
+    <div class="tab-pane" id="tab-interesse">
+      <div class="section-header">
+        <span class="section-title">🧭 Interesse in verkopen en plekken</span>
+        <div class="section-actions">
+          <select class="filter-sel" id="in-periode" aria-label="Periode" onchange="document.getElementById('in-eigen').hidden=this.value!=='eigen';loadInteresse()">
+            <option value="vandaag">Vandaag</option><option value="gisteren">Gisteren</option>
+            <option value="7" selected>Laatste 7 dagen</option><option value="30">Laatste 30 dagen</option><option value="90">Laatste 90 dagen</option>
+            <option value="jaar">Dit jaar</option><option value="eigen">Zelf kiezen</option>
+          </select>
+          <span id="in-eigen" hidden><input type="date" class="filter-sel" id="in-van" aria-label="Van" onchange="loadInteresse()"> <input type="date" class="filter-sel" id="in-tot" aria-label="Tot en met" onchange="loadInteresse()"></span>
+          <select class="filter-sel" id="in-domein" aria-label="Domein" onchange="loadInteresse()">
+            <option value="">Alle domeinen</option><option value="nl">yardigo.nl</option><option value="be">yardigo.be</option><option value="de">yardigo.de</option><option value="app">yardigo.app en apps</option><option value="test">Testverkeer</option>
+          </select>
+          <select class="filter-sel" id="in-platform" aria-label="Website of app" onchange="loadInteresse()">
+            <option value="">Website en app</option><option value="web">Website</option><option value="webapp">Web-app</option><option value="ios">iPhone-app</option><option value="android">Android-app</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="inCsv()">⬇️ CSV</button>
+        </div>
+      </div>
+      <div id="in-stand" class="info-box" style="margin-bottom:14px" role="status">Laden…</div>
+      <div class="stat-grid" id="in-kpi"></div>
+      <div class="dash-grid">
+        <div class="panel" style="grid-column:1/-1"><div class="panel-title">Bezoeken per dag <span id="in-dag-uitleg"></span></div><div class="bar-chart" id="in-dagen"></div></div>
+        <div class="panel" style="grid-column:1/-1"><div class="panel-title">Meeste interesse <span>aantal bezoeken waarin het gebeurde, niet aantal mensen</span></div><div class="table-scroll" id="in-top"></div></div>
+        <div class="panel" style="grid-column:1/-1"><div class="panel-title">Per soort</div><div class="table-scroll" id="in-soorten"></div></div>
+        <div class="panel"><div class="panel-title">Waar bezoekers vandaan komen</div><div id="in-bron"></div></div>
+        <div class="panel"><div class="panel-title">Apparaat, domein en land</div><div id="in-apparaat"></div></div>
+        <div class="panel" style="grid-column:1/-1"><div class="panel-title">Kaart, zoeken en filters</div><div class="table-scroll" id="in-gebruik"></div></div>
+      </div>
+      <details class="info-box" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Wat betekenen deze cijfers?</summary>
+        <ul style="margin:8px 0 0 18px;line-height:1.7">
+          <li><strong>Tellen per bezoek:</strong> elke verkoop of plek telt per bezoek hooguit één keer. Ziet één bezoeker 20 pins, dan zijn dat 20 keer gezien.</li>
+          <li><strong>Gezien op de kaart:</strong> de losse pin stond minstens 1 seconde echt in beeld. Pins in een bolletje tellen niet mee.</li>
+          <li><strong>Route gevraagd:</strong> iemand klikte op Route. Dat bewijst geen bezoek aan de markt.</li>
+          <li><strong>Doorgeklikt van de kaart:</strong> bezoeken met een klik op de pin, gedeeld door bezoeken waarin die pin gezien is. Alleen vanaf 30 bezoeken, anders zegt het niets.</li>
+          <li><strong>Pijltje:</strong> vergeleken met de even lange periode ervoor.</li>
+          <li>Unieke bezoekers meten we bewust niet: daarvoor zou je mensen langer moeten volgen.</li>
+        </ul></details>
     </div>
 
     <!-- ════ ANALYTICS ════ -->
@@ -1614,6 +1661,7 @@ function switchTab(name){
   if(name==='oliebollen') loadOliebollen();
   if(name==='plekken') loadPlekken();
   if(name==='dekking') loadDekking();
+  if(name==='interesse') loadInteresse();
   if(name==='broadcast') { bcRefreshCount(); annLoadList(); }
   if(name==='reviews') loadReviews();
   if(name==='guestbook') loadGuestbookAdmin();
@@ -1624,6 +1672,79 @@ function switchTab(name){
   }
   if(name==='buurt') loadBuurt();
   if(name==='reminders') loadReminders();
+}
+
+// ══════════════════════════════════════════════════
+// INTERESSE (meten.sql, meet_dashboard)
+// ══════════════════════════════════════════════════
+var _in=null, _inNr=0;
+var IN_NAAM={map_pin_impression:'Gezien op de kaart',map_pin_click:'Pin aangeklikt',search_result_impression:'Gezien in de lijst',search_result_click:'In de lijst aangeklikt',listing_page_view:'Pagina bekeken',poster_view:'Affiche groot bekeken',gallery_view:'Door foto\'s gebladerd',directions_click:'Route gevraagd',route_planner_add:'In routeplanner gezet',organizer_website_click:'Naar eigen website',social_link_click:'Naar social media',phone_click:'Telefoon aangeklikt',email_click:'Mail aangeklikt',share_initiated:'Gedeeld',link_copied:'Link gekopieerd',calendar_add_initiated:'In agenda gezet',
+  map_used:'Kaart verschoven of gezoomd',map_cluster_click:'Bolletje aangeklikt',search_performed:'Plaats gezocht',filter_used:'Filter gebruikt',page_view:'Pagina geopend',route_planner_open:'Routeplanner geopend',route_export:'Route geopend in navigatie'};
+function inDatum(d){ return d.toLocaleDateString('sv-SE',{timeZone:'Europe/Amsterdam'}); }
+function inPeriode(){
+  var k=document.getElementById('in-periode').value, nu=new Date(), v=inDatum(nu);
+  var terug=function(n){ var d=new Date(v+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()-n); return d.toISOString().slice(0,10); };
+  if(k==='vandaag') return [v,v];
+  if(k==='gisteren') return [terug(1),terug(1)];
+  if(k==='jaar') return [v.slice(0,4)+'-01-01',v];
+  if(k==='eigen') return [document.getElementById('in-van').value,document.getElementById('in-tot').value];
+  return [terug(Number(k)-1),v];
+}
+function inGetal(n){ return Number(n||0).toLocaleString('nl-NL'); }
+// Pijltje t.o.v. vorige periode; bij kleine aantallen geen percentage (zegt niets).
+function inVerschil(nu,was){
+  nu=Number(nu||0); was=Number(was||0);
+  if(was<20) return was||nu?'vorige periode: '+inGetal(was):'nog niets gemeten';
+  var p=Math.round((nu-was)/was*100); return (p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% t.o.v. vorige periode';
+}
+function inTabel(koppen,rijen,leeg){
+  if(!rijen.length) return '<div style="color:#6B6459;font-size:12px;padding:10px">'+(leeg||'Nog niets gemeten in deze periode.')+'</div>';
+  return '<table class="data-table" style="width:100%"><thead><tr>'+koppen.map(function(k,i){return '<th'+(i?' style="text-align:right"':'')+'>'+k+'</th>';}).join('')+'</tr></thead><tbody>'+
+    rijen.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(i?' style="text-align:right;font-variant-numeric:tabular-nums"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+}
+function inRatio(deel,geheel){ deel=Number(deel||0); geheel=Number(geheel||0); return geheel>=30?(deel/geheel*100).toLocaleString('nl-NL',{maximumFractionDigits:1})+'%':'—'; }
+function inLink(o){ return /^[0-9a-f-]{36}$/.test(o)?'/v/'+o:/^w/.test(o)?'/plek?l=kringloop&id='+o:null; }
+async function loadInteresse(){
+  var p=inPeriode(), el=document.getElementById('in-stand'), nr=++_inNr;
+  if(!p[0]||!p[1]||p[1]<p[0]){ el.textContent='Kies een begin- en einddatum.'; return; }
+  var r=await sb.rpc('meet_dashboard',{p_van:p[0],p_tot:p[1],p_domein:document.getElementById('in-domein').value||null,p_platform:document.getElementById('in-platform').value||null});
+  if(nr!==_inNr) return;   // er is intussen een ander filter gekozen
+  if(r.error){ _in=null; el.className='info-box warn'; el.textContent=/meet_dashboard/.test(r.error.message)?'Deze meting is nog niet geïnstalleerd in de database.':'Laden mislukt: '+r.error.message; return; }
+  var d=_in=r.data, st=d.stand, a=d.acties, n=function(k){return a[k]||{nu:0,vorige:0,keer:0};};
+  var achter=st.oudste&&Date.now()-new Date(st.oudste)>3*3600000;
+  el.className='info-box'+(st.aan!=='ja'||achter?' warn':'');
+  el.innerHTML=st.aan!=='ja'?'<strong>Meten staat uit.</strong> Er komen geen nieuwe cijfers bij.':achter?'<strong>Het optellen loopt achter.</strong> '+inGetal(st.wachtrij)+' pakketjes wachten al langer dan 3 uur.':
+    'Meten staat aan'+(st.eerste_dag?', cijfers vanaf '+fmtDate(st.eerste_dag):'')+'. Bijgewerkt elk uur.';
+  var min=Number(d.nu.bezoeken)?Math.round(d.nu.seconden/d.nu.bezoeken):0;
+  document.getElementById('in-kpi').innerHTML=
+    statCard('Bezoeken',inGetal(d.nu.bezoeken),inVerschil(d.nu.bezoeken,d.vorige.bezoeken),'accent')+
+    ['map_pin_impression','listing_page_view','directions_click','organizer_website_click','route_planner_add','share_initiated'].map(function(k){return statCard(IN_NAAM[k],inGetal(n(k).nu),inVerschil(n(k).nu,n(k).vorige),'');}).join('')+
+    statCard('Tijd per bezoek',min>=60?Math.floor(min/60)+' min '+(min%60)+' s':min+' s','tijd dat de pagina zichtbaar was','');
+  var mx=Math.max(1,...d.per_dag.map(function(x){return x.bezoeken;})), stap=Math.ceil(d.per_dag.length/10);
+  document.getElementById('in-dag-uitleg').textContent=d.per_dag.length+' dagen, hoogste: '+inGetal(mx);
+  document.getElementById('in-dagen').innerHTML=d.per_dag.map(function(x,i){return '<div class="bar-col" title="'+fmtDate(x.dag)+': '+inGetal(x.bezoeken)+' bezoeken, '+inGetal(x.interesse)+' keer interesse"><div class="bar-val">'+(d.per_dag.length<=31&&x.bezoeken?inGetal(x.bezoeken):'')+'</div><div class="bar primary" style="height:'+Math.max(2,Math.round(x.bezoeken/mx*90))+'px"></div><div class="bar-label">'+(i%stap?'':Number(x.dag.slice(8))+'/'+Number(x.dag.slice(5,7)))+'</div></div>';}).join('');
+  document.getElementById('in-top').innerHTML=inTabel(['Verkoop of plek','Gezien op kaart','Pin','Pagina','Route','Planner','Website','Gedeeld','Van kaart doorgeklikt'],d.top.map(function(t){
+    var g=t.g, l=inLink(t.object), naam=escapeHtml(t.naam||'Verwijderd');
+    return [(l?'<a href="'+l+'" target="_blank" rel="noopener" style="font-weight:600;color:var(--text)">'+naam+'</a>':'<strong>'+naam+'</strong>')+'<br><span style="font-size:11px;color:#6B6459">'+escapeHtml([t.soort,t.plaats,t.dag&&fmtDate(t.dag)].filter(Boolean).join(' · '))+'</span>',
+      inGetal(g.map_pin_impression),inGetal(g.map_pin_click),inGetal(g.listing_page_view),inGetal(g.directions_click),inGetal(g.route_planner_add),inGetal(g.organizer_website_click),inGetal(g.share_initiated),inRatio(g.map_pin_click,g.map_pin_impression)];
+  }));
+  document.getElementById('in-soorten').innerHTML=inTabel(['Soort','Aantal','Gezien op kaart','Pin','Pagina','Acties','Van kaart doorgeklikt'],d.soorten.map(function(t){return [escapeHtml(t.naam||'onbekend'),inGetal(t.objecten),inGetal(t.getoond),inGetal(t.geklikt),inGetal(t.paginas),inGetal(t.interesse),inRatio(t.geklikt,t.getoond)];}));
+  var lijst=function(x){return x.map(function(y){return [escapeHtml(y.naam),inGetal(y.n),inRatio(y.n,d.nu.bezoeken)];});};
+  document.getElementById('in-bron').innerHTML=inTabel(['Bron','Bezoeken','Deel'],lijst(d.bron));
+  document.getElementById('in-apparaat').innerHTML=inTabel(['','Bezoeken','Deel'],lijst(d.apparaat).concat(lijst(d.domein.map(function(x){return {naam:'yardigo.'+x.naam,n:x.n};})),lijst(d.land.map(function(x){return {naam:'Land: '+(x.naam==='??'?'onbekend':x.naam),n:x.n};}))));
+  document.getElementById('in-gebruik').innerHTML=inTabel(['Wat','Bezoeken'],d.gebruik.filter(function(g){return g.sleutel!=='sec';}).map(function(g){
+    var w=g.sleutel==='regio_leeg'?'Gezocht zonder resultaat binnen 25 km, rond '+g.waarde:g.sleutel==='regio'?'Gezocht rond '+g.waarde:(IN_NAAM[g.gebeurtenis]||g.gebeurtenis)+(g.waarde?': '+(g.sleutel==='resultaat'?g.waarde+' verkopen in de buurt':g.sleutel==='stops'?g.waarde+' stops':g.waarde):'');
+    return [escapeHtml(w),inGetal(g.n)];
+  }));
+}
+function inCsv(){
+  if(!_in||!_in.top.length){ toast('Niets om te downloaden.'); return; }
+  var k=Object.keys(IN_NAAM).slice(0,16), p=inPeriode();
+  // Cellen die met = + - @ beginnen, voert Excel uit als formule: apostrof ervoor.
+  var cel=function(x){ x=String(x==null?'':x); if(/^[=+\-@\t\r]/.test(x)) x="'"+x; return '"'+x.replace(/"/g,'""')+'"'; };
+  var r=[['Object','Naam','Soort','Plaats','Datum'].concat(k.map(function(x){return IN_NAAM[x];}))].concat(_in.top.map(function(t){return [t.object,t.naam,t.soort,t.plaats,t.dag].concat(k.map(function(x){return t.g[x]||0;}));}));
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+r.map(function(x){return x.map(cel).join(';');}).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='yardigo-interesse-'+p[0]+'-tm-'+p[1]+'.csv'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
 }
 
 // ══════════════════════════════════════════════════

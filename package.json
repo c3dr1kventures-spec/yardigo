@@ -3,6 +3,7 @@
   "version": "1.5.0",
   "description": "Nederlandse garage sale & rommelmarkt discovery app.",
   "scripts": {
+    "test:analytics": "node --test tests/analytics/*.test.mjs",
     "_copy-web": "node scripts/route-app-css.js && rm -rf www/site && mkdir -p www/site && cp site/site.js site/kaart.js site/route.js site/route-app.css www/site/ && cp -R site/img www/site/img && cp app.html www/index.html && cp app.html www/yardigo-v21.html && cp home.html www/home.html && cp sw.js www/sw.js && cp manifest.json www/manifest.json && rm -rf www/vendor && cp -R vendor www/vendor && cp cedrik-ob-s1.png cedrik-ob-s2.png cedrik-ob-s3.png cedrik-ob-s4.png bouwen2.png og-image.png www/",
     "sync": "npm run _copy-web && npx cap sync ios",
     "sync:android": "npm run _copy-web && npx cap sync android",
@@ -31,5 +32,9 @@
     "@capacitor/splash-screen": "^8.0.1",
     "@onesignal/capacitor-plugin": "^1.1.9",
     "@vercel/og": "^0.6.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "playwright-core": "^1.66.1"
   }
 }
