@@ -10306,13 +10306,13 @@ function dismissWelcomeSheet() {
 function maybeShowCookieNotice() {
   try {
     if (window.Capacitor) return;
-    if (localStorage.getItem('yg-cookie-notice-v2') === '1') return;
+    if (localStorage.getItem('yg-cookie-notice-v3') === '1') return;
     var el = document.getElementById('yg-cookie-notice');
     if (el) el.style.display = 'block';
   } catch (e) { /* noop */ }
 }
 function dismissCookieNotice() {
-  try { localStorage.setItem('yg-cookie-notice-v2', '1'); } catch (e) { /* noop */ }
+  try { localStorage.setItem('yg-cookie-notice-v3', '1'); } catch (e) { /* noop */ }
   var el = document.getElementById('yg-cookie-notice');
   if (el) el.style.display = 'none';
 }

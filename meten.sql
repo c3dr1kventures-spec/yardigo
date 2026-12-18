@@ -259,7 +259,8 @@ begin
     from (select distinct on (bezoek) bezoek, domein, platform, apparaat, coalesce(land, '??') land, bron from meet_inbox
           where dag = d and verwerkt order by bezoek, (bron = 'yardigo'), ontvangen) b
     left join (select bezoek, count(*) filter (where e = 'page_view') paginas,
-                 least(sum((p ->> 'sec')::int) filter (where e = 'engagement'), 7200) sec
+                 -- coalesce binnenin: least(null, 7200) is 7200, niet null
+                 least(coalesce(sum((p ->> 'sec')::int) filter (where e = 'engagement'), 0), 7200) sec
                from _meet group by bezoek) q using (bezoek)
     group by 2, 3, 4, 5, 6;
 

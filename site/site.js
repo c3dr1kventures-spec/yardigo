@@ -500,10 +500,10 @@
 
   // ── YardiGo Analytics (ANALYTICS.md) ───────────────────────────────────
   // Per domein 'uit', 'pagina' (niets op het apparaat) of 'sessie' (tabblad-id).
-  // STAAT UIT tot Christian de privacykeuze heeft gemaakt. Ook de database heeft
-  // een schakelaar (app_config 'meet_aan'). Testen op localhost of een
+  // Alleen .nl staat aan (18 dec 2026, zie privacyverklaring 2.7). Ook de database
+  // heeft een schakelaar (app_config 'meet_aan'). Testen op localhost of een
   // Vercel-voorbeeld: ?meettest=pagina of ?meettest=sessie.
-  var MEET = { nl: 'uit', be: 'uit', de: 'uit', app: 'uit' };
+  var MEET = { nl: 'sessie', be: 'uit', de: 'uit', app: 'uit' };
   function meetStand() {
     try {
       if (app || navigator.webdriver && !/[?&]meettest=/.test(location.search)) return '';

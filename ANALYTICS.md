@@ -2,7 +2,7 @@
 
 Eén meetsysteem voor de kaart, verkopen en vaste plekken. Doel: YardiGo ziet wat werkt, en organisatoren zien later wat YardiGo hun oplevert.
 
-**Stand (18 december 2026): fase 1 is gebouwd en getest op de tak `analytics-fase1`. Niets staat live, de database is niet gewijzigd en meten staat uit.** Wat nodig is om te starten, staat onder "Aanzetten".
+**Stand (18 december 2026): fase 1 is live en meet alleen op yardigo.nl, stand `sessie`. België, Duitsland, .app, `/app` en de apps staan uit. Beschreven in privacyverklaring 2.7.**
 
 ## Wat er al was
 
@@ -121,7 +121,7 @@ Prijzen: $25 voor Pro met 8 GB schijf, daarna $0,125 per GB ([overzicht](https:/
 
 In de test telde `meet_verwerk()` 20.000 pakketjes (200.000 gebeurtenissen) op in ongeveer een seconde, op een laptop. De gratis Supabase-server is trager. Vanaf ongeveer 50.000 pakketjes per dag: ruwe tabel per dag opdelen (partities).
 
-## Aanzetten (pas na akkoord)
+## Aanzetten (zo is het gedaan; ook voor een volgend domein)
 
 1. Privacyverklaring (NL, FR, DE) en de voettekst aanpassen; privacykeuze per domein laten beoordelen.
 2. `meten.sql` draaien. Maakt alleen nieuwe tabellen en functies, meten blijft uit.

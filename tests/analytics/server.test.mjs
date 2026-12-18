@@ -95,6 +95,11 @@ test('bewaartermijnen: ruw 7 dagen, niet verwerkt hooguit 14, totalen blijven', 
   assert.equal(await inbox(), 2); assert.equal(await getal(db, 'select count(*) from meet_uur_dag'), 1);
 });
 
+test('bezoek zonder tijdmeting telt 0 seconden, niet het maximum', async () => {
+  await leeg(); await stuur(db, pakket([{ e: 'page_view', p: { pagina: 'home' } }])); await db.query('select meet_verwerk()');
+  assert.equal(await getal(db, 'select seconden from meet_bezoek_dag'), 0);
+});
+
 test('dag volgt Nederlandse tijd, ook rond middernacht en zomertijd', async () => {
   const d = async (t) => (await rijen(db, `select ($1::timestamptz at time zone 'Europe/Amsterdam')::date::text d`, [t]))[0].d;
   assert.equal(await d('2026-12-18T23:30:00Z'), '2026-12-19'); assert.equal(await d('2027-06-30T22:30:00Z'), '2027-07-01'); assert.equal(await d('2027-06-30T21:30:00Z'), '2027-06-30');
