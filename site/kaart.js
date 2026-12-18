@@ -300,12 +300,12 @@
     if (p.soort === 'minibieb') regels.push(esc(YG.t('plek.minibiebUitleg')));
     if (p.soort === 'weggeefkast') regels.push(esc(YG.t('plek.weggeefUitleg')));
     if (p.website && /^https?:\/\//.test(p.website)) regels.push('<a href="' + esc(p.website) + '" target="_blank" rel="noopener nofollow">' + esc(YG.t('shop.site')) + '</a>');
-    return (vandaagMarkt(p) ? '<span class="yg-badge yg-badge--open">' + esc(YG.t('plek.vandaag')) + '</span> ' : '') +
+    return '<div data-mo="' + esc(p.id) + '">' + (vandaagMarkt(p) ? '<span class="yg-badge yg-badge--open">' + esc(YG.t('plek.vandaag')) + '</span> ' : '') +
       '<span class="yg-badge yg-badge--shop">' + esc(plekSoort(p)) + '</span>' +
       '<h3>' + esc(plekTitel(p)) + '</h3>' +
       (regels.length ? '<p>' + regels.join('<br>') + '</p>' : '') +
       '<div class="yg-btns">' + bekijkKnop(plekLink(p)) + routeKnop(stopPlek(p)) +
-      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>';
+      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div></div>';
   }
 
   // Vast bestand van de nachtelijke build (/lagen/<laag>.json, zie build/lagen.mjs):
@@ -363,7 +363,7 @@
   }
   function kraamPopupHtml(k) {
     var route = 'https://www.google.com/maps/dir/?api=1&destination=' + k.lat.toFixed(5) + ',' + k.lng.toFixed(5);
-    return '<span class="yg-badge yg-badge--oliebol">' + esc(YG.t(k.soort === 'actie' ? 'ob.action' : 'ob.stall')) + '</span>' +
+    return '<div data-mo="' + esc(k.id) + '">' + '<span class="yg-badge yg-badge--oliebol">' + esc(YG.t(k.soort === 'actie' ? 'ob.action' : 'ob.stall')) + '</span>' +
       '<h3>' + esc(kraamTitel(k)) + '</h3>' +
       '<p>' + esc(k.locatie && k.locatie.toLowerCase().indexOf(String(k.plaats).toLowerCase()) > -1 ? k.locatie : [k.locatie, k.plaats].filter(Boolean).join(', ')) +
       '<br><strong>' + esc(kraamPeriode(k)) + '</strong>' + (kraamNu(k) ? ' · ' + esc(YG.t('ob.now')) : '') +
@@ -373,7 +373,7 @@
       '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>' +
       '<p class="yg-meta" style="margin:8px 0 0;font-size:12px">' +
       (k.bron === 'gemeenteblad' && /^https:\/\/zoek\.officielebekendmakingen\.nl\//.test(k.bronUrl) ? '<a href="' + esc(k.bronUrl) + '" target="_blank" rel="noopener nofollow">' + esc(YG.t('ob.src')) + '</a>' : '') +
-      '<br><a href="/oliebollen/aanmelden?k=' + encodeURIComponent(k.id.slice(1)) + '">' + esc(YG.t('ob.own')) + '</a></p>';
+      '<br><a href="/oliebollen/aanmelden?k=' + encodeURIComponent(k.id.slice(1)) + '">' + esc(YG.t('ob.own')) + '</a></p></div>';
   }
 
   // Eén verkoop met alle foto's en de beschrijving; zelfde privacyregels als de lijst.
@@ -576,12 +576,12 @@
   function winkelPopupHtml(w) {
     var tijden = openingstijden(w.tijden);
     var route = 'https://www.google.com/maps/dir/?api=1&destination=' + w.lat.toFixed(5) + ',' + w.lng.toFixed(5);
-    return '<span class="yg-badge yg-badge--shop">' + esc(winkelSoort(w)) + '</span>' +
+    return '<div data-mo="' + esc(w.id) + '">' + '<span class="yg-badge yg-badge--shop">' + esc(winkelSoort(w)) + '</span>' +
       '<h3>' + esc(w.naam || winkelSoort(w)) + '</h3>' +
       '<p>' + esc([w.adres, w.plaats].filter(Boolean).join(', ')) + (tijden ? '<br>' + esc(YG.t('shop.hours')) + ': ' + esc(tijden) : '') +
       (w.website && /^https?:\/\//.test(w.website) ? '<br><a href="' + esc(w.website) + '" target="_blank" rel="noopener nofollow">' + esc(YG.t('shop.site')) + '</a>' : '') + '</p>' +
       '<div class="yg-btns">' + bekijkKnop(winkelLink(w)) + routeKnop(stopWinkel(w)) +
-      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div>';
+      '<a class="yg-btn yg-btn--outline" href="' + route + '" target="_blank" rel="noopener">' + esc(YG.t('act.route')) + '</a></div></div>';
   }
 
   function afstand(a, b) {
@@ -661,6 +661,9 @@
     var laag = L.layerGroup().addTo(map);
     var markers = {};
     var state = { lijst: [], winkels: [], kramen: [], plekken: { weekmarkt: [], boer: [], ruilkast: [] }, midden: null, gekozen: null, metDatum: false };
+    // Meten (ANALYTICS.md): pin onthouden bij welk object hij hoort, klik tellen.
+    function meetPin(m, id) { if (opties.stil) return; m._mo = id; m.on('click', function () { YG.meet('map_pin_click', id); }); }
+    if (!opties.stil) YG.meetKaart(map);
     var RUILKAST_ZOOM = 13;   // minibiebs en weggeefkastjes pas vanaf hier (spelregel 2)
     var groepen = null, groepenVan = null, versie = 0;
 
@@ -693,6 +696,7 @@
           icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-dot yg-dot--' + v.soort + (v.kerst ? ' yg-dot--kerst' : '') + '"' + grootAttr(v) + '></span>', iconSize: [0, 0] }),
           title: v.titel, keyboard: true
         });
+        meetPin(m, v.id);
         m.on('click', function () { if (opties.opKlik) opties.opKlik(v); });
         groepen[v.kerst ? 'kerst' : v.soort].addLayer(m);
       });
@@ -701,7 +705,10 @@
       state.plekken.weekmarkt.forEach(function (p) { groepen.weekmarkt.addLayer(plekPin(p, 'weekmarkt')); });
       state.plekken.boer.forEach(function (p) { groepen.boer.addLayer(plekPin(p, 'boer')); });
       // Volgorde = welke bovenop ligt: garagesales boven, vaste plekken onder.
-      ['winkel', 'boer', 'weekmarkt', 'oliebol', 'markt', 'kerst', 'beurs', 'route', 'oprit'].forEach(function (k) { map.addLayer(groepen[k]); });
+      ['winkel', 'boer', 'weekmarkt', 'oliebol', 'markt', 'kerst', 'beurs', 'route', 'oprit'].forEach(function (k) {
+        map.addLayer(groepen[k]);
+        groepen[k].on('clusterclick', function () { YG.meet('map_cluster_click', null, { soort: k }); });
+      });
       groepenVan = versie;
     }
     function weg() { if (groepen) { Object.keys(groepen).forEach(function (k) { map.removeLayer(groepen[k]); }); groepen = null; groepenVan = null; } }
@@ -712,6 +719,7 @@
         icon: L.divIcon({ className: 'yg-pin', html: winkelPinHtml(w), iconSize: [0, 0] }),
         title: w.naam || '', keyboard: true, zIndexOffset: -100
       });
+      meetPin(m, w.id);
       m.on('click', function () { if (opties.opWinkel) opties.opWinkel(w); });
       return m;
     }
@@ -722,6 +730,7 @@
         icon: L.divIcon({ className: 'yg-pin', html: plekPinHtml(p, laag), iconSize: [0, 0] }),
         title: plekTitel(p), keyboard: true, zIndexOffset: laag === 'ruilkast' ? -150 : -120
       });
+      meetPin(m, p.id);
       m.on('click', function () { if (opties.opPlek) opties.opPlek(p); });
       return m;
     }
@@ -732,6 +741,7 @@
         icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-oliebol"></span>', iconSize: [0, 0] }),
         title: kraamTitel(k), keyboard: true, zIndexOffset: -50
       });
+      meetPin(m, k.id);
       m.on('click', function () { if (opties.opKraam) opties.opKraam(k); });
       return m;
     }
@@ -777,6 +787,7 @@
             fillColor: v.kerst ? '#B4262F' : v.soort === 'route' ? '#E07B39' : v.soort === 'oprit' ? '#F2A830' : v.soort === 'beurs' ? '#7A4E8C' : '#3A6B4A'
           });
         }
+        meetPin(m, v.id);
         m.on('click', function () { if (opties.opKlik) opties.opKlik(v); });
         m.on('mouseover', function () { if (opties.opWijs) opties.opWijs(v.id, true); });
         m.on('mouseout', function () { if (opties.opWijs) opties.opWijs(v.id, false); });
@@ -821,6 +832,15 @@
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // Zoekopdracht meten: aantal verkopen binnen 25 km en het gebied in een vak
+  // van een halve graad. De zoektekst zelf gaat nooit mee.
+  function meetZoek(p, verkopen) {
+    if (!p) { YG.meet('search_performed', null, { resultaat: 'onbekend' }); return; }
+    var n = (verkopen || []).filter(function (v) { return afstand(p, v) <= 25; }).length;
+    var vak = function (x) { return (Math.floor(x * 2) / 2).toFixed(1); };
+    YG.meet('search_performed', null, { resultaat: !n ? '0' : n < 6 ? '1-5' : n < 21 ? '6-20' : '21+', regio: vak(p.lat) + ',' + vak(p.lng) });
+  }
 
   // ── Foto of affiche groot tonen bij hoveren ─────────────────────────
   // Alleen met een muis: na een halve seconde stil op een kaartje, pin of
@@ -878,7 +898,7 @@
     laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,
-    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, meetZoek: meetZoek, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

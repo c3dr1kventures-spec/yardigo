@@ -52,6 +52,7 @@
 
   // ── Meten ──────────────────────────────────────────────────────────────
   function log(v, bron, methode) {
+    if (window.YG && YG.meet) { YG.meet('share_initiated', v.id, { via: methode }); if (methode === 'kopieer') YG.meet('link_copied', v.id); }
     try {
       if (localStorage.getItem('yg-intern') === '1') return;
       if (navigator.webdriver || /^(localhost|127\.|.*\.vercel\.app$)/.test(location.hostname)) return;
@@ -160,6 +161,7 @@
 
   // ── Schermvullende affiche ─────────────────────────────────────────────
   function vergroot(v, src, alt) {
+    if (v && window.YG && YG.meet) YG.meet('poster_view', v.id);
     var laag = document.createElement('div');
     laag.className = 'yg-lightbox yg-lightbox--deel';
     laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', alt || '');

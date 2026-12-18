@@ -38,9 +38,9 @@
     $('duimen').innerHTML = meer ? fotos.map(function (src, i) {
       return '<button type="button" aria-label="' + K.esc(YG.t('det.photoOf', { i: i + 1, n: fotos.length })) + '"><img src="' + K.esc(src) + '" alt="" loading="lazy"></button>';
     }).join('') : '';
-    $('duimen').querySelectorAll('button').forEach(function (b, i) { b.addEventListener('click', function () { toonFoto(i); }); });
-    $('vorige').addEventListener('click', function () { toonFoto(nu - 1); });
-    $('volgende').addEventListener('click', function () { toonFoto(nu + 1); });
+    $('duimen').querySelectorAll('button').forEach(function (b, i) { b.addEventListener('click', function () { toonFoto(i); YG.meet('gallery_view', v.id); }); });
+    $('vorige').addEventListener('click', function () { toonFoto(nu - 1); YG.meet('gallery_view', v.id); });
+    $('volgende').addEventListener('click', function () { toonFoto(nu + 1); YG.meet('gallery_view', v.id); });
     $('galerij').addEventListener('keydown', function (e) {
       if (!meer) return;
       if (e.key === 'ArrowLeft') toonFoto(nu - 1);
@@ -62,6 +62,7 @@
 
   // ── Knoppen ──────────────────────────────────────────────────────────
   function agenda() {
+    YG.meet('calendar_add_initiated', v.id);
     var d = v.dagen[0].replace(/-/g, '');
     var t = function (x) { return x ? x.slice(0, 5).replace(':', '') + '00' : ''; };
     var regels = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//YardiGo//NL', 'BEGIN:VEVENT',
@@ -240,6 +241,7 @@
     K.detail(id).then(function (x) {
       if (!x) { fout(YG.t('det.notFound')); return; }
       v = x;
+      document.body.setAttribute('data-mo', v.id); YG.meet('listing_page_view', v.id);
       YGDelen.bereid(v);   // korte link alvast ophalen
       vulIn();
       standhouders();

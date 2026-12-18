@@ -404,6 +404,7 @@
       var tekst = $('plaats').value.trim();
       if (!tekst) { $('plaats').focus(); return; }
       K.zoekPlaats(tekst, alles).then(function (p) {
+        K.meetZoek(p, alles);
         if (!p) { fout(YG.t('home.placeFail')); return; }
         kiesPlek(p);
       });
