@@ -50,6 +50,8 @@
   function ingebed() { return !!window.YG_ROUTE_HOUDER; }
   function pagina() { return !!window.YG_ROUTE_PAGINA; }
   var balk = null, dagEl = null, gekozen = null, opties = false, deelNu = null, geslimd = false;
+  // Alleen op de routeplanner: de vraag bij Optimaliseer ('op tijd' of 'kortste') en de uitleg.
+  var vraag = false, UITLEG = 'yg-rp-uitleg', uitleg = lees(UITLEG) !== 'gezien';
   var ordenen = false;   // de routedienst rekent nu een slimme volgorde uit
   function ordenKnop(klasse, icoon, tekst) {
     return '<button type="button" class="' + klasse + '" data-actie="kortste"' + (ordenen ? ' disabled' : '') + '>' +
@@ -79,11 +81,11 @@
   }
   actief = routes.filter(function (r) { return r.id === lees(ACTIEF); })[0] || routes[0];
   var stops = actief.stops;
-  geslimd = !!actief.slim;   // de volgorde is door de routedienst bepaald (blijft na herladen)
+  geslimd = actief.slim || false;   // 'kort' = kortste rit, true = past in de openingstijden; de volgorde is door de routedienst bepaald (blijft na herladen)
 
   function bewaar() {
     actief.stops = stops;
-    if (geslimd) actief.slim = true; else delete actief.slim;
+    if (geslimd) actief.slim = geslimd; else delete actief.slim;
     actief.bijgewerkt = Date.now();
     opslaan();
     schrijf(ACTIEF, actief.id);
@@ -93,7 +95,7 @@
     if (pagina() && stops.some(function (s) { return s.soort !== 'winkel' && !beelden[s.id]; })) controleer();
   }
   function meldWijziging() { try { document.dispatchEvent(new CustomEvent('yg-route-wijzig')); } catch (e) { /* oude browser */ } }
-  function kies(r) { actief = r; stops = r.stops; geslimd = !!r.slim; controle = {}; bewaar(); controleer(); }
+  function kies(r) { actief = r; stops = r.stops; geslimd = r.slim || false; vraag = false; terug = null; controle = {}; bewaar(); controleer(); }
 
   function plek(id) { for (var i = 0; i < stops.length; i++) if (stops[i].id === id) return i; return -1; }
   function heeft(id) { return plek(id) > -1; }
@@ -273,7 +275,8 @@
 
   // Wie vroeg sluit gaat voor; daarbinnen de dichtstbijzijnde. Niet open op
   // de dag van de route: achteraan. Hemelsbreed: een schatting, geen weg.
-  function slimmeVolgorde() {
+  function slimmeVolgorde(kort) {
+    var voor = voorSlim();
     var d = routeDatum();
     var sluit = function (s) {
       if (stopInfo(s).let) return 2000;
@@ -286,7 +289,8 @@
     while (rest.length) {
       var vroegst = Math.min.apply(null, rest.map(sluit));
       // Kandidaten: alles dat binnen 3 uur na de vroegste sluittijd sluit.
-      var kand = rest.filter(function (s) { return sluit(s) <= vroegst + 180; });
+      var kand = rest.filter(function (s) { return kort ? !stopInfo(s).let : sluit(s) <= vroegst + 180; });
+      if (!kand.length) kand = rest;
       var beste = kand[0];
       if (hier) kand.forEach(function (s) { if (km(hier, s) < km(hier, beste)) beste = s; });
       uit.push(beste);
@@ -294,8 +298,9 @@
       hier = beste;
     }
     stops.splice.apply(stops, [0, stops.length].concat(uit));
+    naSlim(voor, t(kort ? 'rp.doneShort' : 'rt.ordered'));
     bewaar();
-    meld(t('rt.ordered'));
+    meld(t(kort ? 'rp.doneShort' : 'rt.ordered'));
   }
 
   // ── Reistijden over de weg (Edge Function route-plan → OpenRouteService) ──
@@ -369,9 +374,17 @@
   function duurTekst(min) { min = Math.round(min); return min < 60 ? t('rt.min', { n: min }) : min % 60 ? t('rt.hmin', { u: Math.floor(min / 60), m: ('0' + min % 60).slice(-2) }) : t('rt.h', { u: min / 60 }); }
 
   // Slimme volgorde via de routedienst: past in de openingstijden, met bezoekduur.
-  function slimOverDeWeg() {
+  // Op de routeplanner blijft zichtbaar wat er gebeurde, met 'Ongedaan maken'.
+  function voorSlim() { var p = planning(); return { stops: stops.slice(), geweest: actief.geweest.slice(), reistijd: p && p.reistijd }; }
+  function naSlim(voor, tekst) {
+    if (!pagina()) return;
+    var zelfde = voor.stops.every(function (s, i) { return s === stops[i]; });
+    terug = { stops: voor.stops, geweest: voor.geweest, tekst: zelfde ? t('rp.doneSame') : tekst, was: zelfde ? null : voor.reistijd, zelfde: zelfde };
+  }
+  function slimOverDeWeg(kort) {
+    var voor = voorSlim();
     var rij = teBezoeken(), rest = stops.filter(function (s) { return rij.indexOf(s) < 0; });
-    if (rij.length < 2) { slimmeVolgorde(); return; }
+    if (rij.length < 2) { slimmeVolgorde(kort); return; }
     var start = actief.start || lees('yg-plek');
     if (!start || typeof start.lat !== 'number') start = rij[0];
     // De bezig-stand hoort bij de tekening: de routeplanner tekent alleen opnieuw als
@@ -383,7 +396,7 @@
       actie: 'optimaliseer', vervoer: actief.vervoer, start: lngLat(start), eind: eindPunt() ? lngLat(eindPunt()) : null,
       vertrek: (tijdNaarMin(actief.vertrek) || 540) * 60,
       stops: rij.map(function (s) {
-        var v = vensters(s) || [];
+        var v = kort ? [] : vensters(s) || [];
         return { id: s.id, plek: lngLat(s), bezoek: bezoekVan(s) * 60, vensters: v.map(function (x) { return [x[0] * 60, x[1] * 60]; }) };
       })
     }).then(function (j) {
@@ -392,12 +405,13 @@
       var nieuw = j.volgorde.map(function (id) { return per[id]; }).filter(Boolean);
       var past = j.niet.map(function (id) { return per[id]; }).filter(Boolean);
       stops.splice.apply(stops, [0, stops.length].concat(nieuw, past, rest));
-      geslimd = true;
+      geslimd = kort ? 'kort' : true;
       ordenen = false;
+      naSlim(voor, t(kort ? 'rp.doneShort' : 'rp.doneTime') + (past.length ? ' ' + t('rt.orderedNot', { n: past.length }) : ''));
       bewaar();
       meld(past.length ? t('rt.orderedNot', { n: past.length }) : t('rt.orderedRoad'));
       if (past.length) { var p = paneel && paneel.querySelector('.yg-rt-som'); if (p) p.insertAdjacentHTML('afterend', '<p class="yg-routepaneel__let" role="status">' + esc(t('rt.orderedNot', { n: past.length })) + '</p>'); }
-    }).catch(function () { ordenen = false; slimmeVolgorde(); });
+    }).catch(function () { ordenen = false; slimmeVolgorde(kort); });
   }
 
   // Omrijtijd voor de suggesties: één afstandstabel voor route + kandidaten.
@@ -792,10 +806,21 @@
     else if (actie === 'weg') { onthoud(t('rt.removed', { t: stops[i].titel })); stops.splice(i, 1); bewaar(); focusKop(); }
     else if (actie === 'leeg') { onthoud(t('rt.cleared')); stops.splice(0, stops.length); actief.geweest = []; bewaar(); focusKop(); }
     else if (actie === 'ongedaan' && terug) {
-      stops.splice.apply(stops, [0, stops.length].concat(terug.stops)); actief.geweest = terug.geweest; terug = null;
+      stops.splice.apply(stops, [0, stops.length].concat(terug.stops)); actief.geweest = terug.geweest; terug = null; geslimd = false;
       bewaar(); meld(t('rt.undone')); focusKop();
     }
-    else if (actie === 'kortste') slimOverDeWeg();
+    else if (actie === 'kortste') {
+      if (!pagina()) { slimOverDeWeg(); return; }
+      vraag = !vraag; tekenPaneel();
+      var vr = paneel.querySelector(vraag ? '#yg-rp-vraag' : '[data-actie="kortste"]');
+      if (vr) { vr.focus({ preventScroll: true }); vr.scrollIntoView({ block: 'nearest' }); }
+    }
+    else if (actie === 'slimTijd' || actie === 'slimKort') { vraag = false; slimOverDeWeg(actie === 'slimKort'); focusKop(); }
+    else if (actie === 'uitleg') {
+      uitleg = !uitleg; if (!uitleg) schrijf(UITLEG, 'gezien');
+      tekenPaneel();
+      var uk = paneel.querySelector('.yg-rp-hoe__knop'); if (uk) uk.focus();
+    }
     else if (actie === 'sugg') voegSuggestieToe(b.getAttribute('data-sid'));
     else if (actie === 'suggWinkels') { laadWinkels(); b.disabled = true; }
     else if (actie === 'deel') deel(b);
@@ -1114,19 +1139,41 @@
     plek: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
   };
 
+  // "Hoe werkt het?": vier stappen. Open bij het eerste bezoek, daarna dicht.
+  function uitlegHtml() {
+    return '<div class="yg-rp-hoe"><button type="button" class="yg-rp-hoe__knop" data-actie="uitleg" aria-expanded="' + uitleg + '">' + esc(t('rp.how')) + '<span aria-hidden="true">' + (uitleg ? '−' : '+') + '</span></button>' +
+      (uitleg ? '<ol>' + [1, 2, 3, 4].map(function (i) {
+        return '<li><strong>' + esc(t('rp.how' + i + 'T')) + '</strong> ' + esc(t('rp.how' + i)) + '</li>';
+      }).join('') + '</ol><button type="button" class="yg-btn yg-btn--outline" data-actie="uitleg">' + esc(t('rp.howOk')) + '</button>' : '') + '</div>';
+  }
+  function vraagHtml() {
+    var keuze = function (actie, kop, uit, extra) {
+      return '<button type="button" class="yg-rp-keuze" data-actie="' + actie + '"><strong>' + esc(t(kop)) + (extra ? ' <em>' + esc(t(extra)) + '</em>' : '') + '</strong><span>' + esc(t(uit)) + '</span></button>';
+    };
+    return '<div class="yg-rp-vraag" id="yg-rp-vraag" role="group" tabindex="-1" aria-labelledby="yg-rp-vraag-kop"><h2 id="yg-rp-vraag-kop">' + esc(t('rp.askT')) + '</h2>' +
+      keuze('slimTijd', 'rp.askTime', 'rp.askTimeTxt', 'rp.askRec') + keuze('slimKort', 'rp.askShort', 'rp.askShortTxt') +
+      (actief.start ? '' : '<p class="yg-meta">' + esc(t('rp.askStart')) + '</p>') + '</div>';
+  }
+  function winstTekst() {
+    var p = terug && terug.was && planning();
+    if (!p) return '';
+    return ' ' + t('rp.gain', { a: duurTekst(terug.was), b: duurTekst(p.reistijd) });
+  }
+
   function tekenPagina() {
     var n = stops.length;
     var html = '<div class="yg-rp-kop"><div class="yg-rp-kop__titel"><h1 id="yg-route-kop" tabindex="-1">' + esc(naamVan(actief)) + '</h1>' +
       (n ? '<span class="yg-rp-badge">' + esc(t('rt.stopsN', { n: n })) + '</span>' : '') + '</div>' +
       '<button type="button" class="yg-btn yg-btn--ghost yg-rp-mijn" data-actie="mijn">' + esc(t('rt.myRoutes')) + (routes.length > 1 ? ' (' + routes.length + ')' : '') + '</button></div>';
-    if (n > 2) html += '<div class="yg-rp-kop__rij"><p class="yg-meta">' + esc(t('rp.dragHint')) + '</p>' +
-      ordenKnop('yg-btn yg-rp-slim', ICOON.slim, t('rp.optimize')) + '</div>';
+    if (terug) html += '<p class="yg-rt-terug" role="status">' + '<span>' + esc(terug.tekst + winstTekst()) + '</span>' + (terug.zelfde ? '' : ' <button type="button" class="yg-btn yg-btn--outline" data-actie="ongedaan">' + esc(t('rt.undo')) + '</button>') + '</p>';
+    html += uitlegHtml();
+    if (n > 2) html += '<div class="yg-rp-kop__rij"><p class="yg-meta">' + esc(t('rp.optHint', { n: n })) + '</p>' +
+      ordenKnop('yg-btn yg-rp-slim', ICOON.slim, t('rp.optimize')).replace('<button ', '<button aria-expanded="' + vraag + '" ') + '</div>' + (vraag && !ordenen ? vraagHtml() : '');
     else if (n > 1) html += '<p class="yg-meta yg-rp-kop__rij">' + esc(t('rp.dragHint')) + '</p>';
     if (grens && n < GRATIS) grens = false;
     if (grens) html += '<div class="yg-rt-grens" role="status"><p>' + esc(t('rt.limit')) + '</p><div class="yg-rt-grens__btns">' +
       '<a class="yg-btn yg-btn--primary" href="/app#route">' + esc(t('rt.limitBtn')) + '</a>' +
       '<button type="button" class="yg-btn yg-btn--ghost" data-actie="grensNee">' + esc(t('rt.limitLater')) + '</button></div></div>';
-    if (terug) html += '<p class="yg-rt-terug" role="status">' + esc(terug.tekst) + ' <button type="button" class="yg-btn yg-btn--outline" data-actie="ongedaan">' + esc(t('rt.undo')) + '</button></p>';
     if (!n) {
       zetHtml(paneel, html + '<div class="yg-rp-leeg"><img src="/site/img/cedrik-kaart.png" alt="" width="150" height="150">' +
         '<h2>' + esc(t('rp.emptyTitle')) + '</h2><p>' + esc(t('rp.emptyTxt')) + '</p>' +
@@ -1203,7 +1250,7 @@
       '</dl></div>';
     // Cedrik met een tip: wat nu het meeste helpt.
     var tipKop, tipTekst, tipKnop = '';
-    if (geslimd) { tipKop = t('rp.tipSmartT'); tipTekst = plan ? t('rp.tipSmartDone', { t: minNaarTijd(plan.klaar) }) : t('rp.tipSmart'); }
+    if (geslimd) { tipKop = t('rp.tipSmartT'); tipTekst = geslimd === 'kort' ? (plan ? t('rp.tipDone', { t: minNaarTijd(plan.klaar) }) : t('rp.doneShort')) : plan ? t('rp.tipSmartDone', { t: minNaarTijd(plan.klaar) }) : t('rp.tipSmart'); }
     else if (n > 2) { tipKop = t('rp.tipTryT'); tipTekst = t('rp.tipTry'); tipKnop = '<button type="button" class="yg-rp-tip__knop" data-actie="kortste" aria-label="' + esc(t('rp.optimize')) + '">›</button>'; }
     else if (plan) { tipKop = t('rp.tipDoneT'); tipTekst = t('rp.tipDone', { t: minNaarTijd(plan.klaar) }); }
     else { tipKop = t('rp.tipAddT'); tipTekst = t('rp.tipAdd'); }

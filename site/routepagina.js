@@ -26,7 +26,7 @@
     if (!altijd && nu === sleutel) return;
     sleutel = nu;
     if (stops.length) {
-      map.fitBounds(L.latLngBounds(stops.map(function (s) { return [s.lat, s.lng]; })), { padding: [56, 56], maxZoom: 14 });
+      map.fitBounds(L.latLngBounds(stops.map(function (s) { return [s.lat, s.lng]; })), { padding: map.getSize().y < 260 ? [26, 26] : [56, 56], maxZoom: 14 });
       return;
     }
     var plek = K.bewaardePlek && K.bewaardePlek();

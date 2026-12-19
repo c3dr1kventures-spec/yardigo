@@ -47,11 +47,36 @@
 .yg-rp-kop h1:focus { outline: none; }
 .yg-rp-badge { flex: none; padding: 3px 10px; border-radius: 999px; background: #FDE9DB; color: var(--yg-terra-dark); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .yg-rp-mijn { flex: none; min-height: 40px; padding: 6px 10px; font-size: 14px; }
-.yg-rp-kop__rij { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: -6px 0 0; }
+.yg-rp-kop__rij { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
 .yg-rp-kop__rij .yg-meta { margin: 0; font-size: 13px; }
 .yg-rp-slim { min-height: 40px; padding: 8px 14px; border-radius: 999px; background: var(--yg-land); color: var(--yg-forest-dark); border-color: transparent; font-size: 14px; }
 .yg-rp-slim:hover { background: #DDE8D8; }
 .yg-rp-slim:disabled { opacity: .7; cursor: progress; }
+
+/* ── Uitleg en de vraag bij Optimaliseer route ───────────────────────── */
+.yg-rp-hoe { border: 1px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
+.yg-rp-hoe__knop { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; background: none; font: 600 15px/1.3 var(--yg-font); color: var(--yg-forest-dark); text-align: left; cursor: pointer; }
+.yg-rp-hoe__knop span { font-size: 20px; line-height: 1; }
+.yg-rp-hoe ol { margin: 0; padding: 2px 14px 4px 34px; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; }
+.yg-rp-hoe li::marker { font-weight: 700; color: var(--yg-forest-dark); }
+.yg-rp-hoe > .yg-btn { margin: 8px 14px 14px; }
+.yg-rp-vraag { display: grid; gap: 8px; padding: 14px; border-radius: var(--yg-radius-m); background: var(--yg-land); }
+.yg-rp-vraag:focus { outline: none; }
+.yg-rp-vraag h2 { margin: 0 0 2px; font-size: 17px; }
+.yg-rp-vraag .yg-meta { margin: 2px 0 0; font-size: 14px; }
+.yg-rp-keuze { display: grid; gap: 3px; padding: 12px 14px; border: 1.5px solid var(--yg-line-strong); border-radius: 12px; background: var(--yg-paper); color: var(--yg-ink); font: 400 14px/1.4 var(--yg-font); text-align: left; cursor: pointer; }
+@media (hover: hover) { .yg-rp-keuze:hover { border-color: var(--yg-forest); } }
+.yg-rp-keuze strong { font-size: 16px; }
+.yg-rp-keuze em { margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: var(--yg-land); color: var(--yg-forest-dark); font-style: normal; font-size: 12px; white-space: nowrap; }
+.yg-rp__lijst .yg-rt-terug { flex-wrap: nowrap; background: var(--yg-land); }
+.yg-rp__lijst .yg-rt-terug span { flex: 1; }
+@media (max-width: 599px) {
+  .yg-rp-slim, .yg-rp-slim:hover { width: 100%; min-height: 48px; background: var(--yg-forest); color: #FFFFFF; font-size: 16px; }
+  .yg-rp__lijst .yg-rt-terug { flex-wrap: wrap; }
+  .yg-rp__lijst .yg-rt-terug span { flex: 1 1 100%; }
+}
+/* Telefoon: twee vingers zoomen al; met vier knoppen liepen ze over de lijst heen. */
+@media (max-width: 599px) { .yg-rp__kaart #rp-in, .yg-rp__kaart #rp-uit { display: none; } }
 
 /* ── Stopkaarten ─────────────────────────────────────────────────────── */
 .yg-rp-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
