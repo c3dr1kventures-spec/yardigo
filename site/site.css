@@ -1049,3 +1049,6 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-org .yg-shp__agenda li.is-af a > span:last-child > strong { text-decoration: line-through; }
 .yg-org__af { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #FBEEEE; color: #7A2222; }
 #acc-claim, #markten { scroll-margin-top: 84px; }
+/* Rondleiding routeplanner: tip boven de knop "Jouw route" op de kaart */
+.yg-routebalk__coach { position: absolute; right: 0; bottom: calc(100% + 10px); width: max-content; max-width: min(240px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 12px; background: var(--yg-amber); color: var(--yg-ink); font: 600 14px/1.35 var(--yg-font); text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(30, 41, 34, .2); }
+.yg-routebalk__coach::after { content: ''; position: absolute; right: 26px; top: 100%; border: 7px solid transparent; border-top-color: var(--yg-amber); }
