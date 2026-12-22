@@ -189,8 +189,7 @@
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
       if (!o) return;
       if (o.organisator) {
-        $('org-door-link').textContent = o.organisator.naam;
-        $('org-door-link').href = '/organisator/' + encodeURIComponent(o.organisator.slug);
+        $('org-door').insertAdjacentHTML('beforeend', K.bordje(o.organisator));
         $('org-door').hidden = false;
       }
       var blok = $('org-claim'), knop = $('org-claim-knop'), tekst = $('org-claim-tekst');

@@ -152,6 +152,33 @@
       });
   }
 
+  // Het houten bordje van een organisator (Christian, 22 dec 2026): op de pagina
+  // van de markt en in het kaartje op de kaart. Alleen goedgekeurde organisatoren
+  // die hun markten zelf beheren; de lijst komt uit get_organisator_bordjes.
+  function bordje(o, klein) {
+    var letters = o.naam.split(/\s+/).filter(function (w) { return /^[a-zà-ž0-9]/i.test(w); }).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+    return '<a class="yg-bordje' + (klein ? ' yg-bordje--klein' : '') + '" href="/organisator/' + encodeURIComponent(o.slug) + '">' +
+      (o.logo_url ? '<img src="' + esc(o.logo_url) + '" alt="" loading="lazy">' : '<span class="yg-bordje__logo" aria-hidden="true">' + esc(letters) + '</span>') +
+      '<span><strong>' + esc(o.naam) + '</strong>' + (klein ? '' : '<small>' + esc(YG.t('org.all')) + '</small>') + '</span></a>';
+  }
+  var BORD_CACHE = 'yg-site-bordjes-1', BORDJES = null;
+  function bordjes() {
+    if (!BORDJES) {
+      var c = opslag(function () { return JSON.parse(sessionStorage.getItem(BORD_CACHE)); });
+      BORDJES = c && c.t > Date.now() - 10 * 60 * 1000 && c.d ? Promise.resolve(c.d)
+        : fetch(SUPABASE_URL + '/rest/v1/rpc/get_organisator_bordjes', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+          body: '{}'
+        }).then(function (r) { if (!r.ok) throw new Error('bordjes ' + r.status); return r.json(); }).then(function (rows) {
+          var m = {}; rows.forEach(function (x) { m[x.listing_id] = { slug: x.slug, naam: x.naam, logo_url: x.logo_url }; });
+          opslag(function () { sessionStorage.setItem(BORD_CACHE, JSON.stringify({ t: Date.now(), d: m })); });
+          return m;
+        }).catch(function () { return {}; });
+    }
+    return BORDJES;
+  }
+
   // Goedgekeurde aanmeldingen via /plek-aanmelden (plek-meldingen.sql): eigen
   // data, geen OpenStreetMap. Eén kleine aanroep voor alle lagen, 10 min bewaard.
   var MELD_CACHE = 'yg-site-meldingen-1', MELDINGEN = null;
@@ -894,7 +921,7 @@
     document.addEventListener('keydown', verberg);
   })();
 
-  window.YGKaart = { haalLijst: haalLijst, haalPas: haalPas,
+  window.YGKaart = { bordje: bordje, bordjes: bordjes, haalLijst: haalLijst, haalPas: haalPas,
     laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,

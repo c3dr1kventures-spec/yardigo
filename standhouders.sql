@@ -296,3 +296,75 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.get_standhouders_lijst() from public;
 grant execute on function public.get_standhouders_lijst() to anon, authenticated;
+
+-- 22 dec 2026: eigen stijl per kraam (thema, kleur, achtergrond, letters, volgorde).
+-- Alleen vaste keuzes uit een lijst; geen eigen code. Een eigen achtergrondfoto
+-- moet in de eigen map staan. null = de gewone YardiGo-pagina.
+-- Terugdraaien: get_standhouder_publiek zonder 'stijl' terugzetten; de kolom kan blijven staan.
+alter table public.standhouders add column if not exists stijl jsonb;
+
+create or replace function public.standhouder_stijl_opslaan(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  s standhouders;
+  v_foto text := nullif(p->>'achtergrond_url', '');
+  v_stijl jsonb;
+  nieuwe_foto boolean;
+begin
+  if uid is null then raise exception 'login vereist' using errcode = '42501'; end if;
+  select * into s from standhouders where user_id = uid for update;
+  if not found then raise exception 'maak eerst je kraam aan'; end if;
+  if s.status = 'geblokkeerd' then raise exception 'dit profiel is geblokkeerd'; end if;
+
+  -- Leeg = terug naar de gewone pagina.
+  if p is null or jsonb_typeof(p) <> 'object' or p = '{}'::jsonb then
+    update standhouders set stijl = null, updated_at = now() where id = s.id;
+    return null;
+  end if;
+
+  if coalesce(p->>'thema', '')    not in ('yardigo','markt','snoep','ambacht','tuin','retro','avond','kerst') then raise exception 'ongeldige stijl'; end if;
+  if coalesce(p->>'kleur', '')    not in ('groen','rood','roze','oranje','goud','blauw','paars','bruin') then raise exception 'ongeldige kleur'; end if;
+  if coalesce(p->>'patroon', '')  not in ('effen','strepen','stippen','ruitjes','hout','blaadjes','golven','lampjes','sneeuw','foto') then raise exception 'ongeldige achtergrond'; end if;
+  if coalesce(p->>'letter', '')   not in ('gewoon','rond','sierlijk','stoer') then raise exception 'ongeldig lettertype'; end if;
+  if coalesce(p->>'volgorde', '') not in ('agenda','fotos') then raise exception 'ongeldige volgorde'; end if;
+  if v_foto is not null and (length(v_foto) > 300 or v_foto !~ ('^https://fwehqudhwzcnkcuypuqw\.supabase\.co/storage/v1/object/public/listings/' || uid::text || '/standhouder/[A-Za-z0-9-]+\.jpg$')) then
+    raise exception 'ongeldige achtergrondfoto';
+  end if;
+  if p->>'patroon' = 'foto' and v_foto is null then raise exception 'kies eerst een achtergrondfoto'; end if;
+  if p->>'patroon' <> 'foto' then v_foto := null; end if;
+
+  v_stijl := jsonb_build_object('thema', p->>'thema', 'kleur', p->>'kleur', 'patroon', p->>'patroon',
+    'letter', p->>'letter', 'volgorde', p->>'volgorde', 'achtergrond_url', v_foto);
+  nieuwe_foto := v_foto is not null and v_foto is distinct from (s.stijl->>'achtergrond_url');
+  -- Elke nieuwe foto gaat langs Christian (Telegram); daarom niet vaker dan eens per halve minuut.
+  if nieuwe_foto and s.gemeld_at > now() - interval '30 seconds' then raise exception 'wacht even en probeer het dan opnieuw'; end if;
+
+  update standhouders set stijl = v_stijl, updated_at = now(),
+    gemeld_at = case when nieuwe_foto then now() else gemeld_at end where id = s.id;
+  if nieuwe_foto then perform sh_meld_bot('standhouder', jsonb_build_object('id', s.id, 'wat', 'gewijzigd')); end if;
+  return v_stijl;
+end $$;
+revoke all on function public.standhouder_stijl_opslaan(jsonb) from public, anon;
+grant execute on function public.standhouder_stijl_opslaan(jsonb) to authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_standhouder_publiek(p_slug text)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select jsonb_build_object(
+    'naam', s.naam, 'slug', s.slug, 'soorten', s.soorten, 'omschrijving', s.omschrijving, 'logo_url', s.logo_url, 'cover_url', s.cover_url, 'fotos', s.fotos, 'stijl', s.stijl,
+    'kenmerken', s.kenmerken, 'betalen', s.betalen, 'plaats', s.plaats, 'provincies', s.provincies,
+    'website', s.website, 'instagram', s.instagram, 'facebook', s.facebook, 'tiktok', s.tiktok,
+    'publiek_email', s.publiek_email, 'publiek_telefoon', s.publiek_telefoon, 'sinds', coalesce(s.goedgekeurd_at, s.created_at),
+    'geweest', (select count(*) from standhouder_deelnames d join listings l on l.id = d.listing_id
+                where d.standhouder_id = s.id and d.status = 'gemeld' and coalesce(l.date_end, l.date_start) < current_date),
+    'komend', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'titel', l.title, 'plaats', l.city, 'date_start', l.date_start,
+                'date_end', l.date_end, 'time_start', l.time_start, 'time_end', l.time_end, 'dagen', d.dagen, 'short_code', l.short_code) order by l.date_start)
+              from standhouder_deelnames d join listings l on l.id = d.listing_id
+              where d.standhouder_id = s.id and d.status = 'gemeld' and l.status = 'active' and coalesce(l.date_end, l.date_start) >= current_date), '[]'::jsonb))
+  from standhouders s where s.slug = p_slug and s.status = 'actief'
+$function$
+;

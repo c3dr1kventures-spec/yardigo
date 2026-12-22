@@ -291,3 +291,17 @@ grant execute on function public.markt_organisator_info(uuid), public.get_organi
 grant execute on function public.markt_claimen(uuid, text, text, text, text), public.mijn_organisaties(),
   public.organisator_opslaan(bigint, jsonb), public.markt_status_zet(uuid, boolean), public.decide_listing_claim(bigint, text, text) to authenticated;
 grant execute on function public.claim_toekennen(bigint, uuid) to service_role;
+
+-- 22 dec 2026: het organisatorbordje in het kaartje op de kaart. Eén lichte lijst
+-- (alleen komende markten van een goedgekeurde, beheerde organisator), 10 min bewaard in de browser.
+create or replace function public.get_organisator_bordjes()
+returns table (listing_id uuid, slug text, naam text, logo_url text)
+language sql stable security definer set search_path = public as $$
+  select l.id, o.slug, o.naam, o.logo_url
+  from organisatoren o join listings l on l.organisator_id = o.id
+  where o.status = 'actief' and l.status in ('active', 'cancelled') and coalesce(l.date_end, l.date_start) >= current_date
+    and exists (select 1 from organisator_beheerders b where b.organisator_id = o.id)
+  limit 2000
+$$;
+revoke all on function public.get_organisator_bordjes() from public;
+grant execute on function public.get_organisator_bordjes() to anon, authenticated;

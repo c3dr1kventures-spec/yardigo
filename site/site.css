@@ -130,6 +130,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-btn.yg-naarkaart { display: none; }
 @media (max-width: 959px) { .yg-btn.yg-naarkaart { display: inline-flex; } }
 @media (max-width: 359px) { .yg-btn.yg-naarkaart { padding: 10px 8px; gap: 5px; font-size: 13px; } }
+@media (max-width: 359px) { .yg-header__bar { gap: 8px; } .yg-header__end { gap: 8px; } .yg-header__end .yg-btn { padding: 10px 8px; font-size: 13px; } .yg-header .yg-logo { font-size: 18px; } }
 @media (max-width: 1359px) { .yg-btn.yg-naarkaart--breed { display: inline-flex; } }
 @media (min-width: 1360px) {
   .yg-header > .yg-header__bar { max-width: 1400px; }
@@ -897,6 +898,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-vol { width: 100%; }
 .ygf-klein { font-size: 13px; color: var(--yg-muted); }
 .yg-btn.ygf-klein { font-size: 14px; color: inherit; min-height: 40px; padding: 8px 14px; }
+.yg-btn--primary.ygf-klein { color: #FFFFFF; }
 .ygf-link { background: none; border: 0; padding: 8px 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--yg-forest); text-decoration: underline; cursor: pointer; }
 .ygf-melding { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin: 0 0 16px; }
 .ygf-melding a { color: inherit; }
@@ -1014,8 +1016,21 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-orgclaim p { display: grid; gap: 4px; }
 .yg-orgclaim strong { font-size: 16px; color: var(--yg-ink); }
 .yg-orgclaim span { color: var(--yg-muted); }
-.yg-det__org { margin: 0; font-size: 14px; color: var(--yg-muted); }
-.yg-det__org a { color: var(--yg-forest); font-weight: 600; }
+.yg-det__org { margin: 12px 0 4px; }
+/* Het houten bordje van een organisator, naar het bordje in ons logo (K.bordje). */
+.yg-bordje { position: relative; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin-bottom: 12px; padding: 7px 14px 7px 8px; border: 2px solid var(--yg-wood); border-radius: 8px; background: var(--yg-wood-tint); color: var(--yg-wood-text); font-size: 16px; line-height: 1.25; text-decoration: none; }
+.yg-bordje::before, .yg-bordje::after { content: ""; position: absolute; top: 100%; width: 5px; height: 12px; border-radius: 0 0 2px 2px; background: var(--yg-wood); }
+.yg-bordje::before { left: 22px; }
+.yg-bordje::after { right: 22px; }
+.yg-bordje img, .yg-bordje__logo { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #FFFFFF; }
+.yg-bordje__logo { display: grid; place-items: center; background: var(--yg-wood); color: #FFFFFF; font-size: 13px; font-weight: 700; }
+.yg-bordje > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.yg-bordje strong { display: block; font-weight: 700; }
+.yg-bordje small { display: block; font-size: 13px; text-decoration: underline; }
+.yg-bordje:hover { background: #EADAC0; }
+.yg-bordje--klein { gap: 7px; padding: 4px 11px 4px 5px; font-size: 13px; }
+.yg-popup a.yg-bordje, .yg-popup a.yg-bordje:hover { color: var(--yg-wood-text); }
+.yg-bordje--klein img, .yg-bordje--klein .yg-bordje__logo { width: 24px; height: 24px; font-size: 10px; }
 
 /* /account: organisator (organisatoren.sql) */
 .acc-claim__markt { margin: 0 0 14px; font-weight: 600; }

@@ -14,8 +14,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
 <link rel="stylesheet" href="/site/site.css">
+<link rel="stylesheet" href="/site/kraamstijl.css">
 <script src="/site/site.js" defer></script>
 <script src="/site/kaart.js" defer></script>
+<script src="/site/kraamstijl.js" defer></script>
 <script src="/site/standhouder.js" defer></script>
 </head>
 <body>
@@ -56,6 +58,7 @@
   </div>
 </header>
 
+<div class="yg-kst" id="sp-stijl">
 <main class="yg-shp" id="inhoud-start">
   <p class="yg-meta" id="sp-laden" role="status" data-i18n="sh.loading">Kraam laden…</p>
   <div id="sp-inhoud" hidden>
@@ -72,11 +75,12 @@
     <div class="yg-chips" id="sp-kenmerken" hidden></div>
     <p class="yg-meta" id="sp-feiten"></p>
 
-    <section aria-labelledby="sp-agenda-kop">
+    <div class="yg-shp__blokken">
+    <section data-blok="agenda" aria-labelledby="sp-agenda-kop">
       <h2 id="sp-agenda-kop">Hier sta ik binnenkort</h2>
       <ul class="yg-shp__agenda" id="sp-agenda"></ul>
     </section>
-    <section id="sp-aanbod" hidden aria-labelledby="sp-aanbod-kop">
+    <section id="sp-aanbod" data-blok="fotos" hidden aria-labelledby="sp-aanbod-kop">
       <h2 id="sp-aanbod-kop">Aanbod</h2>
       <div class="yg-shp__fotos" id="sp-fotos"></div>
     </section>
@@ -84,6 +88,7 @@
       <h2 id="sp-contact-kop">Contact</h2>
       <div class="yg-shp__links" id="sp-links"></div>
     </section>
+    </div>
     <p class="yg-meta" id="sp-info" hidden style="margin-top:20px"></p>
 
     <aside class="yg-post yg-shp__cta">
@@ -92,6 +97,7 @@
     </aside>
   </div>
 </main>
+</div>
 
 <footer class="yg-footer">
   <div class="yg-wrap">

@@ -21,6 +21,7 @@
       var can = document.querySelector('link[rel=canonical]');
       if (can) can.href = 'https://www.yardigo.nl/standhouder/' + s.slug;
 
+      if (window.YGKraamStijl) YGKraamStijl.zet($('sp-stijl'), s.stijl);
       $('sp-logo').src = s.logo_url; $('sp-logo').alt = s.naam;
       if (s.cover_url) { $('sp-cover-img').src = s.cover_url; $('sp-cover').hidden = false; document.querySelector('.yg-shp').classList.add('heeft-cover'); }
       $('sp-naam').textContent = s.naam;

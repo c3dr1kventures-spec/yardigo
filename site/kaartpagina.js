@@ -115,7 +115,14 @@
       alles.filter(function (x) { return x.id === id; })[0] || null;
   }
 
+  // De bordjes komen pas bij het eerste kaartje van een markt binnen; het
+  // kaartje gaat meteen open en krijgt het bordje erbij zodra de lijst er is.
+  var bordjes = null;
   function open(v, centreer) {
+    if (!bordjes && v.soort !== 'oprit') K.bordjes().then(function (m) {
+      bordjes = m;
+      if (m[v.id] && state.gekozen === v.id && popup && popup.isOpen()) open(v, false);
+    });
     state.gekozen = v.id;
     kaart.kies(v.id);
     var dagen = v.dagen.map(K.dagLang).join(' ' + YG.t('time.and') + ' ');
@@ -127,6 +134,7 @@
     var foto = v.foto ? '<button type="button" class="yg-popup__foto" aria-label="' + K.esc(YG.t('img.enlarge')) + '"><img style="height:' + fotoH + 'px" src="' + K.esc(v.foto) + '" alt="' + K.esc(YG.t('home.poster', { t: v.titel })) + '"></button>' : '';
     var html = '<div data-mo="' + K.esc(v.id) + '">' + foto + '<h3>' + K.esc(v.titel) + '</h3><p>' + K.esc(dagen) + (v.begin ? ', ' + K.esc(K.tijden(v)) : '') + '<br>' + K.esc(v.plaats) +
       (v.benadering ? '<br>' + K.esc(YG.t('map.approx')) : '') + '</p>' +
+      (v.soort !== 'oprit' && bordjes && bordjes[v.id] ? K.bordje(bordjes[v.id], true) : '') +
       '<div class="yg-btns"><a class="yg-btn yg-btn--primary" href="' + K.link(v) + '">' + K.esc(YG.t('map.view')) + '</a>' + K.routeKnop(K.stopVan(v)) +
       deelKnop() + '</div></div>';
     // Eerst centreren, dan openen: het popupje schuift de kaart daarna zelf bij.
