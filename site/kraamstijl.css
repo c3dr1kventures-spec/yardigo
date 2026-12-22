@@ -78,3 +78,29 @@
 .ygk-rand [data-r="gestikt"] i { border-style: dashed; }
 .ygk-rand [data-r="dubbel"] i { border: 5px double var(--yg-muted); border-radius: 3px; }
 .ygk-rand [data-r="luifel"] i { border-top: 11px solid var(--yg-forest); border-radius: 4px 4px 9px 9px; }
+
+/* Personaliseren op één scherm: voorbeeld, zes stijlen, de rest per regel, bewaarbalk als er iets veranderd is. */
+.ygk-stijlen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ygk-stijlen .ygk-keuze b { height: 48px; font-size: 17px; }
+.ygk-stijlen .ygk-keuze > span { height: 100%; box-sizing: border-box; }
+.ygk-stijlen .ygk-keuze em { display: grid; place-items: center; min-height: 34px; font-size: 13px; line-height: 1.2; padding: 5px 2px; overflow-wrap: anywhere; }
+.ygk-stijlen .ygk-keuze input:checked + span em::before { content: "✓"; position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--yg-forest); color: #FFFFFF; font-size: 14px; }
+#k-stijl legend { margin-bottom: 10px; }
+@media (max-width: 359px) { .ygk-stijlen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ygk-rijen { margin: 0 0 14px; border-top: 1px solid var(--yg-line); }
+.ygk-rij { border-bottom: 1px solid var(--yg-line); }
+.ygk-rij summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-weight: 600; cursor: pointer; list-style: none; }
+.ygk-rij summary::-webkit-details-marker { display: none; }
+.ygk-rij summary em { display: flex; align-items: center; gap: 10px; font-style: normal; font-weight: 500; color: var(--yg-muted); }
+.ygk-rij summary em::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.ygk-rij[open] summary em::after { transform: translateY(2px) rotate(-135deg); }
+.ygk-rij > div { padding: 4px 0 18px; }
+.ygk-rij .ygf-klein { margin: 10px 0 0; }
+.ygk-bewaar { position: sticky; bottom: 12px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px -8px 0; padding: 8px 8px 8px 16px; border-radius: 16px; background: var(--yg-ink); color: #FFFFFF; box-shadow: var(--yg-shadow-float); }
+.ygk-bewaar[hidden] { display: none; }
+.ygk-bewaar p { margin: 0; font-size: 15px; font-weight: 600; }
+@media (max-width: 599px) {
+  .ygk-vb__scroll { max-height: 30vh; }
+  .ygk-vb .yg-kst { zoom: .6; }
+  .ygk-vb .yg-shp__cover, .ygk-vb .yg-shp__cover img { height: 110px; aspect-ratio: auto; object-fit: cover; }
+}

@@ -1176,7 +1176,13 @@
     }) : '';
   }
   // De knop van de stap die je bekijkt licht op.
-  function coachLicht(c) { for (var i = 1; i < 5; i++) document.body.classList.toggle('yg-coach-' + i, i === c); }
+  function coachLicht(c) {
+    var b = document.body.classList, was = b.contains('yg-coach');
+    for (var i = 1; i < 5; i++) b.toggle('yg-coach-' + i, i === c);
+    // Op de telefoon maakt de kaart plaats voor de uitleg; daarna meet hij zich opnieuw.
+    b.toggle('yg-coach', !!c);
+    if (was !== !!c) setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+  }
   function coachStart(c) {
     var el = paneel.querySelector('#yg-rp-coach');
     if (!el || el._stap === c) return;

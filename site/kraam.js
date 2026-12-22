@@ -159,13 +159,14 @@
     var past = [];
     (mijn.soorten || []).forEach(function (s) { (X.PAST[s] || []).forEach(function (t) { if (past.indexOf(t) < 0) past.push(t); }); });
     var rest = k(X.THEMAS).filter(function (t) { return past.indexOf(t) < 0; });
-    function themas(l) { return '<div class="ygk-keuzes">' + l.map(function (t) { return keuze('thema', t, X.THEMAS[t][0], ' data-t="' + t + '"><i>Aa</i>'); }).join('') + '</div>'; }
-    $('s-thema').innerHTML = past.length ? '<p class="ygk-kopje">Past bij wat je verkoopt</p>' + themas(past) + '<p class="ygk-kopje">Alle andere stijlen</p>' + themas(rest) : themas(rest);
+    // Zes stijlen om mee te beginnen; wat bij de kraam past staat vooraan.
+    $('s-thema').className = 'ygk-keuzes ygk-stijlen';
+    $('s-thema').innerHTML = past.concat(rest).map(function (t) { return keuze('thema', t, X.THEMAS[t][0], ' data-t="' + t + '"><i>Aa</i>'); }).join('');
     $('s-kleur').innerHTML = k(X.KLEUREN).map(function (c) { return keuze('kleur', c, X.KLEUREN[c][0], ' data-c="' + c + '">'); }).join('');
     $('s-patroon').innerHTML = k(X.PATRONEN).map(function (p) { return keuze('patroon', p, X.PATRONEN[p], ' data-p="' + p + '">'); }).join('') + keuze('patroon', 'foto', 'Eigen foto', ' id="s-foto-vb">+', ' ygk-keuze--foto');
     $('s-letter').innerHTML = k(X.LETTERS).map(function (l) { return keuze('letter', l, X.LETTERS[l][0], ' data-l="' + l + '">Aa'); }).join('');
     $('s-rand').innerHTML = k(X.RANDEN).map(function (r) { return keuze('rand', r, X.RANDEN[r], ' data-r="' + r + '"><i></i>'); }).join('');
-    inklappen('s-patroon', 9, 'Meer achtergronden'); inklappen('s-letter', 6, 'Meer letters');
+    inklappen('s-thema', 6, 'Alle ' + k(X.THEMAS).length + ' stijlen'); inklappen('s-patroon', 9, 'Meer achtergronden'); inklappen('s-letter', 6, 'Meer letters');
     $('s-volgorde').innerHTML = [['agenda', 'Waar ik sta'], ['fotos', 'Mijn foto\'s']].map(function (v) { return '<label class="ygf-chip"><input type="radio" name="s-volgorde" value="' + v[0] + '"><span>' + esc(v[1]) + '</span></label>'; }).join('');
     // Kleurstalen via het element zelf: geen style-tekst in de html.
     $('s-thema').querySelectorAll('[data-t]').forEach(function (b) {
@@ -219,7 +220,9 @@
   function vinkStijl() {
     var g = gekozenStijl();
     ['thema', 'kleur', 'patroon', 'letter', 'rand', 'volgorde'].forEach(function (n) { document.querySelectorAll('input[name="s-' + n + '"]').forEach(function (x) { x.checked = x.value === (g[n] || 'gewoon'); }); });
-    ['s-patroon', 's-letter'].forEach(function (id) { toonKeuzes($(id)); });
+    ['s-thema', 's-patroon', 's-letter'].forEach(function (id) { toonKeuzes($(id)); });
+    // Achter elke regel staat wat er nu gekozen is.
+    ['s-kleur', 's-patroon', 's-letter', 's-rand', 's-volgorde'].forEach(function (id) { var x = $(id).querySelector('input:checked'); $(id + '-nu').textContent = x ? x.parentNode.textContent.replace(/^(Aa|\+)/, '') : ''; });
   }
   function tekenStijl() {
     var g = gekozenStijl(), X = S();
@@ -237,6 +240,9 @@
       ((mijn.fotos || []).length ? '<section data-blok="fotos"><h2 role="presentation">Aanbod</h2><div class="yg-shp__fotos">' + mijn.fotos.slice(0, 4).map(function (f) { return '<img src="' + esc(f) + '" alt="">'; }).join('') + '</div></section>' : '') + '</div></div>';
     if (window.YGSpeldje) YGSpeldje.zet($('k-vb-speld'), mijn.speldje);
     X.zet(vb, stijl);
+    // De bewaarbalk komt pas als er iets veranderd is.
+    var oud = mijn.stijl || X.vanThema('yardigo'), anders = !!stijlFoto || ['thema', 'kleur', 'patroon', 'letter', 'rand', 'volgorde'].some(function (n) { return (g[n] || 'gewoon') !== (oud[n] || 'gewoon'); });
+    $('s-balk').hidden = !anders; $('s-stand').textContent = anders ? 'Nog niet opgeslagen' : '';
   }
   function bewaarStijl(g) {
     var knop = $('s-opslaan'); knop.disabled = true; knop.setAttribute('aria-busy', 'true'); melding('', '', 's-melding');
@@ -253,7 +259,7 @@
   var STAPPEN = [
     ['Maak je kraam aan', ['Vul de naam van je kraam in en tik aan wat je verkoopt.', 'Zet er een profielfoto bij. Een foto van je kraam is genoeg.', 'Tik onderaan op <strong>Kraam aanmelden</strong>. We kijken hem na, meestal binnen een dag.'], 'Ga naar het formulier', 'k-form-wrap'],
     ['Laat zien waar je staat', ['Typ bij <strong>Markt toevoegen</strong> de naam van een markt of plaats.', 'Tik achter de goede markt op <strong>Ik sta hier</strong>.', 'Bezoekers zien je nu op de pagina van die markt en in je eigen agenda.'], 'Zoek een markt', 'k-markten'],
-    ['Personaliseer je pagina', ['Kies een stijl die bij je kraam past.', 'Verander als je wilt de kleur, de achtergrond of de letters. In het voorbeeld zie je meteen hoe het wordt.', 'Tik op <strong>Opslaan</strong>. Bevalt het niet? Je kunt altijd terug naar de gewone pagina.'], 'Kies een stijl', 'k-mooi'],
+    ['Personaliseer je pagina', ['Kies een stijl die bij je kraam past.', 'In het voorbeeld zie je meteen hoe het wordt. Onder <strong>Zelf aanpassen</strong> verander je de kleur of de achtergrond.', 'Tik op <strong>Opslaan</strong>. Bevalt het niet? Je kunt altijd terug naar de gewone pagina.'], 'Kies een stijl', 'k-mooi'],
     ['Deel je pagina', ['Tik op <strong>Bekijk je pagina</strong> en kijk of alles klopt.', 'Tik op <strong>Deel je pagina</strong> en zet hem op Facebook, Instagram of in WhatsApp.', 'Sta je op een nieuwe markt? Voeg hem hier toe, dan klopt je agenda altijd.'], '', '']
   ];
   var COACH = 'yg-kraam-uitleg';
