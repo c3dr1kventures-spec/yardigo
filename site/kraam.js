@@ -139,14 +139,33 @@
   function keuze(groep, waarde, naam, plaatje, extra) {
     return '<label class="ygk-keuze' + (extra || '') + '"><input type="radio" name="s-' + groep + '" value="' + waarde + '"><span><b' + plaatje + '</b><em>' + esc(naam) + '</em></span></label>';
   }
+  // Lange lijst: de eerste n en de gekozen optie tonen, de rest na een tik.
+  function inklappen(id, n, tekst) {
+    var bak = $(id), knop = document.createElement('button');
+    knop.type = 'button'; knop.className = 'ygf-link ygk-meer'; knop.textContent = tekst; knop.setAttribute('aria-expanded', 'false');
+    bak.after(knop);
+    knop.addEventListener('click', function () { var eerste = bak.querySelector('.ygk-keuze[hidden] input'); bak.setAttribute('data-alles', '1'); knop.remove(); toonKeuzes(bak, n); if (eerste) eerste.focus(); });
+    bak.setAttribute('data-n', n);
+  }
+  function toonKeuzes(bak) {
+    var n = +bak.getAttribute('data-n'), alles = bak.hasAttribute('data-alles');
+    bak.querySelectorAll('.ygk-keuze').forEach(function (l, i) { l.hidden = !alles && i >= n && !l.querySelector('input').checked && !l.classList.contains('ygk-keuze--foto'); });
+  }
   function bouwStijl() {
     if (stijlKlaar) return;
     stijlKlaar = true;
     var X = S(), k = Object.keys;
-    $('s-thema').innerHTML = k(X.THEMAS).map(function (t) { return keuze('thema', t, X.THEMAS[t][0], ' data-t="' + t + '"><i>Aa</i>'); }).join('');
+    // Eerst de stijlen die passen bij wat iemand verkoopt, daarna de rest.
+    var past = [];
+    (mijn.soorten || []).forEach(function (s) { (X.PAST[s] || []).forEach(function (t) { if (past.indexOf(t) < 0) past.push(t); }); });
+    var rest = k(X.THEMAS).filter(function (t) { return past.indexOf(t) < 0; });
+    function themas(l) { return '<div class="ygk-keuzes">' + l.map(function (t) { return keuze('thema', t, X.THEMAS[t][0], ' data-t="' + t + '"><i>Aa</i>'); }).join('') + '</div>'; }
+    $('s-thema').innerHTML = past.length ? '<p class="ygk-kopje">Past bij wat je verkoopt</p>' + themas(past) + '<p class="ygk-kopje">Alle andere stijlen</p>' + themas(rest) : themas(rest);
     $('s-kleur').innerHTML = k(X.KLEUREN).map(function (c) { return keuze('kleur', c, X.KLEUREN[c][0], ' data-c="' + c + '">'); }).join('');
     $('s-patroon').innerHTML = k(X.PATRONEN).map(function (p) { return keuze('patroon', p, X.PATRONEN[p], ' data-p="' + p + '">'); }).join('') + keuze('patroon', 'foto', 'Eigen foto', ' id="s-foto-vb">+', ' ygk-keuze--foto');
     $('s-letter').innerHTML = k(X.LETTERS).map(function (l) { return keuze('letter', l, X.LETTERS[l][0], ' data-l="' + l + '">Aa'); }).join('');
+    $('s-rand').innerHTML = k(X.RANDEN).map(function (r) { return keuze('rand', r, X.RANDEN[r], ' data-r="' + r + '"><i></i>'); }).join('');
+    inklappen('s-patroon', 9, 'Meer achtergronden'); inklappen('s-letter', 6, 'Meer letters');
     $('s-volgorde').innerHTML = [['agenda', 'Waar ik sta'], ['fotos', 'Mijn foto\'s']].map(function (v) { return '<label class="ygf-chip"><input type="radio" name="s-volgorde" value="' + v[0] + '"><span>' + esc(v[1]) + '</span></label>'; }).join('');
     // Kleurstalen via het element zelf: geen style-tekst in de html.
     $('s-thema').querySelectorAll('[data-t]').forEach(function (b) {
@@ -180,7 +199,17 @@
   }
   // De lettertypes pas ophalen als iemand dit onderdeel opent.
   function letters() { Object.keys(S().LETTERS).forEach(S().letter); }
+  var icoonKlaar = false;
+  function toonIcoon() {
+    $('k-icoon').hidden = !mijn || mijn.status === 'geblokkeerd' || !window.YGSpeldje;
+    if ($('k-icoon').hidden || icoonKlaar) return;
+    icoonKlaar = true;
+    YGSpeldje.kiezer($('k-speldkeuze'), 'k', mijn.speldje, function (n) {
+      return A.rpc('speldje_zet', { p_soort: 'kraam', p_speldje: n }).then(function () { mijn.speldje = n || null; if (stijlKlaar) tekenStijl(); });
+    });
+  }
   function toonStijl() {
+    toonIcoon();
     $('k-mooi').hidden = !mijn || mijn.status === 'geblokkeerd';
     if (!mijn || !S()) return;
     bouwStijl();
@@ -189,7 +218,8 @@
   }
   function vinkStijl() {
     var g = gekozenStijl();
-    ['thema', 'kleur', 'patroon', 'letter', 'volgorde'].forEach(function (n) { document.querySelectorAll('input[name="s-' + n + '"]').forEach(function (x) { x.checked = x.value === g[n]; }); });
+    ['thema', 'kleur', 'patroon', 'letter', 'rand', 'volgorde'].forEach(function (n) { document.querySelectorAll('input[name="s-' + n + '"]').forEach(function (x) { x.checked = x.value === (g[n] || 'gewoon'); }); });
+    ['s-patroon', 's-letter'].forEach(function (id) { toonKeuzes($(id)); });
   }
   function tekenStijl() {
     var g = gekozenStijl(), X = S();
@@ -201,17 +231,18 @@
     var vb = $('k-vb'), komend = (mijn.markten || []).filter(function (m) { return m.status === 'gemeld' && m.listing_status === 'active' && (m.date_end || m.date_start) >= vandaag; }).slice(0, 3);
     var agenda = komend.length ? komend : [{ titel: 'Voorbeeld: Rommelmarkt', plaats: 'Jouw plaats', date_start: K.plus(vandaag, 7) }];
     vb.innerHTML = '<div class="yg-shp' + (mijn.cover_url ? ' heeft-cover' : '') + '">' + (mijn.cover_url ? '<div class="yg-shp__cover"><img src="' + esc(mijn.cover_url) + '" alt=""></div>' : '') +
-      '<div class="yg-shp__kop"><img class="yg-shp__logo" src="' + esc(mijn.logo_url) + '" alt=""><div><h1 role="presentation">' + esc(mijn.naam) + '</h1><p class="yg-meta">' + esc(mijn.plaats) + '</p></div></div>' +
+      '<div class="yg-shp__kop"><span class="yg-speld" id="k-vb-speld"><img class="yg-shp__logo" src="' + esc(mijn.logo_url) + '" alt=""></span><div><h1 role="presentation">' + esc(mijn.naam) + '</h1><p class="yg-meta">' + esc(mijn.plaats) + '</p></div></div>' +
       '<p class="yg-shp__lede">' + esc(mijn.omschrijving) + '</p><div class="yg-shp__blokken"><section data-blok="agenda"><h2 role="presentation">Hier sta ik binnenkort</h2><ul class="yg-shp__agenda">' +
       agenda.map(function (m) { return '<li><a><span class="yg-shp__datum">' + esc(K.dagKort(m.date_start)) + '<strong>' + Number(m.date_start.slice(8)) + '</strong></span><span><strong>' + esc(m.titel) + '</strong><br><span class="yg-meta">' + esc(m.plaats) + '</span></span></a></li>'; }).join('') + '</ul></section>' +
       ((mijn.fotos || []).length ? '<section data-blok="fotos"><h2 role="presentation">Aanbod</h2><div class="yg-shp__fotos">' + mijn.fotos.slice(0, 4).map(function (f) { return '<img src="' + esc(f) + '" alt="">'; }).join('') + '</div></section>' : '') + '</div></div>';
+    if (window.YGSpeldje) YGSpeldje.zet($('k-vb-speld'), mijn.speldje);
     X.zet(vb, stijl);
   }
   function bewaarStijl(g) {
     var knop = $('s-opslaan'); knop.disabled = true; knop.setAttribute('aria-busy', 'true'); melding('', '', 's-melding');
     var foto = g && g.patroon === 'foto' ? (stijlFoto ? A.upload(stijlFoto, 'standhouder', 1600) : Promise.resolve(g.achtergrond_url)) : Promise.resolve(null);
     foto.then(function (u) {
-      return A.rpc('standhouder_stijl_opslaan', { p: g ? { thema: g.thema, kleur: g.kleur, patroon: g.patroon, letter: g.letter, volgorde: g.volgorde, achtergrond_url: u } : {} });
+      return A.rpc('standhouder_stijl_opslaan', { p: g ? { thema: g.thema, kleur: g.kleur, patroon: g.patroon, letter: g.letter, volgorde: g.volgorde, rand: g.rand || 'gewoon', achtergrond_url: u } : {} });
     }).then(laad).then(function () { melding(g ? 'Opgeslagen. Zo ziet je pagina er nu uit.' : 'Je hebt weer de gewone pagina.', 'ok', 's-melding'); })
       .catch(function (e) { melding(dbFout(e), 'fout', 's-melding'); })
       .then(function () { knop.disabled = false; knop.removeAttribute('aria-busy'); });

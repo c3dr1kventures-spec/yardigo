@@ -152,14 +152,20 @@
       });
   }
 
-  // Het houten bordje van een organisator (Christian, 22 dec 2026): op de pagina
-  // van de markt en in het kaartje op de kaart. Alleen goedgekeurde organisatoren
-  // die hun markten zelf beheren; de lijst komt uit get_organisator_bordjes.
+  // Het houten bordje van een organisator (Christian, 22 dec 2026) op de pagina
+  // van de markt; in het kaartje op de kaart alleen een rustige tekstregel.
+  // Alleen goedgekeurde organisatoren die hun markten zelf beheren.
   function bordje(o, klein) {
+    if (klein) return '<p class="yg-popup__org">' + esc(YG.t('org.by')) + ' <a href="/organisator/' + encodeURIComponent(o.slug) + '">' + esc(o.naam) + '</a></p>';
     var letters = o.naam.split(/\s+/).filter(function (w) { return /^[a-zà-ž0-9]/i.test(w); }).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
-    return '<a class="yg-bordje' + (klein ? ' yg-bordje--klein' : '') + '" href="/organisator/' + encodeURIComponent(o.slug) + '">' +
+    return '<a class="yg-bordje" href="/organisator/' + encodeURIComponent(o.slug) + '">' +
       (o.logo_url ? '<img src="' + esc(o.logo_url) + '" alt="" loading="lazy">' : '<span class="yg-bordje__logo" aria-hidden="true">' + esc(letters) + '</span>') +
-      '<span><strong>' + esc(o.naam) + '</strong>' + (klein ? '' : '<small>' + esc(YG.t('org.all')) + '</small>') + '</span></a>';
+      '<span><strong>' + esc(o.naam) + '</strong>' + '<small>' + esc(YG.t('org.all')) + '</small></span></a>' + naarSite(o);
+  }
+  // Duidelijke link naar de eigen site van de organisator: wij zijn niet de bron.
+  function naarSite(o) {
+    var m = /^https:\/\/([^\/?#]+)/i.exec(o.website || '');
+    return m ? '<a class="yg-naarsite" href="' + esc(o.website) + '" target="_blank" rel="noopener ugc">' + esc(YG.t('org.site', { s: m[1].replace(/^www\./i, '').toLowerCase() })) + ' <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 5h11v11M19 5L5 19"/></svg></a>' : '';
   }
   var BORD_CACHE = 'yg-site-bordjes-1', BORDJES = null;
   function bordjes() {
@@ -921,7 +927,7 @@
     document.addEventListener('keydown', verberg);
   })();
 
-  window.YGKaart = { bordje: bordje, bordjes: bordjes, haalLijst: haalLijst, haalPas: haalPas,
+  window.YGKaart = { bordje: bordje, naarSite: naarSite, bordjes: bordjes, haalLijst: haalLijst, haalPas: haalPas,
     laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,

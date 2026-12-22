@@ -1016,7 +1016,8 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-orgclaim p { display: grid; gap: 4px; }
 .yg-orgclaim strong { font-size: 16px; color: var(--yg-ink); }
 .yg-orgclaim span { color: var(--yg-muted); }
-.yg-det__org { margin: 12px 0 4px; }
+.yg-det__org { display: grid; justify-items: center; gap: 8px; margin: 12px 0 16px; }
+.yg-det__org .yg-bordje { justify-content: center; }
 /* Het houten bordje van een organisator, naar het bordje in ons logo (K.bordje). */
 .yg-bordje { position: relative; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin-bottom: 12px; padding: 7px 14px 7px 8px; border: 2px solid var(--yg-wood); border-radius: 8px; background: var(--yg-wood-tint); color: var(--yg-wood-text); font-size: 16px; line-height: 1.25; text-decoration: none; }
 .yg-bordje::before, .yg-bordje::after { content: ""; position: absolute; top: 100%; width: 5px; height: 12px; border-radius: 0 0 2px 2px; background: var(--yg-wood); }
@@ -1028,9 +1029,24 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-bordje strong { display: block; font-weight: 700; }
 .yg-bordje small { display: block; font-size: 13px; text-decoration: underline; }
 .yg-bordje:hover { background: #EADAC0; }
-.yg-bordje--klein { gap: 7px; padding: 4px 11px 4px 5px; font-size: 13px; }
-.yg-popup a.yg-bordje, .yg-popup a.yg-bordje:hover { color: var(--yg-wood-text); }
-.yg-bordje--klein img, .yg-bordje--klein .yg-bordje__logo { width: 24px; height: 24px; font-size: 10px; }
+/* In het kaartje op de kaart: geen bordje, alleen een rustige regel. */
+.yg-popup p.yg-popup__org { margin: -4px 0 10px; font-size: 13px; color: var(--yg-muted); }
+.yg-popup .yg-popup__org a { color: var(--yg-ink); font-weight: 600; text-decoration: underline; }
+.yg-naarsite { font-size: 14px; text-align: center; color: var(--yg-muted); text-decoration: underline; overflow-wrap: anywhere; }
+.yg-naarsite svg { vertical-align: -1px; }
+
+/* Icoontje bij je profielfoto (site/speldje.js). */
+.yg-speld { position: relative; display: inline-block; flex: none; line-height: 0; }
+.yg-speld__s { position: absolute; right: -6%; bottom: -4%; display: grid; place-items: center; width: 40%; height: 40%; padding: 5%; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 8px rgba(30, 41, 34, .28); }
+.yg-speld__s svg { width: 100%; height: 100%; }
+.yg-speldrij { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.yg-speldkeuze { position: relative; width: 84px; cursor: pointer; }
+.yg-speldkeuze input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.yg-speldkeuze > span { display: grid; justify-items: center; align-content: start; gap: 4px; height: 100%; min-height: 86px; padding: 8px 4px 7px; border: 2px solid var(--yg-line-strong); border-radius: 12px; background: var(--yg-paper); }
+.yg-speldkeuze svg, .yg-speldkeuze i { width: 38px; height: 38px; display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--yg-muted); }
+.yg-speldkeuze em { font-style: normal; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
+.yg-speldkeuze input:checked + span { border-color: var(--yg-forest); box-shadow: 0 0 0 2px var(--yg-forest); }
+.yg-speldkeuze input:focus-visible + span { outline: 3px solid var(--yg-focus); outline-offset: 3px; }
 
 /* /account: organisator (organisatoren.sql) */
 .acc-claim__markt { margin: 0 0 14px; font-weight: 600; }
@@ -1067,3 +1083,5 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 /* Rondleiding routeplanner: tip boven de knop "Jouw route" op de kaart */
 .yg-routebalk__coach { position: absolute; right: 0; bottom: calc(100% + 10px); width: max-content; max-width: min(240px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 12px; background: var(--yg-amber); color: var(--yg-ink); font: 600 14px/1.35 var(--yg-font); text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(30, 41, 34, .2); }
 .yg-routebalk__coach::after { content: ''; position: absolute; right: 26px; top: 100%; border: 7px solid transparent; border-top-color: var(--yg-amber); }
+
+.acc-speld svg { width: 34px; height: 34px; vertical-align: -6px; }

@@ -8,6 +8,7 @@
   "redirects": [
     { "source": "/home", "destination": "/", "permanent": true },
     { "source": "/nieuw", "destination": "/", "permanent": true },
+    { "source": "/api/og/:id", "destination": "/site/img/deelbeeld.jpg", "permanent": true },
     { "source": "/nieuw/kaart", "destination": "/kaart", "permanent": true },
     { "source": "/nieuw/verkoop", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/v/:id", "permanent": true },
     { "source": "/nieuw/:pad*", "destination": "/", "permanent": true }

@@ -1,15 +1,31 @@
 /* Eigen stijl van een kraampagina (site/kraamstijl.js) en de bediening ervan
    in /mijn-kraam. Zonder .is-stijl verandert er niets aan de gewone pagina. */
-.yg-kst.is-stijl { padding: 28px 12px 56px; }
+.yg-kst.is-stijl { --ks-boven: 64px; padding: var(--ks-boven) 12px 72px; }
 /* Eigen foto: blijft staan terwijl de pagina eroverheen schuift, zodat hij op een lange pagina niet uitvergroot wordt. */
 .yg-kst.is-foto { overflow: clip; }
-.yg-kst.is-foto::before { content: ""; display: block; position: sticky; top: 0; height: 100vh; margin: -28px -12px calc(28px - 100vh); background: var(--ks-foto) center / cover; }
+.yg-kst.is-foto::before { content: ""; display: block; position: sticky; top: 0; height: 100vh; margin: calc(-1 * var(--ks-boven)) -12px calc(var(--ks-boven) - 100vh); background: var(--ks-foto) center / cover; }
 .yg-kst.is-stijl .yg-shp { position: relative; background: #FFFFFF; border-radius: 20px; padding: 24px 20px 32px; box-shadow: 0 10px 34px rgba(30, 41, 34, .2); overflow: hidden; }
 .yg-kst.is-stijl .yg-shp__cover { margin: -24px -20px 0; border-radius: 0; }
 .yg-kst.is-stijl h1, .yg-kst.is-stijl h2 { color: var(--ks-kleur); font-family: var(--ks-letter, var(--yg-font)), var(--yg-font); }
 .yg-kst.is-stijl[data-letter="stoer"] h1, .yg-kst.is-stijl[data-letter="stoer"] h2 { font-weight: 400; letter-spacing: .03em; }
 .yg-kst.is-stijl[data-letter="stoer"] h1 { font-size: clamp(34px, 7vw, 48px); }
 .yg-kst.is-stijl[data-letter="stoer"] h2 { font-size: 27px; }
+/* Deze letters zijn van zichzelf al dik (of juist klein): eigen dikte en maat. */
+.yg-kst.is-stijl:is([data-letter="klassiek"], [data-letter="typemachine"], [data-letter="speels"], [data-letter="retro"], [data-letter="krijt"]) :is(h1, h2) { font-weight: 400; }
+.yg-kst.is-stijl[data-letter="handschrift"] h1 { font-size: clamp(38px, 8vw, 54px); line-height: 1; }
+.yg-kst.is-stijl[data-letter="handschrift"] h2 { font-size: 32px; line-height: 1.05; }
+/* Randen */
+.yg-kst.is-stijl[data-rand="recht"] .yg-shp { border-radius: 0; }
+.yg-kst.is-stijl[data-rand="gestikt"] .yg-shp { border: 7px solid #FFFFFF; outline: 2px dashed var(--ks-kleur); outline-offset: -6px; }
+.yg-kst.is-stijl[data-rand="dubbel"] .yg-shp { border: 5px double var(--ks-kleur); border-radius: 6px; }
+.yg-kst.is-donker.is-stijl[data-rand="gestikt"] .yg-shp { border-color: #243047; }
+.yg-kst.is-stijl[data-rand="luifel"] .yg-shp { border-radius: 10px 10px 20px 20px; padding-top: 0; }
+.yg-kst.is-stijl[data-rand="luifel"] .yg-shp::before { content: ""; display: block; height: 46px; margin: 0 -20px 18px;
+  background: repeating-linear-gradient(90deg, var(--ks-kleur) 0 32px, #FFFFFF 32px 64px);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 30px no-repeat, radial-gradient(circle at 16px 0, #000 15.500px, transparent 16px) 0 30px / 32px 16px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% 30px no-repeat, radial-gradient(circle at 16px 0, #000 15.500px, transparent 16px) 0 30px / 32px 16px repeat-x; filter: drop-shadow(0 2px 1px rgba(30, 41, 34, .28)); }
+.yg-kst.is-stijl[data-rand="luifel"] .yg-shp__cover { margin-top: -34px; }
+.yg-kst.is-stijl[data-rand="luifel"] .heeft-cover::before { position: relative; z-index: 1; }
 .yg-kst.is-stijl .yg-shp__ok { color: var(--ks-kleur); }
 .yg-kst.is-stijl .yg-shp__logo { border-color: #FFFFFF; box-shadow: 0 0 0 3px var(--ks-kleur); }
 .yg-kst.is-stijl .yg-shp__datum { background: var(--ks-kleur); color: var(--ks-op); }
@@ -29,7 +45,8 @@
 .ygk-vb__scroll { max-height: min(44vh, 400px); overflow: auto; overscroll-behavior: contain; }
 /* Verkleind, zodat er meer van de pagina in beeld is. */
 .ygk-vb .yg-kst { zoom: .7; }
-.ygk-vb .yg-kst.is-foto::before { height: 640px; margin-bottom: -612px; }
+.ygk-vb .yg-kst.is-stijl { --ks-boven: 40px; }
+.ygk-vb .yg-kst.is-foto::before { height: 640px; margin-bottom: calc(var(--ks-boven) - 640px); }
 .ygk-stap { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
 .ygk-stap legend { padding: 0; font-size: 17px; font-weight: 700; }
 .ygk-stap > p { margin: 2px 0 10px; font-size: 14px; color: var(--yg-muted); }
@@ -65,3 +82,12 @@
 .ygk-coach__knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .ygk-hoe { margin: 0 0 14px; }
 .ygk-doel { scroll-margin-top: 84px; }
+
+/* Lange keuzelijsten: eerst een paar, de rest na "Meer". */
+.ygk-kopje { margin: 16px 0 8px; font-size: 14px; font-weight: 700; color: var(--yg-ink); }
+.ygk-meer { margin-top: 12px; }
+.ygk-rand b i { width: 44px; height: 34px; padding: 0; border: 2px solid var(--yg-muted); border-radius: 9px; }
+.ygk-rand [data-r="recht"] i { border-radius: 0; }
+.ygk-rand [data-r="gestikt"] i { border-style: dashed; }
+.ygk-rand [data-r="dubbel"] i { border: 5px double var(--yg-muted); border-radius: 3px; }
+.ygk-rand [data-r="luifel"] i { border-top: 11px solid var(--yg-forest); border-radius: 4px 4px 9px 9px; }

@@ -25,6 +25,8 @@
 
       if (o.logo_url) { $('op-logo').src = o.logo_url; $('op-logo').alt = o.naam; $('op-logo').hidden = false; $('op-letter').hidden = true; }
       else $('op-letter').textContent = o.naam.charAt(0).toUpperCase();
+      if (window.YGSpeldje) YGSpeldje.zet($('op-speld'), o.speldje);
+      $('op-site').innerHTML = K.naarSite(o); $('op-site').hidden = !$('op-site').innerHTML;
       $('op-naam').textContent = o.naam;
       var sub = [];
       if (o.regio) sub.push(o.regio);

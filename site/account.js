@@ -105,8 +105,19 @@
       $('acc-naam').textContent = naam;
       $('acc-mail').textContent = u.email;
       plekken();
+      speldje();
       markten();
       claimVoorbereiden(naam === u.email ? '' : naam);
+    }
+    // Icoontje voor bezoekers (site/speldje.js).
+    function speldje() {
+      if (!window.YGSpeldje) return;
+      rpc('mijn_speldje').then(function (nu) {
+        $('acc-speldnu').innerHTML = YGSpeldje.svg(nu);
+        YGSpeldje.kiezer($('acc-speldkeuze'), 'b', nu, function (n) {
+          return rpc('speldje_zet', { p_soort: 'bezoeker', p_speldje: n }).then(function () { $('acc-speldnu').innerHTML = YGSpeldje.svg(n); });
+        });
+      }).catch(function () { $('acc-speld').hidden = true; });
     }
     // Vindplekken die je ingelogd aanmeldde (/aanmelden), met de stand van de controle.
     function plekken() {
@@ -257,6 +268,13 @@
           o.markten.forEach(function (l) { ul.appendChild(marktRij(l)); });
           art.appendChild(ul);
           art.appendChild(profielForm(o));
+          if (window.YGSpeldje) {
+            var sd = el('details', 'acc-org__profiel'), sk = el('div', 'ygf-card'), kies = el('div');
+            sd.appendChild(el('summary', null, 'Icoontje bij je logo kiezen'));
+            sk.appendChild(el('p', 'yg-meta', 'Dit staat klein rechtsonder bij je logo op je openbare pagina.'));
+            sk.appendChild(kies); sd.appendChild(sk); art.appendChild(sd);
+            YGSpeldje.kiezer(kies, 'o', o.speldje, function (n) { return rpc('speldje_zet', { p_soort: 'organisator', p_id: o.id, p_speldje: n }); });
+          }
           box.appendChild(art);
         });
         var ab = $('acc-aanvragen'); ab.textContent = '';

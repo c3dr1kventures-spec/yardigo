@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/site/site.css">
 <link rel="stylesheet" href="/site/kraamstijl.css">
 <script src="/site/site.js" defer></script>
+<script src="/site/speldje.js" defer></script>
 <script src="/site/kaart.js" defer></script>
 <script src="/vendor/supabase.min.js" defer></script>
 <script src="/site/account.js" defer></script>
@@ -96,17 +97,24 @@
     <p>Kies een stijl en kijk in het voorbeeld hoe het wordt. Niemand ziet het voordat je op Opslaan tikt.</p>
     <div class="ygk-vb"><p class="ygk-vb__kop">Zo ziet je pagina eruit</p><div class="ygk-vb__scroll" tabindex="0" role="region" aria-label="Voorbeeld van je pagina"><div class="yg-kst" id="k-vb"></div></div></div>
     <form id="k-stijl">
-      <fieldset class="ygk-stap"><legend>1. Kies een stijl</legend><p>Hiermee staat alles in één keer goed. Aanpassen kan daarna.</p><div class="ygk-keuzes" id="s-thema"></div></fieldset>
+      <fieldset class="ygk-stap"><legend>1. Kies een stijl</legend><p>Hiermee staat alles in één keer goed. Aanpassen kan daarna.</p><div id="s-thema"></div></fieldset>
       <fieldset class="ygk-stap"><legend>2. Kies je kleur</legend><p>Voor de titels, de datums en de knoppen.</p><div class="ygk-keuzes ygk-kleuren" id="s-kleur"></div></fieldset>
       <fieldset class="ygk-stap"><legend>3. Kies een achtergrond</legend><p>Dit zie je rondom je pagina. Je kunt ook een eigen foto gebruiken. Neem een foto die je zelf hebt gemaakt, liefst een rustige zoals een tafelkleed of je kraam van dichtbij.</p><div class="ygk-keuzes" id="s-patroon"></div>
         <input type="file" id="s-foto" accept="image/*" class="yg-sr" tabindex="-1" aria-hidden="true">
         <button type="button" class="ygf-link" id="s-foto-anders" hidden>Andere foto kiezen</button></fieldset>
       <fieldset class="ygk-stap"><legend>4. Kies je letters</legend><p>Voor je naam en de titels.</p><div class="ygk-keuzes" id="s-letter"></div></fieldset>
-      <fieldset class="ygk-stap"><legend>5. Wat komt eerst?</legend><p>Dit staat bovenaan, meteen onder je naam.</p><div class="ygf-chips" id="s-volgorde"></div></fieldset>
+      <fieldset class="ygk-stap"><legend>5. Kies een rand</legend><p>De vorm van het blad waar je tekst op staat.</p><div class="ygk-keuzes ygk-rand" id="s-rand"></div></fieldset>
+      <fieldset class="ygk-stap"><legend>6. Wat komt eerst?</legend><p>Dit staat bovenaan, meteen onder je naam.</p><div class="ygf-chips" id="s-volgorde"></div></fieldset>
       <p class="ygf-melding" id="s-melding" role="status" hidden></p>
       <div class="ygk-knoppen"><button type="submit" class="yg-btn yg-btn--primary" id="s-opslaan">Opslaan</button><button type="button" class="ygf-link" id="s-gewoon">Terug naar de gewone pagina</button></div>
       <p class="ygf-klein">Je profielfoto, omslagfoto en foto's van je aanbod wijzig je hieronder bij "Je kraam bewerken".</p>
     </form>
+  </details>
+
+  <details class="ygf-card ygf-uitklap ygk-doel" id="k-icoon" hidden>
+    <summary><h2 class="ygf-h2">Kies een icoontje</h2></summary>
+    <p>Dit staat klein rechtsonder bij je profielfoto. Tik erop en het is meteen opgeslagen.</p>
+    <div id="k-speldkeuze"></div>
   </details>
 
   <details class="ygf-card ygf-uitklap ygk-doel" id="k-form-wrap">

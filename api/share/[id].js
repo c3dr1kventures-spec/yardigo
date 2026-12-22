@@ -2,7 +2,7 @@
 //
 // Dynamische router voor /v/:id shares:
 //   - Crawler (Facebook/WhatsApp/Twitter/…): return kleine HTML met
-//     per-event OG-tags + JSON-LD. og:image wijst naar /api/og/[id].
+//     per-event OG-tags + JSON-LD. og:image is de affiche of het vaste deelplaatje.
 //   - Gewone bezoeker: fetch de verkooppagina site/verkoop.html van dezelfde
 //     deployment en stuur die door. Daarmee blijft de URL /v/:id staan en
 //     haalt site/verkoop.js het id uit location.pathname. Dit geldt alleen
@@ -26,6 +26,8 @@ const SUPABASE_URL      = process.env.SUPABASE_URL      || 'https://fwehqudhwzcn
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
 
 const BASE_URL = 'https://www.yardigo.nl';
+// Eén kant-en-klaar plaatje (22 dec 2026); tekenen per verkoop kostte te veel rekentijd bij Vercel.
+const DEELBEELD = `${BASE_URL}/site/img/deelbeeld.jpg`;
 
 // Crawler-detectie: lijst gebaseerd op de social/search-scanners die
 // standaard OG-previews genereren. Case-insensitive match.
@@ -126,7 +128,7 @@ function buildJsonLd(id, ev) {
         addressLocality: ev.city || '',
       },
     },
-    image: [`${BASE_URL}/api/og/${encodeURIComponent(id)}`],
+    image: [DEELBEELD],
     isAccessibleForFree: true,
     url: `${BASE_URL}/v/${encodeURIComponent(id)}`,
   });
@@ -134,7 +136,7 @@ function buildJsonLd(id, ev) {
 
 // Linkvoorvertoning (14 dec 2026): openbare markten en beurzen tonen hun affiche;
 // garagesales, opritverkopen en rommelroutes NOOIT een eigen foto (daar kan een
-// huis of adres op staan), maar het gegenereerde plaatje zonder adres.
+// huis of adres op staan), maar het vaste YardiGo-plaatje.
 const PRIVE_CATEGORIE = new Set(['garagesale', 'garageverkoop', 'buurtverkoop', 'overig']);
 const PRIVE_SUBTYPE = new Set(['rommelroute', 'opritverkoop', 'buurtverkoop', 'garagesale']);
 function afficheVoor(ev) {
@@ -145,7 +147,7 @@ function afficheVoor(ev) {
 
 function buildOgHtml(id, ev) {
   const canonical  = `${BASE_URL}/v/${encodeURIComponent(id)}`;
-  const ogImageUrl = afficheVoor(ev) || `${BASE_URL}/api/og/${encodeURIComponent(id)}`;
+  const ogImageUrl = afficheVoor(ev) || DEELBEELD;
 
   let title, desc;
   if (ev) {
@@ -184,7 +186,7 @@ function buildOgHtml(id, ev) {
 <meta property="og:image"         content="${esc(ogImageUrl)}">
 ${afficheVoor(ev) ? '' : `<meta property="og:image:width"   content="1200">
 <meta property="og:image:height"  content="630">
-<meta property="og:image:type"    content="image/png">`}
+<meta property="og:image:type"    content="image/jpeg">`}
 <meta property="og:image:alt"     content="${esc(title)}">
 
 <meta name="twitter:card"         content="summary_large_image">

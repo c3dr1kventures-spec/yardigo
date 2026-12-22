@@ -86,7 +86,7 @@ language sql stable security definer set search_path = public as $$
     'mijn',      auth.uid() is not null and coalesce(l.claimed_by_user_id = auth.uid() or (l.placed_by = 'user' and l.user_id = auth.uid()), false),
     'aanvraag',  auth.uid() is not null and exists (select 1 from listing_claims c where c.listing_id = l.id and c.requested_by_user_id = auth.uid() and c.status = 'pending'),
     'naam_hint', l.source_label,
-    'organisator', (select jsonb_build_object('slug', o.slug, 'naam', o.naam, 'logo_url', o.logo_url)
+    'organisator', (select jsonb_build_object('slug', o.slug, 'naam', o.naam, 'logo_url', o.logo_url, 'website', o.website, 'speldje', o.speldje)
                     from organisatoren o where o.id = l.organisator_id and o.status = 'actief'
                       and exists (select 1 from organisator_beheerders b where b.organisator_id = o.id)))
   from listings l where l.id = p_listing_id and l.status in ('active', 'cancelled')

@@ -323,11 +323,12 @@ begin
     return null;
   end if;
 
-  if coalesce(p->>'thema', '')    not in ('yardigo','markt','snoep','ambacht','tuin','retro','avond','kerst') then raise exception 'ongeldige stijl'; end if;
-  if coalesce(p->>'kleur', '')    not in ('groen','rood','roze','oranje','goud','blauw','paars','bruin') then raise exception 'ongeldige kleur'; end if;
-  if coalesce(p->>'patroon', '')  not in ('effen','strepen','stippen','ruitjes','hout','blaadjes','golven','lampjes','sneeuw','foto') then raise exception 'ongeldige achtergrond'; end if;
-  if coalesce(p->>'letter', '')   not in ('gewoon','rond','sierlijk','stoer') then raise exception 'ongeldig lettertype'; end if;
+  if coalesce(p->>'thema', '')    not in ('yardigo','markt','snoep','ambacht','tuin','retro','avond','kerst','kleding','brocante','boeken','platen','speelgoed','sieraden','picknick','servies','foodtruck','dieren','bloemen','wol','verzamel','atelier') then raise exception 'ongeldige stijl'; end if;
+  if coalesce(p->>'kleur', '')    not in ('groen','rood','roze','oranje','goud','blauw','paars','bruin','turkoois','antraciet') then raise exception 'ongeldige kleur'; end if;
+  if coalesce(p->>'patroon', '')  not in ('effen','strepen','stippen','ruitjes','hout','blaadjes','golven','lampjes','sneeuw','steken','krullen','papier','platen','blokken','facet','tegels','zigzag','pootjes','bloemen','postzegels','brei','spetters','foto') then raise exception 'ongeldige achtergrond'; end if;
+  if coalesce(p->>'letter', '')   not in ('gewoon','rond','sierlijk','stoer','klassiek','typemachine','handschrift','speels','retro','krijt') then raise exception 'ongeldig lettertype'; end if;
   if coalesce(p->>'volgorde', '') not in ('agenda','fotos') then raise exception 'ongeldige volgorde'; end if;
+  if coalesce(p->>'rand', 'gewoon') not in ('gewoon','recht','gestikt','dubbel','luifel') then raise exception 'ongeldige rand'; end if;
   if v_foto is not null and (length(v_foto) > 300 or v_foto !~ ('^https://fwehqudhwzcnkcuypuqw\.supabase\.co/storage/v1/object/public/listings/' || uid::text || '/standhouder/[A-Za-z0-9-]+\.jpg$')) then
     raise exception 'ongeldige achtergrondfoto';
   end if;
@@ -335,7 +336,7 @@ begin
   if p->>'patroon' <> 'foto' then v_foto := null; end if;
 
   v_stijl := jsonb_build_object('thema', p->>'thema', 'kleur', p->>'kleur', 'patroon', p->>'patroon',
-    'letter', p->>'letter', 'volgorde', p->>'volgorde', 'achtergrond_url', v_foto);
+    'letter', p->>'letter', 'volgorde', p->>'volgorde', 'rand', coalesce(p->>'rand', 'gewoon'), 'achtergrond_url', v_foto);
   nieuwe_foto := v_foto is not null and v_foto is distinct from (s.stijl->>'achtergrond_url');
   -- Elke nieuwe foto gaat langs Christian (Telegram); daarom niet vaker dan eens per halve minuut.
   if nieuwe_foto and s.gemeld_at > now() - interval '30 seconds' then raise exception 'wacht even en probeer het dan opnieuw'; end if;
@@ -355,7 +356,7 @@ CREATE OR REPLACE FUNCTION public.get_standhouder_publiek(p_slug text)
  SET search_path TO 'public'
 AS $function$
   select jsonb_build_object(
-    'naam', s.naam, 'slug', s.slug, 'soorten', s.soorten, 'omschrijving', s.omschrijving, 'logo_url', s.logo_url, 'cover_url', s.cover_url, 'fotos', s.fotos, 'stijl', s.stijl,
+    'naam', s.naam, 'slug', s.slug, 'soorten', s.soorten, 'omschrijving', s.omschrijving, 'logo_url', s.logo_url, 'cover_url', s.cover_url, 'fotos', s.fotos, 'stijl', s.stijl, 'speldje', s.speldje,
     'kenmerken', s.kenmerken, 'betalen', s.betalen, 'plaats', s.plaats, 'provincies', s.provincies,
     'website', s.website, 'instagram', s.instagram, 'facebook', s.facebook, 'tiktok', s.tiktok,
     'publiek_email', s.publiek_email, 'publiek_telefoon', s.publiek_telefoon, 'sinds', coalesce(s.goedgekeurd_at, s.created_at),

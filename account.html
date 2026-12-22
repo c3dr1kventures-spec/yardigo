@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/site.js" defer></script>
+<script src="/site/speldje.js" defer></script>
 <script src="/vendor/supabase.min.js" defer></script>
 <script src="/site/account.js" defer></script>
 </head>
@@ -84,7 +85,7 @@
     </section>
 
     <section id="acc-in" hidden>
-      <h1 class="ygf-h1">Hoi <span id="acc-naam"></span></h1>
+      <h1 class="ygf-h1">Hoi <span id="acc-naam"></span> <span class="acc-speld" id="acc-speldnu"></span></h1>
       <p class="ygf-lede">Ingelogd als <span id="acc-mail"></span>. Dit account werkt ook in de app.</p>
       <nav class="ygf-tegels" aria-label="Je account">
         <a class="ygf-tegel" href="/mijn-kraam"><strong>Mijn kraam</strong><small>Sta je met een kraam op markten? Laat zien waar je staat.</small></a>
@@ -116,6 +117,11 @@
         <h2 class="ygf-h3" id="acc-plekken-kop">Mijn vindplekken</h2>
         <ul class="acc-plekken__lijst" id="acc-plekken-lijst"></ul>
       </section>
+      <details class="ygf-card ygf-uitklap" id="acc-speld">
+        <summary><h2 class="ygf-h2">Kies je icoontje</h2></summary>
+        <p class="yg-meta">Een klein plaatje dat bij jou hoort. Je ziet het nu alleen zelf, naast je naam.</p>
+        <div id="acc-speldkeuze"></div>
+      </details>
       <button class="yg-btn yg-btn--outline" type="button" id="uitloggen">Uitloggen</button>
     </section>
   </div>
