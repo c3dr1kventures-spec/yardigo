@@ -253,7 +253,7 @@
   var STAPPEN = [
     ['Maak je kraam aan', ['Vul de naam van je kraam in en tik aan wat je verkoopt.', 'Zet er een profielfoto bij. Een foto van je kraam is genoeg.', 'Tik onderaan op <strong>Kraam aanmelden</strong>. We kijken hem na, meestal binnen een dag.'], 'Ga naar het formulier', 'k-form-wrap'],
     ['Laat zien waar je staat', ['Typ bij <strong>Markt toevoegen</strong> de naam van een markt of plaats.', 'Tik achter de goede markt op <strong>Ik sta hier</strong>.', 'Bezoekers zien je nu op de pagina van die markt en in je eigen agenda.'], 'Zoek een markt', 'k-markten'],
-    ['Maak je pagina mooi', ['Kies een stijl die bij je kraam past.', 'Verander als je wilt de kleur, de achtergrond of de letters. In het voorbeeld zie je meteen hoe het wordt.', 'Tik op <strong>Opslaan</strong>. Bevalt het niet? Je kunt altijd terug naar de gewone pagina.'], 'Kies een stijl', 'k-mooi'],
+    ['Personaliseer je pagina', ['Kies een stijl die bij je kraam past.', 'Verander als je wilt de kleur, de achtergrond of de letters. In het voorbeeld zie je meteen hoe het wordt.', 'Tik op <strong>Opslaan</strong>. Bevalt het niet? Je kunt altijd terug naar de gewone pagina.'], 'Kies een stijl', 'k-mooi'],
     ['Deel je pagina', ['Tik op <strong>Bekijk je pagina</strong> en kijk of alles klopt.', 'Tik op <strong>Deel je pagina</strong> en zet hem op Facebook, Instagram of in WhatsApp.', 'Sta je op een nieuwe markt? Voeg hem hier toe, dan klopt je agenda altijd.'], '', '']
   ];
   var COACH = 'yg-kraam-uitleg';
