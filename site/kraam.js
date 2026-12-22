@@ -265,33 +265,38 @@
     var stap = !mijn || mijn.status === 'geweigerd' ? 1 : !(mijn.markten || []).length ? 2 : !mijn.stijl ? 3 : 4;
     return Math.max(stap, stap === 1 ? 1 : over + 1);
   }
+  var kijk = 0, vorige = 0;   // kijk: de stap waar iemand zelf naartoe bladerde
   function coach(focus) {
     var plek = $('k-coach-plek'), n = coachStap();
     if (mijn && mijn.status === 'geblokkeerd') { plek.innerHTML = ''; return; }
     if (!n) {
       plek.innerHTML = '<p class="ygk-hoe"><button type="button" class="ygf-link" id="k-hoe">Hoe werkt het? Bekijk de uitleg opnieuw</button></p>';
-      $('k-hoe').addEventListener('click', function () { schrijf(0); coachVanaf = 1; coach(true); });
+      $('k-hoe').addEventListener('click', function () { schrijf(0); vorige = coachStap(); kijk = 1; coach(true); });
       return;
     }
-    if (coachVanaf) n = coachVanaf;
-    var s = STAPPEN[n - 1], live = mijn && mijn.status === 'actief', pad = live ? '/standhouder/' + encodeURIComponent(mijn.slug) : '';
-    plek.innerHTML = '<section class="ygk-coach" id="k-coach" tabindex="-1" aria-labelledby="k-coach-kop"><div class="ygk-coach__top"><img src="/site/img/cedrik-zwaai.png" alt="" width="48" height="48"><div><p>Stap ' + n + ' van 4</p><h2 id="k-coach-kop">' + s[0] + '</h2></div>' +
-      '<div class="ygk-coach__bol" aria-hidden="true">' + [1, 2, 3, 4].map(function (i) { return '<i class="' + (i < n ? 'is-klaar' : i === n ? 'is-nu' : '') + '"></i>'; }).join('') + '</div></div>' +
-      '<ol>' + s[1].map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol>' + (n === 4 && !live ? '<p class="ygf-klein" style="margin:0">Je pagina is te zien zodra je kraam is goedgekeurd.</p>' : '') +
-      '<div class="ygk-coach__knoppen">' + (s[2] ? '<button type="button" class="yg-btn yg-btn--primary ygf-klein" data-k="ga">' + s[2] + '</button>' : live ? '<a class="yg-btn yg-btn--outline ygf-klein" href="' + pad + '">Bekijk je pagina</a><button type="button" class="yg-btn yg-btn--primary ygf-klein" data-k="deel">Deel je pagina</button>' : '') +
-      (n > 1 && n < 4 ? '<button type="button" class="ygf-link" data-k="verder">Volgende stap</button>' : '') + '<button type="button" class="ygf-link" data-k="stop">' + (n === 4 ? 'Klaar' : 'Ik weet hoe het werkt') + '</button></div></section>';
+    // Net iets afgerond? Dan springt de uitleg mee naar de volgende stap.
+    if (n !== vorige) { vorige = n; kijk = 0; }
+    var live = mijn && mijn.status === 'actief', pad = live ? '/standhouder/' + encodeURIComponent(mijn.slug) : '';
+    plek.innerHTML = YGStappen.html({
+      id: 'k-coach', naam: 'Hoe werkt het?', tel: 'Stap {n} van 4', vorige: 'Vorige', volgende: 'Volgende', klaar: 'Klaar', over: 'Uitleg overslaan',
+      stappen: STAPPEN.map(function (s) {
+        var doel = s[3] && $(s[3]), kan = doel && !doel.closest('[hidden]'), extra = '';
+        if (kan) extra = '<button type="button" class="yg-btn yg-btn--outline ygf-klein" data-k="ga" data-doel="' + s[3] + '">' + s[2] + '</button>';
+        else if (s[3]) extra = '<p class="ygf-klein" style="margin:0">Dit kan zodra je kraam is aangemeld.</p>';
+        else if (live) extra = '<div class="ygk-knoppen"><a class="yg-btn yg-btn--outline ygf-klein" href="' + pad + '">Bekijk je pagina</a><button type="button" class="yg-btn yg-btn--outline ygf-klein" data-k="deel">Deel je pagina</button></div>';
+        else extra = '<p class="ygf-klein" style="margin:0">Je pagina is te zien zodra je kraam is goedgekeurd.</p>';
+        return { titel: s[0], regels: s[1], extra: extra };
+      })
+    });
+    YGStappen.start($('k-coach'), kijk || n, function (x) { kijk = x; }, function () { kijk = 0; schrijf(4); coach(); $('k-hoe').focus(); });
     plek.querySelectorAll('[data-k]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var k = b.getAttribute('data-k');
-        if (k === 'ga') { var d = $(s[3]); if ('open' in d) d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
-        else if (k === 'deel') deelPagina(b, location.origin + pad);
-        else if (k === 'verder') { if (coachVanaf) coachVanaf = n + 1; else schrijf(n); coach(true); }
-        else { coachVanaf = 0; schrijf(4); coach(); }
+        if (b.getAttribute('data-k') === 'deel') { deelPagina(b, location.origin + pad); return; }
+        var d = $(b.getAttribute('data-doel')); if ('open' in d) d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
     });
     if (focus) $('k-coach').focus();
   }
-  var coachVanaf = 0;
   function deelPagina(knop, url) {
     if (navigator.share) { navigator.share({ title: mijn.naam, text: 'Hier sta ik binnenkort met ' + mijn.naam, url: url }).catch(function () {}); return; }
     navigator.clipboard.writeText(url).then(function () { knop.textContent = 'Link gekopieerd'; }, function () { knop.textContent = url; });

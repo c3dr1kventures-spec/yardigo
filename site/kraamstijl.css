@@ -66,20 +66,7 @@
 .ygk-knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 
 /* Stap-voor-stap uitleg, zelfde kaartje als in de routeplanner. */
-.ygk-coach { display: grid; gap: 10px; margin: 0 0 18px; padding: 14px; border: 2px solid var(--yg-forest); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
-.ygk-coach:focus { outline: none; }
-.ygk-coach__top { display: flex; align-items: center; gap: 10px; }
-.ygk-coach__top img { flex: none; width: 48px; height: 48px; object-fit: contain; }
-.ygk-coach__top > div { flex: 1; min-width: 0; }
-.ygk-coach__top p { margin: 0; font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); }
-.ygk-coach h2 { margin: 0; font-size: 18px; line-height: 1.25; }
-.ygk-coach__top > .ygk-coach__bol { display: flex; flex: none; gap: 5px; align-self: flex-start; padding-top: 4px; }
-.ygk-coach__bol i { width: 9px; height: 9px; border-radius: 50%; background: var(--yg-line-strong); }
-.ygk-coach__bol i.is-klaar { background: var(--yg-fern); }
-.ygk-coach__bol i.is-nu { width: 22px; border-radius: 999px; background: var(--yg-forest); }
-.ygk-coach ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
-.ygk-coach li::marker { font-weight: 700; color: var(--yg-forest-dark); }
-.ygk-coach__knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.yg-stappen { margin: 0 0 18px; }
 .ygk-hoe { margin: 0 0 14px; }
 .ygk-doel { scroll-margin-top: 84px; }
 

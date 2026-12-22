@@ -220,20 +220,6 @@
 .yg-rppage .yg-routebalk { display: none; }
 
 /* ── Rondleiding: per stap een kaartje, de knop van die stap licht op ── */
-.yg-rp-coach { display: grid; gap: 10px; padding: 14px; border: 2px solid var(--yg-forest); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
-.yg-rp-coach:focus { outline: none; }
-.yg-rp-coach__top { display: flex; align-items: center; gap: 10px; }
-.yg-rp-coach__top img { flex: none; width: 48px; height: 48px; object-fit: contain; }
-.yg-rp-coach__top > div { flex: 1; min-width: 0; }
-.yg-rp-coach__stap { margin: 0; font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); }
-.yg-rp-coach h2 { margin: 0; font-size: 18px; line-height: 1.25; }
-.yg-rp-coach__bol { display: flex; gap: 5px; align-self: flex-start; padding-top: 4px; }
-.yg-rp-coach__bol i { width: 9px; height: 9px; border-radius: 50%; background: var(--yg-line-strong); }
-.yg-rp-coach__bol i.is-klaar { background: var(--yg-fern); }
-.yg-rp-coach__bol i.is-nu { width: 22px; border-radius: 999px; background: var(--yg-forest); }
-.yg-rp-coach ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--yg-ink); }
-.yg-rp-coach li::marker { font-weight: 700; color: var(--yg-forest-dark); }
-.yg-rp-coach__knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
 @keyframes yg-coach-puls { 0%, 100% { box-shadow: 0 0 0 3px var(--yg-amber); } 50% { box-shadow: 0 0 0 7px rgba(242, 169, 0, .35); } }
 .yg-coach-2 #yg-rp-dag { box-shadow: inset 0 0 0 3px var(--yg-amber); }
 .yg-coach-3 .yg-rp-slim, .yg-coach-4 .yg-rp-start { animation: yg-coach-puls 1.6s ease-in-out infinite; }

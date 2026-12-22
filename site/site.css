@@ -544,9 +544,15 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 
 /* ── Route ────────────────────────────────────────────────────────────── */
 /* Knop rechtsonder zodra er iets in je route staat; paneel van rechts (telefoon: van onder). */
-.yg-routebalk { position: fixed; z-index: 1050; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--yg-ink); color: #FFFFFF; font: 600 15px/1.2 var(--yg-font); box-shadow: 0 8px 24px rgba(30, 41, 34, .3); cursor: pointer; }
+.yg-routebalk { position: fixed; z-index: 1050; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: stretch; min-height: 48px; border-radius: 999px; background: var(--yg-ink); box-shadow: 0 8px 24px rgba(30, 41, 34, .3); }
+.yg-routebalk[hidden] { display: none; }
+.yg-routebalk button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: #FFFFFF; font: 600 15px/1.2 var(--yg-font); cursor: pointer; }
+.yg-routebalk button:hover { background: #000000; }
+.yg-routebalk__open { padding: 12px 6px 12px 18px; border-radius: 999px 0 0 999px; }
+.yg-routebalk__hulp { justify-content: center; width: 48px; padding: 0 6px 0 0; border-radius: 0 999px 999px 0; }
+.yg-routebalk__hulp i { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; font: 700 14px/1 var(--yg-font); }
+.yg-routebalk__hulp[aria-expanded="true"] i { border-color: var(--yg-amber); background: var(--yg-amber); color: var(--yg-ink); }
 .yg-routebalk svg { width: 20px; height: 20px; }
-.yg-routebalk:hover { background: #000000; }
 .yg-route-open .yg-routebalk { display: none; }
 /* Ruimte onderaan zodat de routeknop niets van de pagina afdekt. */
 .yg-route-actief { padding-bottom: 76px; }
@@ -1081,7 +1087,29 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-org__af { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #FBEEEE; color: #7A2222; }
 #acc-claim, #markten { scroll-margin-top: 84px; }
 /* Rondleiding routeplanner: tip boven de knop "Jouw route" op de kaart */
-.yg-routebalk__coach { position: absolute; right: 0; bottom: calc(100% + 10px); width: max-content; max-width: min(240px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 12px; background: var(--yg-amber); color: var(--yg-ink); font: 600 14px/1.35 var(--yg-font); text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(30, 41, 34, .2); }
-.yg-routebalk__coach::after { content: ''; position: absolute; right: 26px; top: 100%; border: 7px solid transparent; border-top-color: var(--yg-amber); }
+.yg-routebalk__coach { position: absolute; right: 0; bottom: calc(100% + 10px); margin: 0; width: max-content; max-width: min(240px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 12px; background: var(--yg-amber); color: var(--yg-ink); font: 600 14px/1.35 var(--yg-font); text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(30, 41, 34, .2); }
+.yg-routebalk__coach[hidden] { display: none; }
+.yg-routebalk__coach::after { content: ''; position: absolute; right: 80px; top: 100%; border: 7px solid transparent; border-top-color: var(--yg-amber); }
 
 .acc-speld svg { width: 34px; height: 34px; vertical-align: -6px; }
+/* Uitleg in stappen (site/stappen.js): opzij vegen, bolletjes of Vorige en Volgende */
+.yg-stappen { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 2px solid var(--yg-forest); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
+.yg-stappen:focus { outline: none; }
+.yg-stappen__top { display: flex; align-items: center; gap: 10px; }
+.yg-stappen__top img { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.yg-stappen__tel { flex: 1; margin: 0; font-size: 14px; font-weight: 600; color: var(--yg-forest-dark); }
+.yg-stappen__bol { display: flex; }
+.yg-stappen__bol button { display: grid; place-items: center; min-width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.yg-stappen__bol i { width: 10px; height: 10px; border-radius: 999px; background: var(--yg-line-strong); transition: width .2s ease-out; }
+.yg-stappen__bol .is-klaar i { background: var(--yg-fern); }
+.yg-stappen__bol .is-nu i { width: 22px; background: var(--yg-forest); }
+.yg-stappen__baan { position: relative; display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; transition: height .2s ease-out; }
+.yg-stappen__baan::-webkit-scrollbar { display: none; }
+.yg-stappen__stap { display: grid; flex: 0 0 100%; gap: 10px; justify-items: start; min-width: 0; box-sizing: border-box; padding: 3px 3px 4px; scroll-snap-align: start; scroll-snap-stop: always; }
+.yg-stappen h2 { margin: 0; font-size: 18px; line-height: 1.25; }
+.yg-stappen ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--yg-ink); }
+.yg-stappen li::marker { font-weight: 700; color: var(--yg-forest-dark); }
+.yg-stappen__voet { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.yg-stappen__voet [hidden] { display: none; }
+.yg-stappen__over { min-height: 44px; margin-left: auto; padding: 0 4px; border: 0; background: none; color: var(--yg-forest-dark); font: 600 14px/1.2 var(--yg-font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .yg-stappen__baan, .yg-stappen__bol i { transition: none; } }
