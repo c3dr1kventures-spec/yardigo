@@ -1,8 +1,8 @@
 // ═══════════════════════════════════════════════════════════════════════
-// YardiGo routeplanner (/route): kaart in het midden en de detailkolom
-// rechts. De stoplijst, de dagregel en de balk onderaan tekent site/route.js
-// (window.YG_ROUTE_PAGINA, zie route.html). Klik op een stop of pin geeft het
-// event 'yg-route-toon' ({ stop, nr }); nr = null voor een stop die nog niet in
+// Mijn route op de kaartpagina: de detailkolom rechts en het passend maken van de
+// kaart. De kaart zelf is van site/kaartpagina.js (één kaart voor Ontdekken en Mijn
+// route); de stoplijst, dagregel en balk tekent site/route.js. Klik op een stop of
+// pin geeft 'yg-route-toon' ({ stop, nr }); nr = null voor een stop die nog niet in
 // de route staat (een plusje op de kaart: ook open langs je route).
 // Op de telefoon en op smallere schermen is de detailkolom een kaartje dat
 // over de kaart schuift.
@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var K, R, map, el, huidig = null, fotoI = 0, sleutel = null;
+  var K, R, map, el, aan = false, huidig = null, fotoI = 0, sleutel = null;
   var $ = function (id) { return document.getElementById(id); };
   function t(k, w) { return YG.t(k, w); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -23,15 +23,12 @@
   // Kaart passend maken op de route (alleen als de stops veranderen, of op verzoek).
   function pas(altijd) {
     var stops = R.stops(), nu = stops.map(function (s) { return s.id; }).join(',');
-    if (!altijd && nu === sleutel) return;
+    if (!aan || (!altijd && nu === sleutel)) return;
     sleutel = nu;
     if (stops.length) {
       map.fitBounds(L.latLngBounds(stops.map(function (s) { return [s.lat, s.lng]; })), { padding: map.getSize().y < 260 ? [26, 26] : [56, 56], maxZoom: 14 });
-      return;
     }
-    var plek = K.bewaardePlek && K.bewaardePlek();
-    if (plek && typeof plek.lat === 'number') map.setView([plek.lat, plek.lng], 11);
-    else map.setView([K.NL_MIDDEN.lat, K.NL_MIDDEN.lng], 8);
+    // Lege route: de kaart blijft staan waar je was.
   }
 
   function nuOpen(s) {
@@ -80,7 +77,8 @@
     html += '</div><div class="yg-rp-det__body">' +
       '<h2>' + esc(s.titel) + '</h2>' +
       (adres ? '<p class="yg-rp-det__r">' + IC.pin + '<span>' + esc(adres) + '</span></p>' : '') +
-      (wanneer(s) ? '<p class="yg-rp-det__r">' + IC.klok + '<span>' + esc(wanneer(s)) + '</span>' + (nuOpen(s) ? '<span class="yg-rp-open">' + esc(t('rp.nowOpen')) + '</span>' : '') + '</p>' : '');
+      (wanneer(s) ? '<p class="yg-rp-det__r">' + IC.klok + '<span>' + esc(wanneer(s)) + '</span>' + (nuOpen(s) && !K.liveVan(s.id) ? '<span class="yg-rp-open">' + esc(t('rp.nowOpen')) + '</span>' : '') + '</p>' : '') +
+      (K.liveVan(s.id) ? '<p class="yg-rp-det__r"><span class="yg-gemeld yg-gemeld--' + K.liveVan(s.id) + '">' + esc(K.liveTekst(s.id, s.soort)) + '</span></p>' : '');
     if (d && d.tags && d.tags.length) html += '<ul class="yg-rp-tags">' + d.tags.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     if (d && d.beschrijving) html += '<p class="yg-rp-det__tekst">' + esc(d.beschrijving) + '</p>';
     else if (s.soort !== 'winkel' && !d) html += '<p class="yg-meta">' + esc(t('rp.loading')) + '</p>';
@@ -120,17 +118,11 @@
   }
   var stilKiezen = false;
 
-  function start() {
-    K = window.YGKaart; R = window.YGRoute; el = $('yg-rp-detail');
-    if (!K || !R || !window.L) return;
-    map = K.maakKaart($('yg-rp-kaart')).map;
-    R.opKaart(map);
-    pas(true);
-    // Na de eerste opmaak heeft de kaart pas zijn echte maat (telefoon: 40% van het scherm).
-    setTimeout(function () { map.invalidateSize(); pas(true); }, 150);
-
-    document.addEventListener('yg-route-toon', function (e) { toon(e.detail.stop, e.detail.nr, stilKiezen); });
+  function start(kaart) {
+    K = window.YGKaart; R = window.YGRoute; el = $('yg-rp-detail'); map = kaart;
+    document.addEventListener('yg-route-toon', function (e) { if (aan) toon(e.detail.stop, e.detail.nr, stilKiezen); });
     document.addEventListener('yg-route-wijzig', function () {
+      if (!aan) return;
       pas(false);
       if (!huidig) { kiesEerste(); return; }
       var lijst = R.stops(), i = -1;
@@ -148,18 +140,20 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('is-open')) el.classList.remove('is-open'); });
 
-    $('rp-in').addEventListener('click', function () { map.zoomIn(); });
-    $('rp-uit').addEventListener('click', function () { map.zoomOut(); });
     $('rp-alles').addEventListener('click', function () { pas(true); });
-    $('rp-hier').addEventListener('click', function () {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(function (p) { map.setView([p.coords.latitude, p.coords.longitude], 13); }, function () {}, { timeout: 10000, maximumAge: 300000 });
-    });
-    // De kolommen wisselen van maat met het scherm: Leaflet opnieuw laten meten.
-    window.addEventListener('resize', function () { map.invalidateSize(); });
-
-    kiesEerste();
+    document.addEventListener('yg-live', function () { if (aan && huidig) teken(); });
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  // Wisselen tussen Ontdekken en Mijn route.
+  function actief(nu) {
+    aan = nu;
+    if (!aan) { el.classList.remove('is-open'); return; }
+    var lijst = R.stops();
+    if (!huidig || !huidig.nr || !lijst.some(function (s) { return s.id === huidig.stop.id; })) { huidig = null; kiesEerste(); }
+    else teken();
+    map.invalidateSize({ pan: false });
+    pas(true);
+    // Dagregel en balk krijgen pas na het tekenen hun hoogte.
+    setTimeout(function () { map.invalidateSize({ pan: false }); pas(true); }, 150);
+  }
+  window.YGRoutePagina = { start: start, actief: actief };
 })();

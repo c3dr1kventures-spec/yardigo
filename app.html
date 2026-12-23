@@ -4415,8 +4415,12 @@ try {
     setTimeout(function() {
       if (window.YGRoute) YGRoute.account();
       if (sessie && location.hash === '#route' && typeof toonRouteTab === 'function') {
-        try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
-        setTimeout(toonRouteTab, 400);
+        // Pas wissen als de tab er staat: bij een eerste bezoek herlaadt de app nog één keer.
+        setTimeout(function() {
+          if (location.hash !== '#route') return;
+          toonRouteTab();
+          setTimeout(function() { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }, 4000);
+        }, 400);
       }
     }, 0);
   });
@@ -9277,7 +9281,15 @@ async function laadMijnStats() {
 (function() {
   var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if (native) return;
-  function zet() { var a = document.getElementById('terug-site'); if (!a) return; a.hidden = false; document.body.classList.add('web-app'); }
+  function zet() { var a = document.getElementById('terug-site'); if (!a) return; a.hidden = false; document.body.classList.add('web-app');
+    // Van Mijn YardiGo of de kaart gekomen: de terugknop brengt je daarheen terug.
+    try {
+      var r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === location.origin && /^\/(account|kaart|route|agenda|organisatoren|partners)$/.test(r.pathname)) sessionStorage.setItem('yg-terug-site', r.pathname + (r.pathname === '/account' ? '' : r.search));
+      var naar = sessionStorage.getItem('yg-terug-site');
+      if (naar) { a.href = naar; if (naar === '/account') a.textContent = '‹ Mijn YardiGo'; }
+    } catch (e) { /* gewoon naar de startpagina */ }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', zet); else zet();
 })();
 function naarSite(pad) {

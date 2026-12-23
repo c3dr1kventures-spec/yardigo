@@ -1,15 +1,91 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   YardiGo routeplanner (/route, route.html). Bouwt op site/site.css.
-   Breed: stoplijst | kaart | detail, met de balk onderaan.
-   Middel (960-1279): stoplijst | kaart, detail als kaartje over de kaart.
-   Telefoon: kaart boven, stoplijst eronder, detail als onderblad.
+   YardiGo kaartpagina (/kaart en /route, kaart.html). Bouwt op site/site.css.
+   Eén raster (.yg-split) voor beide weergaven; body[data-weergave] bepaalt wat
+   je ziet. Breed: lijst | kaart (| detail bij Mijn route). Telefoon: kaart
+   boven, lijst eronder, filters en detail als onderblad.
    ═══════════════════════════════════════════════════════════════════════ */
 
-.yg-rppage { background: var(--yg-tint); }
-.yg-rppage .yg-header { background: var(--yg-paper); }
+[data-weergave="ontdek"] :is(#yg-rp-lijst, #yg-rp-dag, #yg-rp-balk, #yg-rp-detail, .yg-alleen-route),
+[data-weergave="route"] :is(#ontdek, .yg-filterknoppen, .yg-filters, .yg-alleen-ontdek) { display: none !important; }
+
+/* ── Kop: weergave kiezen, daarnaast de filters of de dag ────────────── */
+.yg-kaartkop { flex: none; position: relative; z-index: 1060; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 20px; padding: 8px max(16px, env(safe-area-inset-left, 0px)); background: var(--yg-paper); border-bottom: 1px solid var(--yg-line); }
+.yg-weergave { flex: none; display: flex; padding: 3px; border-radius: 999px; background: var(--yg-land); }
+.yg-weergave a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 6px 16px; border-radius: 999px; color: var(--yg-ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.yg-weergave a[aria-current] { background: var(--yg-forest); color: #FFFFFF; }
+.yg-weergave svg { flex: none; }
+.yg-weergave b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--yg-amber); color: var(--yg-ink); font-size: 13px; font-weight: 700; }
+.yg-weergave b[hidden] { display: none; }
+.yg-weergave b.is-nieuw { animation: yg-plop .35s ease-out; }
+@keyframes yg-plop { 40% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .yg-weergave b.is-nieuw { animation: none; } }
+
+.yg-filterknoppen { display: none; }
+.yg-filters { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.yg-filters__kop, .yg-filters__klaar { display: none; }
+.yg-filtergroep { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.yg-filtergroep__naam { font-size: 13px; font-weight: 600; color: var(--yg-muted); margin-right: 2px; }
+.yg-filtergroep__rij, .yg-filtergroep__meer { display: contents; }
+.yg-filtergroep__meer[hidden] { display: none; }
+.yg-filters .yg-chip { min-height: 34px; padding: 4px 12px; }
+.yg-kaartkop .yg-chip--extra[aria-pressed="false"] { border: 1px solid var(--yg-line-strong); color: var(--yg-ink); }
+.yg-kaartkop .yg-chip--extra::before { display: none; }
+.yg-chip--datum { position: relative; gap: 8px; }
+.yg-chip--datum input { border: 0; padding: 0; background: none; font: inherit; color: inherit; min-height: 26px; width: 8.6em; }
+.yg-chip--datum.is-aan { border-color: var(--yg-ink); background: var(--yg-ink); color: #FFFFFF; color-scheme: dark; }
+.yg-chip--datum:focus-within { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
+.yg-chip--datum input:focus { outline: none; }
+
+@media (max-width: 959px) {
+  .yg-weergave { flex: 1 1 100%; }
+  .yg-weergave a { min-height: 40px; }
+  .yg-filterknoppen { display: flex; flex: 1 1 100%; gap: 8px; }
+  .yg-filterknoppen .yg-chip { flex: 1 1 auto; justify-content: center; min-width: 0; min-height: 44px; padding: 6px 10px; white-space: nowrap; }
+  .yg-filterknoppen i { width: 8px; height: 8px; margin: -4px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .yg-filters { display: none; }
+  .yg-filters[data-open] { display: grid; position: fixed; z-index: 1200; left: 0; right: 0; bottom: 0; gap: 18px; max-height: 80vh; max-height: 80svh; overflow: auto; overscroll-behavior: contain; padding: 16px 18px max(18px, env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--yg-paper); box-shadow: 0 -10px 40px rgba(30, 41, 34, .25), 0 0 0 100vmax rgba(30, 41, 34, .35); }
+  .yg-filters__kop { display: flex; align-items: center; justify-content: space-between; }
+  .yg-filters__kop h2 { margin: 0; font-size: 20px; }
+  .yg-filters__kop h2:focus { outline: none; }
+  .yg-filters[data-open="wanneer"] [data-groep="wat"], .yg-filters[data-open="wat"] [data-groep="wanneer"] { display: none; }
+  .yg-filters[data-open="wanneer"] .yg-filtergroep__naam { display: none; }
+  .yg-filtergroep { gap: 8px; }
+  .yg-filtergroep__naam { flex: 1 1 100%; font-size: 14px; }
+  .yg-filters .yg-chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .yg-filters__klaar { display: inline-flex; min-height: 48px; }
+  .yg-kaartkop:has(.yg-filters[data-open]) { z-index: 1200; }
+}
+
+/* ── Lijst bij Ontdekken ─────────────────────────────────────────────── */
+.yg-split__list #res { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+.yg-split__list #res:focus { outline: none; }
+.yg-kp-rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
+.yg-kp-rij .yg-row { grid-template-columns: 82px minmax(0, 1fr); }
+.yg-kp-rij .yg-row .yg-km { font: inherit; color: inherit; white-space: nowrap; }
+.yg-kp-rij .yg-gemeld { margin-top: 2px; }
+.yg-kp-rij .yg-row--vast { grid-template-columns: 24px minmax(0, 1fr); }
+.yg-row--vast { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.yg-row--vast .yg-mark { justify-self: center; }
+.yg-kp-rij .yg-row .yg-meta { display: block; }
+/* Klein rond knopje: + wordt een vinkje. De naam staat in aria-label. */
+.yg-btn.yg-routeknop--klein { width: 44px; gap: 0; min-height: 44px; padding: 0; border: 1.5px solid var(--yg-forest); border-radius: 50%; background: var(--yg-paper); color: var(--yg-forest-dark); font-size: 0; }
+.yg-routeknop--klein::before { content: "+"; font: 500 24px/1 var(--yg-font); }
+.yg-btn.yg-routeknop--klein[aria-pressed="true"] { background: var(--yg-forest); color: #FFFFFF; }
+.yg-routeknop--klein[aria-pressed="true"]::before { content: "✓"; font-size: 19px; font-weight: 700; }
+.yg-kp-vastkop { margin: 22px 0 4px; padding-top: 14px; border-top: 1px solid var(--yg-line); }
+.yg-kp-vastkop h2 { margin: 0; font-size: 18px; }
+.yg-kp-leeg, .yg-kp-fout { display: grid; gap: 10px; margin: 8px 0; padding: 14px 16px; border-radius: var(--yg-radius-m); background: var(--yg-tint); }
+.yg-kp-leeg[hidden], .yg-kp-fout[hidden] { display: none; }
+.yg-kp-leeg p, .yg-kp-fout p { margin: 0; }
+.yg-kp-leeg .yg-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.yg-kp-fout { background: #FBEAEB; justify-items: start; }
+.yg-kp-noscript { padding: 16px; }
 
 /* ── Dagregel: datum, vertrek, start, einde, vervoer ─────────────────── */
-.yg-rp-dag { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; padding: 10px max(16px, env(safe-area-inset-left, 0px)); background: var(--yg-paper); border-bottom: 1px solid var(--yg-line); }
+.yg-rp-dag { flex: 1; min-width: 0; border-radius: 12px; }
+.yg-rp-dag[hidden] { display: none; }
+.yg-rp-dag__velden { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; }
+.yg-rp-dag__knop { display: none; }
 .yg-rp-veld { display: grid; gap: 3px; min-width: 0; }
 .yg-rp-veld > label, .yg-rp-veld > .yg-label { font-size: 12px; font-weight: 600; color: var(--yg-muted); }
 .yg-rp-veld input, .yg-rp-veld select { min-height: 40px; padding: 6px 10px; border: 1px solid var(--yg-line-strong); border-radius: 999px; background: var(--yg-paper); font: inherit; font-size: 15px; color: var(--yg-ink); }
@@ -20,24 +96,28 @@
 .yg-rp-veld .yg-error { margin: 2px 0 0; font-size: 13px; }
 .yg-rp-dag .yg-seg { gap: 4px; }
 .yg-rp-dag .yg-seg button { display: grid; place-items: center; width: 44px; min-height: 40px; padding: 0; border-radius: 999px; }
-@media (max-width: 599px) {
-  .yg-rp-dag { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 8px; }
-  .yg-rp-dag::-webkit-scrollbar { display: none; }
-  .yg-rp-veld { flex: none; }
+@media (max-width: 959px) {
+  .yg-rp-dag { flex: 1 1 100%; }
+  .yg-rp-dag__knop { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 6px 14px; border: 1px solid var(--yg-line-strong); border-radius: 12px; background: var(--yg-paper); font: 500 14px/1.3 var(--yg-font); color: var(--yg-ink); text-align: left; cursor: pointer; }
+  .yg-rp-dag__knop span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .yg-rp-dag__knop strong { flex: none; color: var(--yg-forest-dark); text-decoration: underline; text-underline-offset: 3px; }
+  .yg-rp-dag__velden { display: none; }
+  .yg-rp-dag__velden[data-open] { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 0 4px; }
+  .yg-rp-veld input, .yg-rp-veld select { width: 100%; max-width: none; min-height: 44px; border-radius: 12px; }
+  .yg-rp-dag .yg-seg button { min-height: 44px; }
 }
 
 /* ── Raster ──────────────────────────────────────────────────────────── */
-.yg-rp { flex: 1; min-height: 0; display: grid; grid-template-rows: 40% minmax(0, 1fr); gap: 0; }
-.yg-rp__kaart { position: relative; order: 1; min-height: 0; }
-.yg-rp__kaart .yg-kaart { position: absolute; inset: 0; }
-.yg-rp__lijst { order: 2; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; background: var(--yg-tint); }
-@media (min-width: 960px) {
-  .yg-rp { grid-template-rows: none; grid-template-columns: 430px minmax(0, 1fr); gap: 14px; padding: 14px; }
-  .yg-rp__lijst { order: 1; padding: 18px; border-radius: var(--yg-radius-l); background: var(--yg-paper); box-shadow: 0 1px 3px rgba(30, 41, 34, .08); }
-  .yg-rp__kaart { order: 2; border-radius: var(--yg-radius-l); overflow: hidden; box-shadow: 0 1px 3px rgba(30, 41, 34, .08); }
+.yg-split { position: relative; }
+.yg-split__list.yg-rp__lijst { min-height: 0; overscroll-behavior: contain; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; background: var(--yg-tint); }
+@media (max-width: 959px) {
+  [data-weergave="route"] .yg-split { grid-template-rows: var(--yg-kaart-h, 36%) 0 minmax(0, 1fr); }
+  .yg-split__list.yg-rp__lijst { gap: 8px; padding-top: 16px; }
+  .yg-rp-kop h1 { font-size: 20px; }
 }
 @media (min-width: 1280px) {
-  .yg-rp { grid-template-columns: 460px minmax(0, 1fr) 360px; }
+  [data-weergave="route"] .yg-split { grid-template-columns: 460px minmax(0, 1fr) 360px; }
+  [data-weergave="route"] .yg-split:has(.yg-rp__detail.is-leeg) { grid-template-columns: 460px minmax(0, 1fr); }
 }
 
 /* ── Kop van de stoplijst ────────────────────────────────────────────── */
@@ -45,7 +125,7 @@
 .yg-rp-kop__titel { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .yg-rp-kop h1, .yg-rp__lijst > h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
 .yg-rp-kop h1:focus { outline: none; }
-.yg-rp-badge { flex: none; padding: 3px 10px; border-radius: 999px; background: #FDE9DB; color: var(--yg-terra-dark); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.yg-rp-badge { flex: none; padding: 3px 10px; border-radius: 999px; background: #FDE9DB; color: var(--yg-terra-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .yg-rp-mijn { flex: none; min-height: 40px; padding: 6px 10px; font-size: 14px; }
 .yg-rp-kop__rij { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
 .yg-rp-kop__rij .yg-meta { margin: 0; font-size: 13px; }
@@ -54,12 +134,13 @@
 .yg-rp-slim:disabled { opacity: .7; cursor: progress; }
 
 /* ── Uitleg en de vraag bij Optimaliseer route ───────────────────────── */
-.yg-rp-hoe { border: 1px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
-.yg-rp-hoe__knop { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; background: none; font: 600 15px/1.3 var(--yg-font); color: var(--yg-forest-dark); text-align: left; cursor: pointer; }
-.yg-rp-hoe__knop span { font-size: 20px; line-height: 1; }
-.yg-rp-hoe ol { margin: 0; padding: 2px 14px 4px 34px; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; }
-.yg-rp-hoe li::marker { font-weight: 700; color: var(--yg-forest-dark); }
-.yg-rp-hoe > .yg-btn { margin: 8px 14px 14px; }
+.yg-rp-hoe { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 0; border: 0; background: none; font: 600 15px/1.3 var(--yg-font); color: var(--yg-forest-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.yg-rp-hoe i { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; font: 700 14px/1 var(--yg-font); }
+.yg-rp-hoe[aria-expanded="true"] i { background: var(--yg-amber); border-color: var(--yg-amber); color: var(--yg-ink); }
+.yg-rp-kort { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 6px 8px 12px; border-radius: var(--yg-radius-m); background: #FDF1E7; }
+.yg-rp-kort img { width: 44px; height: 44px; object-fit: contain; }
+.yg-rp-kort p { margin: 0; font-size: 14px; line-height: 1.4; }
+.yg-rp-erbij { align-self: stretch; justify-content: center; border-style: dashed; }
 .yg-rp-vraag { display: grid; gap: 8px; padding: 14px; border-radius: var(--yg-radius-m); background: var(--yg-land); }
 .yg-rp-vraag:focus { outline: none; }
 .yg-rp-vraag h2 { margin: 0 0 2px; font-size: 17px; }
@@ -71,13 +152,11 @@
 .yg-rp__lijst .yg-rt-terug { flex-wrap: nowrap; background: var(--yg-land); }
 .yg-rp__lijst .yg-rt-terug span { flex: 1; }
 @media (max-width: 599px) {
-  .yg-rp-slim, .yg-rp-slim:hover { width: 100%; min-height: 48px; background: var(--yg-forest); color: #FFFFFF; font-size: 16px; }
+  .yg-rp-kop__rij .yg-meta { display: none; }
+  .yg-rp-slim, .yg-rp-slim:hover { width: 100%; min-height: 44px; background: var(--yg-forest); color: #FFFFFF; font-size: 16px; }
   .yg-rp__lijst .yg-rt-terug { flex-wrap: wrap; }
   .yg-rp__lijst .yg-rt-terug span { flex: 1 1 100%; }
 }
-/* Telefoon: twee vingers zoomen al; met vier knoppen liepen ze over de lijst heen. */
-@media (max-width: 599px) { .yg-rp__kaart #rp-in, .yg-rp__kaart #rp-uit { display: none; } }
-
 /* ── Stopkaarten ─────────────────────────────────────────────────────── */
 .yg-rp-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .yg-rp-stop { position: relative; display: grid; grid-template-columns: 34px 76px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-l); background: var(--yg-paper); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
@@ -128,12 +207,10 @@
 .yg-rp__detail.is-open { display: block; position: fixed; z-index: 1150; left: 0; right: 0; bottom: 0; max-height: 82vh; max-height: 82svh; overflow: auto; overscroll-behavior: contain; border-radius: 20px 20px 0 0; background: var(--yg-paper); box-shadow: 0 -10px 40px rgba(30, 41, 34, .25); }
 @media (min-width: 960px) {
   .yg-rp__detail.is-open { position: absolute; left: auto; right: 28px; top: 28px; bottom: auto; width: 360px; max-height: calc(100% - 56px); border-radius: var(--yg-radius-l); box-shadow: var(--yg-shadow-float); }
-  .yg-rp { position: relative; }
 }
 @media (min-width: 1280px) {
-  .yg-rp__detail, .yg-rp__detail.is-open { display: block; position: static; width: auto; max-height: none; overflow: auto; border-radius: var(--yg-radius-l); background: var(--yg-paper); box-shadow: 0 1px 3px rgba(30, 41, 34, .08); }
+  .yg-rp__detail, .yg-rp__detail.is-open { display: block; position: static; width: auto; max-height: none; overflow: auto; border-radius: 0; border-left: 1px solid var(--yg-line); background: var(--yg-paper); box-shadow: none; }
   .yg-rp__detail.is-leeg { display: none; }
-  .yg-rp:has(.yg-rp__detail.is-leeg) { grid-template-columns: 460px minmax(0, 1fr); }
   .yg-rp-det__dicht { display: none; }
 }
 .yg-rp-det__foto { position: relative; aspect-ratio: 4 / 3; background: var(--yg-land); overflow: hidden; }
@@ -180,9 +257,10 @@
 .yg-rp-tip__knop { flex: none; width: 36px; height: 36px; border: 1px solid var(--yg-line-strong); border-radius: 50%; background: var(--yg-paper); font-size: 22px; line-height: 1; cursor: pointer; }
 .yg-rp-acties { display: flex; align-items: center; gap: 10px; }
 .yg-rp-acties .yg-btn--outline { border-color: var(--yg-line-strong); border-radius: 999px; min-height: 48px; }
-.yg-rp-start { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 22px 8px 18px; border-radius: 16px; background: var(--yg-terra); color: #FFFFFF; text-decoration: none; box-shadow: 0 6px 18px rgba(224, 123, 57, .35); }
-.yg-rp-start:hover { background: var(--yg-terra-dark); color: #FFFFFF; }
+.yg-rp-start { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 22px 8px 18px; border-radius: 16px; background: var(--yg-terra-text); color: #FFFFFF; text-decoration: none; box-shadow: 0 6px 18px rgba(224, 123, 57, .35); }
+.yg-rp-start:hover { background: #8E4016; color: #FFFFFF; }
 .yg-rp-start span { display: grid; line-height: 1.2; }
+.yg-rp-start { white-space: nowrap; }
 .yg-rp-start strong { font-size: 17px; }
 .yg-rp-start small { font-size: 13px; opacity: .92; }
 @media (max-width: 1099px) { .yg-rp-tip { display: none; } .yg-rp-balk { grid-template-columns: auto minmax(0, 1fr); } .yg-rp-acties { justify-content: flex-end; } }
@@ -216,21 +294,13 @@
   .yg-rp-pop { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-height: 85vh; border-radius: 20px 20px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
 }
 
-/* De zwevende routeknop van de kaartpagina hoort hier niet. */
-.yg-rppage .yg-routebalk { display: none; }
-
 /* ── Rondleiding: per stap een kaartje, de knop van die stap licht op ── */
 @keyframes yg-coach-puls { 0%, 100% { box-shadow: 0 0 0 3px var(--yg-amber); } 50% { box-shadow: 0 0 0 7px rgba(242, 169, 0, .35); } }
-.yg-coach-2 #yg-rp-dag { box-shadow: inset 0 0 0 3px var(--yg-amber); }
+.yg-coach-1 .yg-weergave a:first-child, .yg-coach-2 #yg-rp-dag { box-shadow: 0 0 0 3px var(--yg-amber); }
 .yg-coach-3 .yg-rp-slim, .yg-coach-4 .yg-rp-start { animation: yg-coach-puls 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .yg-coach-3 .yg-rp-slim, .yg-coach-4 .yg-rp-start { animation: none; box-shadow: 0 0 0 3px var(--yg-amber); } }
 
-/* Telefoon: de uitleg krijgt het hele scherm. Kaart weg, en de balk pas bij de laatste stap (daar zit Start navigatie). */
 @media (max-width: 599px) {
-  .yg-rp { grid-template-rows: 32% minmax(0, 1fr); }
-  .yg-coach .yg-rp { grid-template-rows: minmax(0, 1fr); }
-  .yg-coach .yg-rp__kaart, .yg-coach .yg-rp-kop { display: none; }
-  .yg-coach:not(.yg-coach-4) .yg-rp-balk { display: none; }
   /* Balk in één regel met cijfers en één met knoppen: scheelt een kwart hoogte. */
   .yg-rp-som dl > div { display: flex; gap: 6px; }
   .yg-rp-som dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

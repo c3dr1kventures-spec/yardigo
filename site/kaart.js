@@ -17,7 +17,7 @@
   var SUPABASE_URL = 'https://fwehqudhwzcnkcuypuqw.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3ZWhxdWRod3pjbmtjdXlwdXF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzOTQwNzgsImV4cCI6MjA4OTk3MDA3OH0.A5mPApoGySr97niz6QLZGFSDhsfCqOwi-k8v58mHjMI';
   var CARTO_KEY = 'cb1_2pvc_1_3258ad842f08e23ffc14ee4e';
-  var CACHE = 'yg-site-listings-6';
+  var CACHE = 'yg-site-listings-7';
   var NL_MIDDEN = { lat: 52.2, lng: 5.3 };
   var GROEP_TOT_ZOOM = 10;
 
@@ -69,6 +69,8 @@
   function periode(wanneer) {
     var v = vandaagISO(), wd = weekdag(v);
     if (wanneer === 'vandaag') return [v, v];
+    if (wanneer === 'morgen') return [plus(v, 1), plus(v, 1)];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(wanneer)) return [wanneer, wanneer];   // zelf gekozen dag
     if (wanneer === 'alles') return [v, plus(v, 365)];
     var za = wd === 6 ? v : wd === 0 ? plus(v, -1) : plus(v, 6 - wd);
     if (wanneer === 'volgend') return [plus(za, 7), plus(za, 8)];
@@ -118,6 +120,7 @@
       foto: (item.images && item.images[0]) || null, fotos: item.photo_count || 0,
       sub: (item.category === 'kofferbakverkoop' ? 'kofferbak ' : '') + String(item.event_subtype || '').toLowerCase(),
       nieuw: item.created_at || null,  // wanneer op de kaart gezet: blok 'Nieuw binnen' op de startpagina
+      groep: item.neighborhood_group_id || null,   // adres in een georganiseerde rommelroute
       kort: item.short_code || null    // korte deellink yardigo.nl/s/<code> (site/delen.js)
     };
   }
@@ -138,7 +141,17 @@
   }
   function locatieTekst(v) { return v && v.locatie ? YG.t('lt.' + v.locatie) : ''; }
 
+  // Kaart, route en lijst vragen dit tegelijk: één verzoek is genoeg.
+  var LADEN = null;
   function laad() {
+    if (!LADEN) {
+      LADEN = laadLijst();
+      var klaar = function () { LADEN = null; };
+      LADEN.then(klaar, klaar);
+    }
+    return LADEN;
+  }
+  function laadLijst() {
     var c = opslag(function () { return JSON.parse(sessionStorage.getItem(CACHE)); });
     if (c && c.t > Date.now() - 10 * 60 * 1000 && Array.isArray(c.d)) return Promise.resolve(c.d);
     return haalLijst('get_listings_map').then(function (r) { if (!r.ok) throw new Error('listings ' + r.status); return r.json(); })
@@ -150,6 +163,46 @@
         opslag(function () { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), d: lijst })); });
         return lijst;
       });
+  }
+
+  // ── Live op de dag zelf (live-status.sql) ────────────────────────────
+  // Verkopers zetten open, bijna leeg of gesloten; de server geeft alleen wat nu
+  // geldt en vergeet het na sluitingstijd. Eén bron voor kaart, lijst, detail en
+  // route: elk element met data-live="<id>" krijgt het labeltje. We vragen het
+  // alleen op als er vandaag iets is, en verversen om de 2 minuten als het
+  // tabblad zichtbaar is. Zonder status zeggen we niets.
+  var LIVE = {}, liveTimer = null;
+  function isVandaag(v) { var d = vandaagISO(); return !!(v && v.van) && v.van <= d && (v.tot || v.van) >= d; }
+  function haalLive() {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/live_statussen', {
+      method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}'
+    }).then(function (r) { if (!r.ok) throw new Error('live ' + r.status); return r.json(); }).then(function (rij) {
+      var nieuw = {};
+      (rij || []).forEach(function (x) { nieuw[x.listing_id] = x.status; });
+      var anders = JSON.stringify(nieuw) !== JSON.stringify(LIVE);
+      LIVE = nieuw;
+      liveVul();
+      if (anders) document.dispatchEvent(new CustomEvent('yg-live'));
+    }).catch(function () { /* dan geen labeltjes */ });
+  }
+  function liveStart(lijst) {
+    if (liveTimer || !(lijst || []).some(isVandaag)) { liveVul(); return; }
+    haalLive();
+    liveTimer = setInterval(function () { if (!document.hidden) haalLive(); }, 120000);
+  }
+  function liveVan(id) { return LIVE[id] || null; }
+  // Een rommelroute heeft veel adressen: de melding geldt dan alleen voor dit adres.
+  function liveTekst(id, soort) {
+    var st = LIVE[id];
+    return st ? YG.t('live.' + st + (soort === 'route' ? 'Adres' : '')) : '';
+  }
+  function livePlek(v) { return isVandaag(v) ? '<span data-live="' + esc(v.id) + '" data-live-soort="' + v.soort + '"></span>' : ''; }
+  function liveVul() {
+    document.querySelectorAll('[data-live]').forEach(function (el) {
+      var id = el.getAttribute('data-live'), st = LIVE[id] || '';
+      el.className = st ? 'yg-gemeld yg-gemeld--' + st : '';
+      el.textContent = liveTekst(id, el.getAttribute('data-live-soort'));
+    });
   }
 
   // Het houten bordje van een organisator (Christian, 22 dec 2026) op de pagina
@@ -205,8 +258,15 @@
   }
 
   // Kringloop- en tweedehandswinkels (OpenStreetMap) via get_winkels_publiek, in porties van 1000.
-  var WINKEL_CACHE = 'yg-site-winkels-1';
+  var WINKEL_CACHE = 'yg-site-winkels-1', WINKELS = null;
   function winkels() {
+    if (!WINKELS) {
+      WINKELS = laadWinkels();
+      WINKELS.catch(function () { WINKELS = null; });
+    }
+    return WINKELS;
+  }
+  function laadWinkels() {
     var c = opslag(function () { return JSON.parse(sessionStorage.getItem(WINKEL_CACHE)); });
     if (c && c.t > Date.now() - 60 * 60 * 1000 && Array.isArray(c.d)) return metGemeldeWinkels(c.d);
     var alle = [];
@@ -566,7 +626,7 @@
         '<span class="yg-item__day yg-item__day--' + v.soort + '">' + esc(dagTekst(v)) + '</span>' +
         '<strong>' + esc(v.titel) + '</strong>' +
         '<span class="yg-meta">' + esc([v.plaats, v.km != null ? Math.round(v.km) + ' ' + YG.t('unit.km') : ''].filter(Boolean).join(', ')) +
-          (v.locatie ? ' <span class="yg-lt yg-lt--' + v.locatie + '">' + esc(locatieTekst(v)) + '</span>' : '') + '</span>' +
+          (v.locatie ? ' <span class="yg-lt yg-lt--' + v.locatie + '">' + esc(locatieTekst(v)) + '</span>' : '') + '</span>' + livePlek(v) +
       '</span></a>';
     return li;
   }
@@ -787,8 +847,10 @@
       return (a.dagen[0] + (a.begin || '')).localeCompare(b.dagen[0] + (b.begin || ''));
     }
 
+    var verborgen = false;   // Mijn route: alleen de stops, de rest even weg
     function teken() {
       laag.clearLayers(); markers = {};
+      if (verborgen) { weg(); return; }
       var groeperen = window.L.markerClusterGroup && !opties.stil && map.getZoom() < GROEP_TOT_ZOOM;
       if (groeperen) tekenGroepen(); else weg();
       var grens = map.getBounds().pad(0.15);
@@ -860,6 +922,7 @@
         if (m.getElement) { var e = m.getElement(); if (e && e.firstChild) e.firstChild.classList.toggle('is-selected', aan || state.gekozen === id); }
         else m.setStyle({ radius: aan ? 9 : 6 });
       },
+      verberg: function (aan) { verborgen = !!aan; if (map._loaded) teken(); },
       teken: teken
     };
   }
@@ -931,7 +994,7 @@
     laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,
-    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, meetZoek: meetZoek, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, isVintage: function (w) { return !!VINTAGE[w.soort]; }, stopKraam: stopKraam, liveStart: liveStart, liveVan: liveVan, liveTekst: liveTekst, livePlek: livePlek, liveVul: liveVul, isVandaag: isVandaag, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, meetZoek: meetZoek, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

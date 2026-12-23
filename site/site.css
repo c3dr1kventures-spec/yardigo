@@ -20,6 +20,7 @@
   --yg-fern: #7BA67B;
   --yg-terra: #E07B39;
   --yg-terra-dark: #C5612A;
+  --yg-terra-text: #A84E1C;
   --yg-amber: #F2A830;
   --yg-amber-text: #7A5A10;
   --yg-plum: #7A4E8C;
@@ -65,7 +66,7 @@ a:hover { color: var(--yg-forest-dark); }
 :focus-visible { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
 button, .yg-btn, .yg-chip { touch-action: manipulation; }
-.yg-skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--yg-ink); color: #FFFFFF; font-weight: 600; text-decoration: none; }
+.yg-skip { position: absolute; left: 12px; top: -60px; z-index: 1100; padding: 10px 14px; border-radius: 10px; background: var(--yg-ink); color: #FFFFFF; font-weight: 600; text-decoration: none; }
 .yg-skip:focus { top: 12px; color: #FFFFFF; }
 .yg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -109,19 +110,19 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
   .yg-header__end .yg-btn { padding: 10px 12px; font-size: 14px; }
 }
 /* Smalle desktop: 'Voor organisatoren' staat ook in de band en de voet. */
-@media (max-width: 1359px) {
+.yg-logo { flex: none; }
+@media (max-width: 1499px) {
   .yg-header__end > .yg-nav { display: none; }
-  .yg-header__bar > .yg-nav { gap: 16px; font-size: 14.5px; }
-  .yg-logo { flex: none; }
 }
-@media (max-width: 1119px) {
+@media (max-width: 1359px) {
   .yg-header__bar { gap: 16px; }
-  .yg-header__bar > .yg-nav { gap: 12px; font-size: 14px; }
+  .yg-header__bar > .yg-nav { gap: 13px; font-size: 14px; }
+  .yg-header__end { gap: 10px; }
   .yg-header__end .yg-btn { padding: 10px 14px; }
 }
 .yg-nav a { white-space: nowrap; }
-/* Met de Routeplanner erbij past het hoofdmenu pas vanaf ~1080px: daaronder het menuknopje. */
-@media (min-width: 960px) and (max-width: 1079px) {
+/* Het hoofdmenu past pas vanaf 1200px: daaronder het menuknopje. */
+@media (min-width: 960px) and (max-width: 1199px) {
   .yg-header__bar > .yg-nav { display: none; }
   .yg-menu-btn { display: grid; }
 }
@@ -133,7 +134,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 @media (max-width: 359px) { .yg-header__bar { gap: 8px; } .yg-header__end { gap: 8px; } .yg-header__end .yg-btn { padding: 10px 8px; font-size: 13px; } .yg-header .yg-logo { font-size: 18px; } }
 @media (max-width: 1359px) { .yg-btn.yg-naarkaart--breed { display: inline-flex; } }
 @media (min-width: 1360px) {
-  .yg-header > .yg-header__bar { max-width: 1400px; }
+  .yg-header > .yg-header__bar { max-width: 1480px; }
 }
 .yg-menu { display: none; border-top: 1px solid var(--yg-line); padding-block: 8px 16px; }
 .yg-menu.is-open { display: block; max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
@@ -395,7 +396,8 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
   .yg-card #locatie { order: -1; }
 }
 @media (min-width: 960px) {
-  .yg-layers { left: auto; right: 6px; top: auto; bottom: 10px; }
+  /* Naast de zoekkaart, niet eroverheen: die knop onderaan moet je kunnen lezen. */
+  .yg-layers { left: calc(max(0px, (100% - var(--yg-wrap)) / 2) + 424px); right: 6px; top: auto; bottom: 10px; }
 }
 
 /* Zoomknoppen op de kaart van de startpagina (op de telefoon knijp je). */
@@ -441,7 +443,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-gal__big .yg-sfeer { left: 12px; bottom: 12px; font-size: 13px; padding: 2px 8px; }
 .yg-item__day { font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); }
 .yg-item__day--oprit { color: var(--yg-amber-text); }
-.yg-item__day--route { color: var(--yg-terra-dark); }
+.yg-item__day--route { color: var(--yg-terra-text); }
 .yg-item__day--beurs { color: var(--yg-plum-text); }
 .yg-item strong { font-size: 16px; font-weight: 600; line-height: 1.3; }
 .yg-item .yg-meta { line-height: 1.35; }
@@ -645,10 +647,26 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-rt-grens p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--yg-ink); }
 .yg-rt-grens__btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .yg-rt-grens__btns .yg-btn { min-height: 40px; }
+/* Vierde stop zonder account: venster met uitleg (route.js, grensVenster). */
+.yg-grens { position: fixed; inset: 0; z-index: 3100; display: grid; place-items: center; padding: 16px; background: rgba(30, 41, 34, .5); }
+.yg-grens__vak { width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 22px; border-radius: var(--yg-radius-l); background: var(--yg-paper); box-shadow: 0 18px 50px rgba(30, 41, 34, .28); }
+.yg-grens__vak img { width: 72px; height: 72px; object-fit: contain; }
+.yg-grens__vak h2 { margin: 6px 0 6px; font-size: 22px; line-height: 1.2; }
+.yg-grens__vak h2:focus { outline: none; }
+.yg-grens__vak p { margin: 0 0 16px; }
+.yg-grens__btns { display: grid; gap: 8px; }
+.yg-grens__btns .yg-btn { justify-content: center; min-height: 48px; }
+/* Live gemeld door de verkoper (kaart.js). Tekst zegt het; het stipje helpt. */
+.yg-gemeld { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); }
+.yg-gemeld::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--yg-live); }
+.yg-gemeld--bijna_leeg { color: #8A4A12; }
+.yg-gemeld--bijna_leeg::before { background: var(--yg-terra); }
+.yg-gemeld--gesloten { color: var(--yg-muted); }
+.yg-gemeld--gesloten::before { background: var(--yg-muted); }
 .yg-routelijst__btns button:not(:disabled):hover, .yg-mijnroutes__btns button:hover { border-color: var(--yg-ink); background: var(--yg-tint); }
 .yg-mijnroutes__open:hover strong { text-decoration: underline; }
 .yg-rt-sugg { display: grid; gap: 8px; padding: 12px 14px; border: 1px dashed var(--yg-line-strong); border-radius: 12px; }
-.yg-rt-sugg h3 { margin: 0; font-size: 16px; }
+.yg-rt-sugg :is(h2, h3) { margin: 0; font-size: 16px; }
 .yg-rt-sugg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .yg-rt-sugg li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .yg-rt-sugg .yg-stop { width: 14px; height: 14px; border-width: 2px; box-shadow: none; }
@@ -919,6 +937,25 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-tegel:hover { border-color: var(--yg-forest); }
 .ygf-tegel strong { display: block; font-size: 17px; margin: 0 0 4px; }
 .ygf-tegel small { color: var(--yg-muted); font-size: 14px; }
+.acc-nu { margin: 0 0 22px; }
+.acc-nu .acc-plekken__lijst li { background: #FDF1E7; border-color: #F0D3BA; }
+.acc-rollen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 0 0 22px; }
+.acc-rollen > .ygf-card { display: flex; flex-direction: column; margin: 0; }
+.acc-rollen .ygf-h3 { margin-top: 0; }
+.acc-rollen .yg-meta { margin: 0 0 12px; }
+.acc-knoppen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.acc-lijst, .acc-links { list-style: none; margin: 0 0 12px; padding: 0; }
+.acc-lijst li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--yg-line); }
+.acc-lijst li > span:first-child { flex: 1 1 200px; min-width: 0; }
+.acc-lijst small, .acc-links small { display: block; color: var(--yg-muted); font-size: 14px; }
+.acc-lijst__acties { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.acc-lijst__acties .ygf-link { display: inline-flex; align-items: center; min-height: 32px; }
+.acc-links li { padding: 9px 0; border-top: 1px solid var(--yg-line); }
+.acc-links li:first-child { border-top: 0; padding-top: 0; }
+.acc-links { margin-bottom: 0; }
+.acc-links li:last-child { padding-bottom: 0; }
+.ygf-card > .ygf-h3:first-child { margin-top: 0; }
+.acc-links a { font-weight: 600; color: var(--yg-forest); }
 .acc-plekken { margin: 0 0 22px; }
 .acc-plekken__lijst { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .acc-plekken__lijst li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }

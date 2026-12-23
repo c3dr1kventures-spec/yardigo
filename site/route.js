@@ -24,12 +24,15 @@
 // staat (geen zwevende knop, geen sluitknop); window.YG_ROUTE_BASIS = adres voor
 // deellinks (https://yardigo.nl); window.YG_ROUTE_TOON() = naar het paneel gaan;
 // window.YG_ROUTE_POORT() = false als toevoegen nu niet mag (de app: eerst inloggen).
-// Op de website: zonder account tot GRATIS stops; daarna eerst inloggen via /app.
-// Routeplanner (/route, route.html): window.YG_ROUTE_PAGINA = element voor de
-// stoplijst, YG_ROUTE_BALK = de balk onderaan (overzicht, delen, navigatie),
+// Op de website: zonder account tot GRATIS stops; daarna eerst inloggen (/account).
+// De stop die je wilde toevoegen wacht zolang en komt er na het inloggen bij.
+// Kaartpagina (/kaart en /route zijn één pagina met twee weergaven, zie
+// site/kaartpagina.js): window.YG_ROUTE_PAGINA = element voor de stoplijst, YG_ROUTE_BALK = de balk onderaan (overzicht, delen, navigatie),
 // YG_ROUTE_DAG = de regel met datum, vertrek, start, einde en vervoer. Klik op
 // een stop of pin: event 'yg-route-toon' (detail: { stop, nr }) voor de detailkolom
-// (site/routepagina.js). Deellinks: /route/<code> (account) of /route?stops=….
+// (site/routepagina.js). YGRoute.zicht(aan) zegt of Mijn route in beeld is; in
+// Ontdekken tekenen we alleen de gekozen stops. 'yg-weergave' vraagt de pagina om
+// Mijn route te tonen. Deellinks: /route/<code> (account) of /route?stops=….
 // Stops met exact: true (de app kent soms het echte adres) gaan nooit precies
 // mee in een deellink: dan alleen het gebied.
 // ═══════════════════════════════════════════════════════════════════════
@@ -51,13 +54,14 @@
   function pagina() { return !!window.YG_ROUTE_PAGINA; }
   var balk = null, dagEl = null, gekozen = null, opties = false, deelNu = null, geslimd = false;
   // Alleen op de routeplanner: de vraag bij Optimaliseer ('op tijd' of 'kortste') en de uitleg.
-  // Rondleiding: bij het eerste gebruik per stap een kaartje met wat je moet doen (1-4, 5 = klaar).
-  var vraag = false, uitleg = false, STAP = 'yg-rp-stap', stap = +lees(STAP) || 1;
+  // Eerste keer: één regel van Cedrik bij de stap waar je bent (1-4, 5 = klaar). De
+  // hele uitleg staat achter "Hoe werkt routeplannen?" (uitleg = open, uitlegStap = waar).
+  var vraag = false, uitleg = false, uitlegStap = 1, STAP = 'yg-rp-stap', stap = +lees(STAP) || 1;
   function zetStap(n) { stap = n; schrijf(STAP, n); }
-  var kijk = 0;   // de stap waar iemand zelf naartoe bladerde (0 = volg de route)
+  var zicht = true;   // kaartpagina: is Mijn route in beeld?
+  var TIPS = 'yg-rt-tips', tips = lees(TIPS) !== 0;   // suggesties langs de route tonen
   function coachStap() {
     if (stap >= 5) return 0;
-    if (kijk) return kijk;
     if (stops.length < 2) return 1;
     var c = Math.max(stap, 2);
     return c === 3 && stops.length < 3 ? 4 : c;
@@ -112,29 +116,78 @@
 
   // Mag er iets bij? Weghalen mag altijd. Wie ooit in /app inlogde (ook met een
   // verlopen sessie) heeft een account en plant onbeperkt.
-  var GRATIS = 3, grens = false;
-  function magToevoegen() {
+  var GRATIS = 3, WACHT = 'yg-route-wacht', erbij = '';
+  function magToevoegen(stop) {
     if (typeof window.YG_ROUTE_POORT === 'function') return window.YG_ROUTE_POORT() !== false;
     if (stops.length < GRATIS || heeftAccount()) return true;
-    grens = true; weergave = 'route';
-    open(true); meld(t('rt.limit'));
+    schrijf(WACHT, { t: Date.now(), route: actief.id, stop: stop });
+    grensVenster(stop);
     return false;
+  }
+  var INLOGGEN = '/account?terug=%2Froute&waarom=route';
+  // Uitleg bij de vierde stop: wat er met je route gebeurt, en meteen kunnen inloggen.
+  function grensVenster(stop) {
+    var van = document.activeElement, d = document.createElement('div');
+    d.className = 'yg-grens';
+    d.innerHTML = '<div class="yg-grens__vak" role="dialog" aria-modal="true" aria-labelledby="yg-grens-kop"><img src="/site/img/cedrik-zwaai.png" alt="" width="72" height="72">' +
+      '<h2 id="yg-grens-kop" tabindex="-1">' + esc(t('rt.limitT')) + '</h2><p>' + esc(t('rt.limitTxt', { t: stop.titel })) + '</p>' +
+      '<div class="yg-grens__btns"><a class="yg-btn yg-btn--primary" href="' + INLOGGEN + '">' + esc(t('rt.limitIn')) + '</a>' +
+      '<a class="yg-btn yg-btn--outline" href="' + INLOGGEN + '&nieuw=1">' + esc(t('rt.limitNew')) + '</a>' +
+      '<button type="button" class="yg-btn yg-btn--ghost">' + esc(t('rt.limitLater')) + '</button></div></div>';
+    function dicht() { document.removeEventListener('keydown', toets, true); d.remove(); if (van && van.focus) van.focus(); }
+    function niet() { try { localStorage.removeItem(WACHT); } catch (e) { /* niets */ } dicht(); if (paneel && !paneel.hidden) tekenPaneel(); }
+    function toets(e) {
+      if (e.key === 'Escape') { e.stopPropagation(); niet(); return; }
+      if (e.key !== 'Tab') return;
+      var f = d.querySelectorAll('a, button'), a = document.activeElement;
+      if (e.shiftKey && (a === f[0] || !d.contains(a) || a.id)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('button')) niet(); });
+    document.addEventListener('keydown', toets, true);
+    document.body.appendChild(d);
+    d.querySelector('h2').focus();
+  }
+  function wachtend() {
+    var w = lees(WACHT);
+    return w && w.stop && w.stop.id && w.t > Date.now() - 7 * 864e5 ? w : null;
+  }
+  // Terug van het inloggen: de stop die wachtte alsnog in dezelfde route zetten, en dat zeggen.
+  function haalWachtOp() {
+    var w = wachtend();
+    if (!w || ingebed() || !heeftAccount()) return;
+    try { localStorage.removeItem(WACHT); } catch (e) { /* niets */ }
+    var r = routes.filter(function (x) { return x.id === w.route; })[0];
+    if (r && r !== actief) { actief = r; stops = r.stops; geslimd = r.slim || false; }
+    if (!heeft(w.stop.id)) { stops.push(w.stop); geslimd = false; }
+    erbij = t('rt.limitDone', { t: w.stop.titel });
+    bewaar(); meld(erbij);
   }
   function heeftAccount() { var s = lees(SESSIE); return !!(s && s.user && s.user.id); }
   function wissel(stop) {
     var i = plek(stop.id);
-    if (i < 0 && !magToevoegen()) return;
-    terug = null; geslimd = false;
+    if (i < 0 && !magToevoegen(stop)) return;
+    terug = null; erbij = ''; geslimd = false;
     if (i > -1) stops.splice(i, 1); else { stops.push(stop); if (window.YG && YG.meet) YG.meet('route_planner_add', stop.id); }
     bewaar();
     meld(t(i > -1 ? 'rt.removed' : 'rt.added', { t: stop.titel }));
+    // Kaartpagina: kort laten zien dat het gelukt is, zonder het zoeken te onderbreken.
+    if (pagina() && !zicht) flits(t(i > -1 ? 'rp.toastOff' : 'rp.toastOn', { n: stops.length }));
+  }
+  var flitsTijd = 0;
+  function flits(tekst) {
+    var el = document.getElementById('yg-rp-flits');
+    if (!el) { el = document.createElement('div'); el.id = 'yg-rp-flits'; el.className = 'yg-toast'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); void el.offsetWidth; }
+    el.textContent = tekst; el.classList.add('is-open');
+    clearTimeout(flitsTijd); flitsTijd = setTimeout(function () { el.classList.remove('is-open'); }, 2200);
   }
 
   // ── Knoppen op popups en pagina's ────────────────────────────────────
   function knop(stop, klasse) {
     bekend[stop.id] = stop;
     var aan = heeft(stop.id);
-    return '<button type="button" class="yg-btn yg-routeknop ' + (klasse || 'yg-btn--outline') + '" data-route-id="' + esc(stop.id) + '" aria-pressed="' + aan + '">' +
+    return '<button type="button" class="yg-btn yg-routeknop ' + (klasse || 'yg-btn--outline') + '" data-route-id="' + esc(stop.id) + '" aria-pressed="' + aan + '"' +
+      (/--klein/.test(klasse) ? ' aria-label="' + esc(t(aan ? 'rt.in' : 'rt.add') + ': ' + stop.titel) + '"' : '') + '>' +
       esc(t(aan ? 'rt.in' : 'rt.add')) + '</button>';
   }
 
@@ -143,6 +196,7 @@
       var aan = heeft(b.getAttribute('data-route-id'));
       b.setAttribute('aria-pressed', String(aan));
       b.textContent = t(aan ? 'rt.in' : 'rt.add');
+      if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', b.textContent + ': ' + (bekend[b.getAttribute('data-route-id')] || {}).titel);
     });
     if (!knopEl) return;
     knopEl.hidden = !stops.length;
@@ -162,7 +216,7 @@
 
   // Wie bij stap 4 de navigatie start, heeft de rondleiding gehad.
   document.addEventListener('click', function (e) {
-    if (pagina() && e.target.closest && e.target.closest('.yg-rp-start') && coachStap() === 4) { zetStap(5); setTimeout(tekenPaneel, 0); }
+    if (pagina() && e.target.closest && e.target.closest('.yg-rp-start') && !uitleg && coachStap() === 4) { zetStap(5); setTimeout(tekenPaneel, 0); }
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-route-id]');
@@ -239,6 +293,7 @@
       return info;
     }
     if (s.begin) info.tijd = hhmm(s.begin) + (s.eind ? '-' + hhmm(s.eind) : '');
+    if (d === vandaag() && s.soort !== 'route' && window.YGKaart && YGKaart.liveVan && YGKaart.liveVan(s.id) === 'gesloten') info.let = t('live.meldtDicht');
     if (s.tot && s.tot < vandaag()) info.let = t('rt.past');
     else if (s.van && (d < s.van || d > s.tot)) info.let = t('rt.notOn', { d: dagNaam(d, true) });
     if (controle[s.id] === 'gewijzigd' && !info.let) info.let = t('rt.changed', { d: dagNaam(s.van, true) });
@@ -250,6 +305,7 @@
     var K = window.YGKaart;
     var verkopen = stops.filter(function (s) { return s.soort !== 'winkel'; });
     if (!K || !verkopen.length) return;
+    if (!ingebed() && K.liveStart) K.liveStart(verkopen);
     K.laad().then(function (lijst) {
       var per = {};
       lijst.forEach(function (v) { per[v.id] = v; });
@@ -516,17 +572,21 @@
   // Toevoegen op de plek waar hij het minst omrijdt: na de stop waar hij het dichtst bij ligt.
   function voegSuggestieToe(id) {
     var s = suggesties().filter(function (x) { return x.stop.id === id; })[0];
-    if (!s || !magToevoegen()) return;
+    if (!s || !magToevoegen(s.stop)) return;
     var plekInStops = Math.max(0, s.na - (actief.start ? 1 : 0));
     stops.splice(Math.min(plekInStops, stops.length), 0, s.stop);
     bewaar();
     meld(t('rt.added', { t: s.stop.titel }));
   }
   function suggestieHtml() {
+    var kop = '<section class="yg-rt-sugg" aria-labelledby="yg-rt-sugg-kop"><' + (pagina() ? 'h2' : 'h3') + ' id="yg-rt-sugg-kop">' + esc(t('rt.suggTitle')) + '</' + (pagina() ? 'h2' : 'h3') + '>';
+    // Routeplanner: tips uitzetten kan, in de lijst en op de kaart.
+    if (pagina()) kop += '<button type="button" class="yg-btn yg-btn--ghost yg-rt-sugg__knop" data-actie="tips" aria-pressed="' + tips + '">' + esc(t(tips ? 'rt.suggOff' : 'rt.suggOn')) + '</button>';
+    if (pagina() && !tips) return kop + '</section>';
     laadKandidaten();
     var lijst = suggesties();
     planOmweg(lijst);
-    var html = '<section class="yg-rt-sugg" aria-labelledby="yg-rt-sugg-kop"><h3 id="yg-rt-sugg-kop">' + esc(t('rt.suggTitle')) + '</h3>';
+    var html = kop;
     if (lijst.length) {
       var winkels = lijst.filter(function (x) { return x.stop.soort === 'winkel'; }).length;
       html += '<p class="yg-meta">' + esc(t((winkels === lijst.length ? 'rt.suggShops' : 'rt.suggN') + (lijst.length === 1 ? '1' : ''), { n: lijst.length })) + '</p><ul>';
@@ -732,6 +792,7 @@
   // ── Paneel ───────────────────────────────────────────────────────────
   function bouw() {
     if (pagina()) {
+      zicht = window.YG_WEERGAVE !== 'ontdek';
       var q = function (x) { return typeof x === 'string' ? document.querySelector(x) : x; };
       paneel = q(window.YG_ROUTE_PAGINA);
       paneel.classList.add('yg-rp-lijst');
@@ -803,7 +864,9 @@
     werkKnoppenBij();
     leesDeelLink();
     controleer();
+    haalWachtOp();
     haalAccount();
+    if (!ingebed()) document.addEventListener('yg-live', function () { tekenPaneel(); tekenKaart(); });
   }
 
   function onthoud(tekst) { terug = { stops: stops.slice(), geweest: actief.geweest.slice(), tekst: tekst }; }
@@ -823,7 +886,9 @@
     if (actie === 'op' || actie === 'neer') geslimd = false;
     var r = rid && routes.filter(function (x) { return x.id === rid; })[0];
     if (actie === 'sluit') open(false);
-    else if (actie === 'grensNee') { grens = false; tekenPaneel(); focusKop(); }
+    else if (actie === 'wachtWeg') { try { localStorage.removeItem(WACHT); } catch (x) { /* niets */ } tekenPaneel(); focusKop(); }
+    else if (actie === 'dag') { dagOpen = !dagOpen; tekenDag(); var dk = dagEl.querySelector('.yg-rp-dag__knop'); if (dk) dk.focus(); }
+    else if (actie === 'tips') { tips = !tips; schrijf(TIPS, tips ? 1 : 0); tekenPaneel(); tekenKaart(); var tk = paneel.querySelector('[data-actie="tips"]'); if (tk) tk.focus(); }
     else if (actie === 'grootte') { paneel.classList.toggle('is-vol'); tekenPaneel(); var gr = paneel.querySelector('[data-actie="grootte"]'); if (gr) gr.focus(); }
     else if (actie === 'op' && i > 0) { stops.splice(i - 1, 0, stops.splice(i, 1)[0]); bewaar(); focusOp('op', i - 1); }
     else if (actie === 'neer' && i < stops.length - 1) { stops.splice(i + 1, 0, stops.splice(i, 1)[0]); bewaar(); focusOp('neer', i + 1); }
@@ -839,12 +904,12 @@
       var vr = paneel.querySelector(vraag ? '#yg-rp-vraag' : '[data-actie="kortste"]');
       if (vr) { vr.focus({ preventScroll: true }); vr.scrollIntoView({ block: 'nearest' }); }
     }
-    else if (actie === 'slimTijd' || actie === 'slimKort') { vraag = false; if (coachStap() === 3) { zetStap(4); kijk = 0; } slimOverDeWeg(actie === 'slimKort'); focusKop(); }
-    else if (actie === 'coachOpnieuw') { zetStap(1); kijk = 1; uitleg = false; tekenPaneel(); focusCoach(); }
+    else if (actie === 'slimTijd' || actie === 'slimKort') { vraag = false; if (coachStap() === 3) zetStap(4); slimOverDeWeg(actie === 'slimKort'); focusKop(); }
+    else if (actie === 'coachKlaar') { zetStap(5); tekenPaneel(); focusUitleg(); }
     else if (actie === 'uitleg') {
-      uitleg = !uitleg;
+      uitleg = !uitleg; uitlegStap = coachStap() || 1;
       tekenPaneel();
-      var uk = paneel.querySelector('.yg-rp-hoe__knop'); if (uk) uk.focus();
+      if (uitleg) focusCoach(); else focusUitleg();
     }
     else if (actie === 'sugg') voegSuggestieToe(b.getAttribute('data-sid'));
     else if (actie === 'suggWinkels') { laadWinkels(); b.disabled = true; }
@@ -888,6 +953,7 @@
 
   function wijzig(e) {
     var el = e.target;
+    if (stap < 3 && stops.length > 1) zetStap(3);   // je dag is ingesteld: volgende tip
     if (el.id === 'yg-rt-datum') { actief.datum = el.value || ''; bewaar(); }
     else if (el.id === 'yg-rt-vertrek') { actief.vertrek = el.value || '09:00'; bewaar(); }
     else if (el.getAttribute('data-bezoek') != null) {
@@ -910,7 +976,14 @@
 
   function open(aan) {
     if (aan && window.YG && YG.meet) YG.meet('route_planner_open');
-    if (pagina()) { if (aan) { weergave = 'route'; tekenPaneel(); } return; }
+    if (pagina()) {
+      if (!aan) return;
+      weergave = 'route';
+      window.YG_WEERGAVE = 'route';
+      try { document.dispatchEvent(new CustomEvent('yg-weergave', { detail: 'route' })); } catch (e) { /* oude browser */ }
+      tekenPaneel();
+      return;
+    }
     if (ingebed()) {
       weergave = 'route'; tekenPaneel();
       if (aan && typeof window.YG_ROUTE_TOON === 'function') window.YG_ROUTE_TOON();
@@ -957,7 +1030,7 @@
           '<button type="submit" class="yg-btn yg-btn--primary">' + esc(t('rt.save')) + '</button></form></li>';
       }
       var regel = '<li' + (huidig ? ' aria-current="true"' : '') + '><button type="button" class="yg-mijnroutes__open" data-actie="kies" data-rid="' + rid + '">' +
-        '<strong>' + esc(naamVan(r)) + '</strong><span class="yg-meta">' + esc(t('rt.stopsN', { n: r.stops.length }) + (r.datum ? ' · ' + dagNaam(r.datum, true) : '')) + '</span></button>';
+        '<strong>' + esc(naamVan(r)) + '</strong><span class="yg-meta">' + esc(t(r.stops.length === 1 ? 'rt.stopsN1' : 'rt.stopsN', { n: r.stops.length }) + (r.datum ? ' · ' + dagNaam(r.datum, true) : '')) + '</span></button>';
       if (wisVraag === r.id) {
         regel += '<span class="yg-mijnroutes__vraag" role="group" aria-label="' + esc(t('rt.delAsk')) + '">' + esc(t('rt.delAsk')) +
           ' <button type="button" class="yg-btn yg-btn--primary" data-actie="wisJa" data-rid="' + rid + '">' + esc(t('rt.yes')) + '</button>' +
@@ -972,22 +1045,23 @@
     }).join('') + '</ul>';
     html += '<button type="button" class="yg-btn yg-btn--primary yg-btn--block" data-actie="nieuw">+ ' + esc(t('rt.newRoute')) + '</button>';
     html += sessie() ? '<p class="yg-meta">' + esc(t('rt.inAccount')) + '</p>'
-      : '<p class="yg-meta">' + esc(t('rt.localOnly')) + ' <a href="/app">' + esc(t('rt.login')) + '</a></p>';
+      : '<p class="yg-meta">' + esc(t('rt.localOnly')) + ' <a href="' + (ingebed() ? '/app' : INLOGGEN) + '">' + esc(t('rt.login')) + '</a></p>';
     paneel.innerHTML = html; paneel._yg = null;
   }
 
   function tekenPaneel() {
-    if (!paneel || paneel.hidden) return;
+    if (!paneel || paneel.hidden || (pagina() && !zicht)) return;
+    tekenInhoud();
+    if (window.YGKaart && YGKaart.liveVul) YGKaart.liveVul();
+  }
+  function tekenInhoud() {
     if (weergave === 'lijst') { tekenLijst(); if (pagina()) { tekenBalk(); tekenDag(); } return; }
     if (pagina()) { tekenPagina(); tekenBalk(); tekenDag(); return; }
     var gebied = stops.some(function (s) { return s.benadering; });
     var html = greepHtml() + '<div class="yg-routepaneel__kop"><h2 id="yg-route-kop" tabindex="-1">' + esc(naamVan(actief)) + '</h2>' +
       '<button type="button" class="yg-btn yg-btn--ghost yg-routepaneel__mijn" data-actie="mijn">' + esc(t('rt.myRoutes')) + (routes.length > 1 ? ' (' + routes.length + ')' : '') + '</button>' +
       '<button type="button" class="yg-routepaneel__dicht" data-actie="sluit" aria-label="' + esc(t('rt.close')) + '">×</button></div>';
-    if (grens && stops.length < GRATIS) grens = false;
-    if (grens) html += '<div class="yg-rt-grens" role="status"><p>' + esc(t('rt.limit')) + '</p><div class="yg-rt-grens__btns">' +
-      '<a class="yg-btn yg-btn--primary" href="/app#route">' + esc(t('rt.limitBtn')) + '</a>' +
-      '<button type="button" class="yg-btn yg-btn--ghost" data-actie="grensNee">' + esc(t('rt.limitLater')) + '</button></div></div>';
+    html += wachtHtml();
     if (terug) html += '<p class="yg-rt-terug" role="status">' + esc(terug.tekst) + ' <button type="button" class="yg-btn yg-btn--outline" data-actie="ongedaan">' + esc(t('rt.undo')) + '</button></p>';
     if (!ingebed() && stops.length) html += '<a class="yg-btn yg-btn--outline" href="/route">' + esc(t('rp.bigView')) + ' →</a>';
     if (!stops.length) {
@@ -1031,7 +1105,7 @@
         '<span class="yg-routelijst__greep" aria-hidden="true" title="' + esc(t('rt.drag')) + '">⋮⋮</span>' +
         '<span class="yg-stop yg-stop--' + s.soort + '" aria-hidden="true">' + (i + 1) + '</span>' +
         '<span class="yg-routelijst__txt"><strong>' + esc(s.titel) + '</strong><span class="yg-meta">' + esc(regel) + '</span>' + tijdregel +
-        (info.let ? '<span class="yg-routelijst__let">' + esc(info.let) + '</span>' : '') + '</span>' +
+        (info.let ? '<span class="yg-routelijst__let">' + esc(info.let) + '</span>' : '') + liveHtml(s) + '</span>' +
         '<span class="yg-routelijst__btns">' +
           '<button type="button" data-actie="geweest" data-i="' + i + '" aria-pressed="' + gehad + '" aria-label="' + esc(t('rt.done') + ': ' + s.titel) + '" title="' + esc(t('rt.done')) + '">✓</button>' +
           '<button type="button" data-actie="op" data-i="' + i + '" aria-label="' + esc(t('rt.up') + ': ' + s.titel) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
@@ -1070,6 +1144,19 @@
     paneel.innerHTML = html;
   }
 
+  // Live gemeld door de verkoper (open, bijna leeg, dicht); leeg als er niets gemeld is.
+  function liveHtml(s) { return !ingebed() && s.van && window.YGKaart && YGKaart.livePlek ? YGKaart.livePlek(s) : ''; }
+  // Stop die op inloggen wacht, en het bericht dat hij is toegevoegd.
+  function wachtHtml() {
+    if (ingebed()) return '';
+    if (erbij) return '<p class="yg-rt-terug" role="status"><span>' + esc(erbij) + '</span></p>';
+    var w = wachtend();
+    if (!w || w.route !== actief.id || heeft(w.stop.id) || heeftAccount()) return '';
+    return '<div class="yg-rt-grens" role="status"><p>' + esc(t('rt.waits', { t: w.stop.titel })) + '</p><div class="yg-rt-grens__btns">' +
+      '<a class="yg-btn yg-btn--primary" href="' + INLOGGEN + '">' + esc(t('rt.limitIn')) + '</a>' +
+      '<button type="button" class="yg-btn yg-btn--ghost" data-actie="wachtWeg">' + esc(t('rt.waitsNo')) + '</button></div></div>';
+  }
+
   function knoppenPerDeel(rij, sleutel, maakLink, klasse) {
     if (rij.length === 1) return '<a class="yg-btn ' + klasse + ' yg-btn--block" href="' + esc(maakLink(rij[0], 0)) + '" target="_blank" rel="noopener">' + esc(t(sleutel)) + '</a>';
     return '<div class="yg-rt-delen"><span class="yg-label">' + esc(t(sleutel)) + '</span><div class="yg-routepaneel__apps">' + rij.map(function (dl, k) {
@@ -1093,10 +1180,10 @@
     if (reis && !reis.fout && reis.sleutel === reisSleutel() && reis.lijn.length > 1) {
       L.polyline(reis.lijn, { color: '#FFFFFF', weight: 8, opacity: .9, interactive: false }).addTo(kaartLaag);
       L.polyline(reis.lijn, { color: '#2A5038', weight: 4, opacity: .9, interactive: false }).addTo(kaartLaag);
-      if (pagina()) tekenStukken();
+      if (pagina() && zicht) tekenStukken();
     } else if (p.length > 1) L.polyline(p.map(function (s) { return [s.lat, s.lng]; }), { color: '#1E2922', weight: 3, opacity: .55, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(kaartLaag);
     // Routeplanner: wat er ook langs de route open is, als kleine pin met een plusje.
-    if (pagina()) suggesties().forEach(function (x) {
+    if (pagina() && zicht && tips) suggesties().forEach(function (x) {
       var c = x.stop;
       L.marker([c.lat, c.lng], {
         icon: L.divIcon({ className: 'yg-rt-pin', html: '<span class="yg-rp-plus yg-rp-plus--' + c.soort + '">+</span>', iconSize: [24, 24], iconAnchor: [12, 12] }),
@@ -1107,7 +1194,12 @@
       L.marker([s.lat, s.lng], {
         icon: L.divIcon({ className: 'yg-rt-pin', html: '<span class="yg-stop yg-stop--' + s.soort + (gekozen === s.id ? ' is-gekozen' : '') + '">' + (i + 1) + '</span>', iconSize: [30, 30], iconAnchor: [15, 15] }),
         keyboard: false, zIndexOffset: 1000, title: (i + 1) + '. ' + s.titel
-      }).on('click', function () { if (pagina()) toon(i); else open(true); }).addTo(kaartLaag);
+      }).on('click', function () {
+        if (!pagina()) { open(true); return; }
+        if (zicht) { toon(i); return; }
+        // In Ontdekken: gewoon het kaartje van deze plek, niet ineens een ander scherm.
+        document.dispatchEvent(new CustomEvent('yg-route-stop', { detail: { stop: s, nr: i + 1 } }));
+      }).addTo(kaartLaag);
     });
     if (actief.start) {
       L.marker([actief.start.lat, actief.start.lng], {
@@ -1164,40 +1256,35 @@
     plek: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
   };
 
-  // Rondleiding: één kaartje bij de stap waar je bent. De knop waar het om gaat licht op.
+  // De hele uitleg: vier kaartjes die je opzij veegt, met Cedrik. Staat in de lijst,
+  // dus de kaart blijft in beeld. De knop waar de stap over gaat licht op.
   var COACH_REGELS = { 1: 'abc', 2: 'abc', 3: 'abc', 4: 'abcd' };
   function coachHtml() {
     return window.YGStappen ? YGStappen.html({
       id: 'yg-rp-coach', naam: esc(t('rp.how')), tel: esc(t('rp.cStep')), vorige: esc(t('rp.cPrev')), volgende: esc(t('rp.cNext')), klaar: esc(t('rp.cDone')), over: esc(t('rp.cSkip')),
       stappen: [1, 2, 3, 4].map(function (c) {
         return { titel: esc(t('rp.c' + c + 'T')), regels: COACH_REGELS[c].split('').map(function (x) { return esc(t('rp.c' + c + x)); }),
-          extra: c === 1 ? '<a class="yg-btn yg-btn--outline" href="/kaart">' + esc(t('nav.toMap')) + '</a>' : c === 3 && stops.length < 3 ? '<p class="yg-meta">' + esc(t('rp.c3min')) + '</p>' : '' };
+          extra: c === 1 ? '<p class="yg-meta">' + esc(t('rp.cVerschil')) + '</p>' : c === 3 && stops.length < 3 ? '<p class="yg-meta">' + esc(t('rp.c3min')) + '</p>' : '' };
       })
     }) : '';
   }
-  // De knop van de stap die je bekijkt licht op.
-  function coachLicht(c) {
-    var b = document.body.classList, was = b.contains('yg-coach');
-    for (var i = 1; i < 5; i++) b.toggle('yg-coach-' + i, i === c);
-    // Op de telefoon maakt de kaart plaats voor de uitleg; daarna meet hij zich opnieuw.
-    b.toggle('yg-coach', !!c);
-    if (was !== !!c) setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
-  }
-  function coachStart(c) {
+  function coachLicht(c) { for (var i = 1; i < 5; i++) document.body.classList.toggle('yg-coach-' + i, i === c); }
+  function coachStart() {
     var el = paneel.querySelector('#yg-rp-coach');
-    if (!el || el._stap === c) return;
-    el._stap = c;
-    YGStappen.start(el, c, function (n) { el._stap = n; kijk = n; zetStap(n); coachLicht(n); },
-      function () { zetStap(5); kijk = 0; tekenPaneel(); focusKop(); });
+    coachLicht(uitleg ? uitlegStap : 0);
+    if (!el || el._aan) return;
+    el._aan = true;
+    YGStappen.start(el, uitlegStap, function (n) { uitlegStap = n; coachLicht(n); },
+      function () { uitleg = false; zetStap(5); tekenPaneel(); focusUitleg(); });
   }
-  function focusCoach() { var c = paneel.querySelector('#yg-rp-coach') || paneel.querySelector('#yg-route-kop'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' }); } }
-
-  // "Hoe werkt het?": na de rondleiding een kort overzicht, met de rondleiding opnieuw.
-  function uitlegHtml() {
-    return '<div class="yg-rp-hoe"><button type="button" class="yg-rp-hoe__knop" data-actie="uitleg" aria-expanded="' + uitleg + '">' + esc(t('rp.how')) + '<span aria-hidden="true">' + (uitleg ? '−' : '+') + '</span></button>' +
-      (uitleg ? '<ol>' + [1, 2, 3, 4].map(function (i) {
-        return '<li><strong>' + esc(t('rp.how' + i + 'T')) + '</strong> ' + esc(t('rp.how' + i)) + '</li>';
-      }).join('') + '</ol><button type="button" class="yg-btn yg-btn--outline" data-actie="coachOpnieuw">' + esc(t('rp.cAgain')) + '</button>' : '') + '</div>';
+  function focusCoach() { var c = paneel.querySelector('#yg-rp-coach'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' }); } }
+  function focusUitleg() { var b = paneel.querySelector('.yg-rp-hoe'); if (b) b.focus(); }
+  // Eerste kennismaking: één regel bij waar je nu bent, weg te tikken.
+  function tipHtml() {
+    var c = coachStap();
+    if (!c || uitleg) return '';
+    return '<div class="yg-rp-kort"><img src="/site/img/cedrik-zwaai.png" alt="" width="44" height="44"><p>' + esc(t('rp.k' + c)) + '</p>' +
+      '<button type="button" class="yg-routepaneel__dicht" data-actie="coachKlaar" aria-label="' + esc(t('rp.kDicht')) + '">×</button></div>';
   }
   function vraagHtml() {
     var keuze = function (actie, kop, uit, extra) {
@@ -1216,24 +1303,19 @@
   function tekenPagina() {
     var n = stops.length;
     var html = '<div class="yg-rp-kop"><div class="yg-rp-kop__titel"><h1 id="yg-route-kop" tabindex="-1">' + esc(naamVan(actief)) + '</h1>' +
-      (n ? '<span class="yg-rp-badge">' + esc(t('rt.stopsN', { n: n })) + '</span>' : '') + '</div>' +
+      (n ? '<span class="yg-rp-badge">' + esc(t(n === 1 ? 'rt.stopsN1' : 'rt.stopsN', { n: n })) + '</span>' : '') + '</div>' +
       '<button type="button" class="yg-btn yg-btn--ghost yg-rp-mijn" data-actie="mijn">' + esc(t('rt.myRoutes')) + (routes.length > 1 ? ' (' + routes.length + ')' : '') + '</button></div>';
     if (terug) html += '<p class="yg-rt-terug" role="status">' + '<span>' + esc(terug.tekst + winstTekst()) + '</span>' + (terug.zelfde ? '' : ' <button type="button" class="yg-btn yg-btn--outline" data-actie="ongedaan">' + esc(t('rt.undo')) + '</button>') + '</p>';
-    var c = coachStap();
-    coachLicht(c);
-    html += c ? coachHtml() : uitlegHtml();
+    html += '<button type="button" class="yg-rp-hoe" data-actie="uitleg" aria-expanded="' + uitleg + '"><i aria-hidden="true">?</i>' + esc(t('rp.how')) + '</button>';
+    html += wachtHtml() + (uitleg ? coachHtml() : tipHtml());
     if (n > 2) html += '<div class="yg-rp-kop__rij"><p class="yg-meta">' + esc(t('rp.optHint', { n: n })) + '</p>' +
       ordenKnop('yg-btn yg-rp-slim', ICOON.slim, t('rp.optimize')).replace('<button ', '<button aria-expanded="' + vraag + '" ') + '</div>' + (vraag && !ordenen ? vraagHtml() : '');
     else if (n > 1) html += '<p class="yg-meta yg-rp-kop__rij">' + esc(t('rp.dragHint')) + '</p>';
-    if (grens && n < GRATIS) grens = false;
-    if (grens) html += '<div class="yg-rt-grens" role="status"><p>' + esc(t('rt.limit')) + '</p><div class="yg-rt-grens__btns">' +
-      '<a class="yg-btn yg-btn--primary" href="/app#route">' + esc(t('rt.limitBtn')) + '</a>' +
-      '<button type="button" class="yg-btn yg-btn--ghost" data-actie="grensNee">' + esc(t('rt.limitLater')) + '</button></div></div>';
-    if (!n && c) { zetHtml(paneel, html); coachStart(c); return; }
     if (!n) {
       zetHtml(paneel, html + '<div class="yg-rp-leeg"><img src="/site/img/cedrik-kaart.png" alt="" width="150" height="150">' +
         '<h2>' + esc(t('rp.emptyTitle')) + '</h2><p>' + esc(t('rp.emptyTxt')) + '</p>' +
         '<a class="yg-btn yg-btn--primary" href="/kaart">' + esc(t('rp.toMap')) + '</a></div>');
+      coachStart();
       return;
     }
     planReis();
@@ -1259,34 +1341,38 @@
         (regel ? '<span class="yg-meta">' + esc(regel) + '</span>' : '') +
         (info.tijd ? '<span class="yg-rp-stop__r">' + ICOON.klok + esc(info.tijd) + '</span>' : '') +
         (reisRegel ? '<span class="yg-rp-stop__r">' + vervoer + esc(reisRegel) + '</span>' : '') +
-        tijdregel + (info.let ? '<span class="yg-routelijst__let">' + esc(info.let) + '</span>' : '') + '</span>' +
+        tijdregel + (info.let ? '<span class="yg-routelijst__let">' + esc(info.let) + '</span>' : '') + liveHtml(s) + '</span>' +
         '<span class="yg-routelijst__btns">' +
           '<button type="button" data-actie="geweest" data-i="' + i + '" aria-pressed="' + gehad + '" aria-label="' + esc(t('rt.done') + ': ' + s.titel) + '" title="' + esc(t('rt.done')) + '">✓</button>' +
           '<button type="button" data-actie="weg" data-i="' + i + '" aria-label="' + esc(t('rt.remove') + ': ' + s.titel) + '" title="' + esc(t('rt.remove')) + '">×</button>' +
           '<button type="button" data-actie="op" data-i="' + i + '" aria-label="' + esc(t('rt.up') + ': ' + s.titel) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
           '<button type="button" data-actie="neer" data-i="' + i + '" aria-label="' + esc(t('rt.down') + ': ' + s.titel) + '"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
         '</span></li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol><a class="yg-btn yg-btn--outline yg-rp-erbij" href="/kaart">' + esc(t('rp.addStop')) + '</a>';
     if (stops.some(function (s) { return s.benadering; })) html += '<p class="yg-routepaneel__let">' + esc(t('rt.approx')) + '</p>';
     html += suggestieHtml();
     html += '<button type="button" class="yg-btn yg-btn--ghost" data-actie="leeg">' + esc(t('rt.clear')) + '</button>';
     zetHtml(paneel, html);
-    coachStart(c);
+    coachStart();
   }
 
   // Datum, vertrek, start, einde en vervoer als één regel boven de planner.
+  var dagOpen = false;
   function tekenDag() {
     if (!dagEl) return;
     if (!stops.length) { zetHtml(dagEl, ''); dagEl.hidden = true; return; }
     dagEl.hidden = false;
     var d = routeDatum();
-    zetHtml(dagEl, '<div class="yg-rp-veld"><label for="yg-rt-datum">' + esc(t('rt.date')) + '</label><input type="date" id="yg-rt-datum" value="' + esc(d) + '" min="' + esc(vandaag()) + '"></div>' +
+    // Telefoon: één regel met je keuzes; tikken klapt de velden uit (niets opzij te vegen).
+    var kort = [dagNaam(d, true), actief.vertrek || '09:00', actief.start ? t('rt.start') + ': ' + (actief.start.naam || '') : t('rp.noStart')].join(' · ');
+    zetHtml(dagEl, '<button type="button" class="yg-rp-dag__knop" data-actie="dag" aria-expanded="' + dagOpen + '"><span>' + esc(kort) + '</span><strong>' + esc(t(dagOpen ? 'rp.dayDone' : 'rp.dayEdit')) + '</strong></button><div class="yg-rp-dag__velden"' + (dagOpen ? ' data-open' : '') + '>' +
+      '<div class="yg-rp-veld"><label for="yg-rt-datum">' + esc(t('rt.date')) + '</label><input type="date" id="yg-rt-datum" value="' + esc(d) + '" min="' + esc(vandaag()) + '"></div>' +
       '<div class="yg-rp-veld"><label for="yg-rt-vertrek">' + esc(t('rt.depart')) + '</label><input type="time" id="yg-rt-vertrek" value="' + esc(actief.vertrek || '09:00') + '" step="900"></div>' +
       puntKeuze('start').replace('yg-rt-punt', 'yg-rt-punt yg-rp-veld') + puntKeuze('eind').replace('yg-rt-punt', 'yg-rt-punt yg-rp-veld') +
       '<div class="yg-rp-veld"><span class="yg-label" id="yg-rt-hoe">' + esc(t('rt.how')) + '</span><div class="yg-seg" role="group" aria-labelledby="yg-rt-hoe">' +
       [['auto', 'rt.car'], ['fiets', 'rt.bike'], ['lopen', 'rt.walk']].map(function (o) {
         return '<button type="button" data-vervoer="' + o[0] + '" aria-pressed="' + (actief.vervoer === o[0]) + '" aria-label="' + esc(t(o[1])) + '" title="' + esc(t(o[1])) + '">' + ICOON[o[0]] + '</button>';
-      }).join('') + '</div></div>');
+      }).join('') + '</div></div></div>');
   }
 
   function deelTekst() { return t('rp.shareText', { n: stops.length, d: dagNaam(routeDatum(), true) }); }
@@ -1448,7 +1534,9 @@
     toon: function (id) { var i = plek(id); if (i > -1) toon(i); }, gekozen: function () { return gekozen; },
     suggesties: function () { return suggesties().map(function (x) { return x.stop; }); },
     datum: function () { return routeDatum(); }, beeld: beeldVan, onthoud: function (stop) { bekend[stop.id] = stop; },
-    aantal: function () { return stops.length; } };
+    aantal: function () { return stops.length; },
+    // Kaartpagina: is Mijn route in beeld (true) of Ontdekken (false)?
+    zicht: function (aan) { if (zicht === !!aan) return; zicht = !!aan; if (!zicht) coachLicht(0); tekenPaneel(); tekenKaart(); } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouw); else bouw();
 })();

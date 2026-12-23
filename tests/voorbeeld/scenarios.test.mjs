@@ -1,0 +1,176 @@
+// De 28 scenario's uit de opdracht van 23 dec 2026, met fictieve gegevens.
+// Eerst: node tests/voorbeeld/bouw.mjs   Dan: node --test tests/voorbeeld/scenarios.test.mjs
+// Geen enkel verzoek gaat naar de echte database; alles buiten Leaflet en fonts wordt geblokkeerd.
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+import { maakServer, nepSessie } from './server.mjs';
+import { chromiumPad, route, UTRECHT } from './foto.mjs';
+import { listings, plus, vandaag, woensdagOver } from './data.mjs';
+import { maakRouteHtml } from '../../scripts/maak-route.mjs';
+
+const REPO = resolve(import.meta.dirname, '../..');
+const id = titel => listings().find(l => l.title === titel).id;
+const DRIE = ['Zolder leeg in de Vogelbuurt', 'Rommelmarkt Sporthal Noord', 'Garage vol gereedschap'];
+let browser;
+before(async () => { browser = await chromium.launch({ executablePath: chromiumPad() }); });
+after(() => browser.close());
+
+const lijst = [];
+function scenario(naam, o, doe) {
+  if (typeof o === 'function') { doe = o; o = {}; }
+  lijst.push([naam, { timeout: 45000 }, async () => {
+    const s = maakServer({ opties: { ...o.server } }), basis = await s.start(), b = o.breed || 390;
+    const ctx = await browser.newContext({ viewport: { width: b, height: b < 600 ? 812 : 900 }, locale: 'nl-NL', timezoneId: 'Europe/Amsterdam', hasTouch: b < 600, isMobile: b < 600, ...(o.ctx || {}) });
+    await ctx.route(u => !['localhost', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(u.hostname), r =>
+      /pdok|nominatim/.test(r.request().url()) ? r.fulfill({ json: /nominatim/.test(r.request().url()) ? [] : { response: { docs: [] } } }) : r.abort());
+    await ctx.addInitScript(([plek, rt, sessie]) => {
+      if (sessionStorage.getItem('klaar')) return; sessionStorage.setItem('klaar', '1');
+      if (plek && !localStorage.getItem('yg-plek')) localStorage.setItem('yg-plek', JSON.stringify(plek));
+      if (rt && !localStorage.getItem('yg-routes-2')) { localStorage.setItem('yg-routes-2', JSON.stringify(rt)); localStorage.setItem('yg-route-actief', '"r1"'); }
+      if (sessie) localStorage.setItem('sb-localhost-auth-token', JSON.stringify(sessie));
+    }, [o.plek === undefined ? UTRECHT : o.plek, o.route ? route(o.route) : null, o.in ? nepSessie() : null]);
+    const p = await ctx.newPage(), fouten = []; p.on('pageerror', e => fouten.push(e.message));
+    try { await doe({ p, ctx, s, basis, ga: pad => p.goto(basis + pad, { waitUntil: 'load' }), titels: () => p.$$eval('#ov-lijst .yg-item strong', x => x.map(e => e.textContent)),
+      stops: () => p.evaluate(() => { const r = JSON.parse(localStorage.getItem('yg-routes-2') || '[]'), a = JSON.parse(localStorage.getItem('yg-route-actief') || 'null'); return ((r.find(x => x.id === a) || r[0] || {}).stops || []).map(x => x.titel); }) });
+      assert.deepEqual(fouten, [], 'geen JavaScript-fouten');
+    } finally { await ctx.close(); s.server.closeAllConnections(); s.server.close(); }
+  }]);
+}
+const zicht = (p, q) => p.locator(q).first().waitFor({ state: 'visible', timeout: 9000 });
+
+scenario('01 garagesale op de homepage openen', { breed: 1280 }, async ({ p, ga }) => {
+  await ga('/'); await zicht(p, '#garages .yg-item');
+  assert.match(await p.textContent('#gar-kop'), /Garagesales en rommelroutes/);
+  const href = await p.getAttribute('#garages .yg-item', 'href'); await p.click('#garages .yg-item'); await p.waitForURL('**' + href); await zicht(p, '#titel');
+});
+scenario('02 rommelroute op de kaart', { breed: 1280 }, async ({ p, ga }) => {
+  await ga('/kaart?soort=route'); await zicht(p, '#lijst .yg-row');
+  const rijen = await p.$$eval('#lijst .yg-row', x => x.map(e => e.textContent)); assert.ok(rijen.length && rijen.every(t => /Rommelroute/.test(t)), rijen.join('|'));
+});
+scenario('03 drie verkopen kiezen en naar Mijn route', async ({ p, ga, stops }) => {
+  await ga('/kaart'); await zicht(p, '#lijst .yg-routeknop');
+  for (let i = 0; i < 3; i++) await p.locator('#lijst .yg-routeknop').nth(i).click();
+  assert.equal(await p.textContent('#route-n'), '3'); assert.equal((await stops()).length, 3);
+  assert.equal(new URL(p.url()).pathname, '/kaart', 'kiezen opent de route niet vanzelf');
+  await p.click('[data-weergave-naar="route"]'); await p.waitForURL('**/route'); await zicht(p, '#yg-rp-lijst');
+});
+scenario('04 gast wil een vierde stop en annuleert', { route: DRIE }, async ({ p, ga, stops }) => {
+  await ga('/kaart'); await zicht(p, '#lijst .yg-routeknop[aria-pressed="false"]'); await p.locator('#lijst .yg-routeknop[aria-pressed="false"]').first().click();
+  await zicht(p, '.yg-grens'); assert.equal((await stops()).length, 3); await p.locator('.yg-grens button').click();
+  assert.equal(await p.locator('.yg-grens').count(), 0); assert.deepEqual(await stops(), DRIE);
+});
+scenario('05 inloggen en terug: vierde stop staat erin', { route: DRIE }, async ({ p, ga, stops }) => {
+  await ga('/kaart'); await zicht(p, '#lijst .yg-routeknop[aria-pressed="false"]'); await p.locator('#lijst .yg-routeknop[aria-pressed="false"]').first().click();
+  await p.locator('.yg-grens a').first().click(); await p.waitForURL('**/account?**'); await zicht(p, '#acc-reden'); assert.match(await p.textContent('#acc-reden'), /Je stops blijven bewaard/);
+  await p.locator('#acc-uit input[type=email]').first().fill('test@voorbeeld.test'); await p.locator('#acc-uit input[type=password]').first().fill('voorbeeld-123'); await p.locator('#acc-uit button[type=submit]').first().click();
+  await p.waitForURL('**/route'); await p.waitForFunction(() => { const r = JSON.parse(localStorage.getItem('yg-routes-2')); return r.some(x => x.stops.length === 4); }); assert.equal((await stops()).length, 4);
+});
+scenario('06 volgorde wijzigen', { route: DRIE, breed: 1280 }, async ({ p, ga, stops }) => {
+  await ga('/route'); await zicht(p, '#yg-rp-lijst'); const b = p.locator('#yg-rp-lijst button[aria-label*="omlaag" i], #yg-rp-lijst button[aria-label*="later" i], #yg-rp-lijst button[aria-label*="naar beneden" i]').first();
+  if (await b.count()) { await b.click(); assert.notDeepEqual(await stops(), DRIE); assert.deepEqual((await stops()).sort(), DRIE.slice().sort()); } else assert.fail('geen knop om te verplaatsen: ' + (await p.$$eval('#yg-rp-lijst button', x => x.map(e => e.getAttribute('aria-label') || e.textContent).join(' | '))));
+});
+scenario('07 kringloopwinkel toevoegen vanaf de winkelpagina', async ({ p, ga, stops }) => {
+  await ga('/kringloop/'); await zicht(p, '.ov-winkel .yg-routeknop'); await p.locator('.ov-winkel .yg-routeknop').first().click(); assert.equal((await stops()).length, 1);
+});
+scenario('08 terug naar Ontdekken met dezelfde filters en uitsnede', { breed: 1280 }, async ({ p, ga }) => {
+  await ga('/kaart?soort=oprit&w=weekend'); await zicht(p, '#lijst .yg-row'); await p.click('#lijst .yg-routeknop'); const voor = p.url();
+  await p.click('[data-weergave-naar="route"]'); await p.waitForURL('**/route'); await p.click('[data-weergave-naar="ontdek"]'); await p.waitForURL('**/kaart?**');
+  assert.equal(new URL(p.url()).searchParams.get('soort'), new URL(voor).searchParams.get('soort')); assert.equal(new URL(p.url()).searchParams.get('w'), 'weekend');
+  await p.goBack(); await p.waitForURL('**/route');
+});
+scenario('09 route delen en opnieuw openen', { route: DRIE, plek: null }, async ({ p, ga, basis, ctx }) => {
+  const ids = DRIE.map(id).join(','); await ga('/route?stops=' + ids); await zicht(p, '#yg-rp-lijst');
+  const tekst = await p.textContent('#yg-rp-lijst'); for (const t of DRIE) assert.ok(tekst.includes(t), t);
+  assert.doesNotMatch(await p.content(), /huisnummer \d/); assert.ok(basis && ctx);
+});
+scenario('10 oude gedeelde link /kaart?stops=', { plek: null }, async ({ p, ga }) => {
+  await ga('/kaart?stops=' + DRIE.map(id).join(',')); await p.waitForTimeout(2500); const tekst = await p.textContent('body'); for (const t of DRIE) assert.ok(tekst.includes(t), t);
+});
+scenario('11 Agenda op een willekeurige woensdag', async ({ p, ga, titels }) => {
+  const wo = woensdagOver(8); await ga('/agenda?w=' + wo); await zicht(p, '.ov-dag h3'); assert.match(await p.textContent('.ov-dag h3'), /^Woensdag/); assert.ok((await titels()).includes('Snuffelmarkt midden in de week'));
+  await p.reload(); await zicht(p, '.ov-dag h3'); assert.equal(new URL(p.url()).searchParams.get('w'), wo);
+});
+scenario('12 verkoop van vrijdag t/m zondag staat er één keer', async ({ p, ga, titels }) => {
+  await ga('/agenda'); await zicht(p, '.ov-dag'); assert.equal((await titels()).filter(t => t === 'Verhuisverkoop Lindenhof').length, 1);
+  await p.click('[data-w="weekend"]'); await p.waitForFunction(() => /w=weekend/.test(location.search)); await p.waitForTimeout(200); assert.equal((await titels()).filter(t => t === 'Verhuisverkoop Lindenhof').length, 1);
+});
+scenario('13 geen verkopen, wel vaste plekken', { server: { leeg: ['listings'] } }, async ({ p, ga }) => {
+  await ga('/kaart'); await zicht(p, '#leeg [data-doe="kringloop"]'); await p.click('#leeg [data-doe="kringloop"]'); await p.waitForFunction(() => document.querySelector('#vast') && document.querySelector('#vast').offsetParent && document.querySelectorAll('#vast li').length > 0);
+});
+scenario('14 winkel met onbekende tijden', async ({ p, ga }) => {
+  await ga('/kringloop/'); await zicht(p, '.ov-open'); assert.ok((await p.$$eval('.ov-open', x => x.map(e => e.textContent))).includes('Controleer openingstijden'));
+  await p.click('#ov-extra'); await p.waitForFunction(() => /alleen=zondag/.test(location.search)); await p.waitForTimeout(200); assert.match(await p.textContent('#ov-stand') + await p.textContent('#ov-lijst'), /kennen we de tijden niet|Geen winkels/);
+});
+scenario('15 bijna leeg zichtbaar in lijst en op de pagina', async ({ p, ga }) => {
+  await ga('/rommelroute/'); await zicht(p, '.yg-gemeld--bijna_leeg'); assert.match(await p.textContent('.yg-gemeld--bijna_leeg'), /adres/);
+  await ga('/v/' + id('Buurtroute Molenkwartier')); await zicht(p, '.yg-gemeld--bijna_leeg');
+});
+scenario('16 verkoop in route is gesloten: melding, stop blijft', { route: ['Garagesale Kastanjelaan', 'Zolder leeg in de Vogelbuurt'], server: { live: [{ listing_id: id('Garagesale Kastanjelaan'), status: 'gesloten' }] } }, async ({ p, ga, stops }) => {
+  await ga('/route'); await zicht(p, '#yg-rp-lijst .yg-gemeld--gesloten'); assert.equal((await stops()).length, 2);
+});
+scenario('17 één deelnemer dicht: tekst gaat over dit adres', { server: { live: [{ listing_id: id('Buurtroute Molenkwartier'), status: 'gesloten' }] } }, async ({ p, ga }) => {
+  await ga('/rommelroute/'); await zicht(p, '.yg-gemeld--gesloten'); assert.match(await p.textContent('.yg-gemeld--gesloten'), /adres/);
+});
+scenario('18 particuliere aanmelding opent het bestaande formulier', { breed: 1280 }, async ({ p, ga }) => {
+  await ga('/opritverkoop/'); const h = await p.getAttribute('.lp-cta .yg-btn--light', 'href'); assert.equal(h, '/app?plaatsen=particulier'); await ga(h); await p.waitForFunction(() => { const e = document.querySelector('#aTitle, #aTitel, [id^="aEventType"]'); return e && document.body.innerText.length > 100; }, null, { timeout: 12000 });
+});
+scenario('Mijn YardiGo: rollen en directe links', { in: true, breed: 1280 }, async ({ p, ga }) => {
+  await ga('/account'); await zicht(p, '#acc-pad-kop'); const links = await p.$$eval('#acc-in a', x => x.map(a => a.getAttribute('href')));
+  for (const l of ['/route', '/app?plaatsen=particulier', '/app?plaatsen=buurt', '/app?plaatsen=evenement&type=Rommelmarkt', '/partners', '/mijn-kraam', '/aanmelden?soort=kringloop', '/app?instellingen=woonplaats']) assert.ok(links.includes(l), l);
+});
+scenario('19 deelnemers beheren: nieuwe aanmeldingen staan bovenaan', { in: true, server: { rpc: { mijn_rommelroutes: [{ groep_id: 'bv-1', titel: 'Voorbeeldroute', datum: plus(vandaag(), 20), voorbij: false, hoofd_id: id('Buurtroute Molenkwartier'), nieuw: 2, stats: {} }] } } }, async ({ p, ga }) => {
+  await ga('/account'); await zicht(p, '#acc-nu'); assert.match(await p.textContent('#acc-nu'), /2 nieuwe aanmeldingen/); assert.equal(await p.getAttribute('#acc-nu a', 'href'), '/app?route=bv-1');
+});
+scenario('20 markt claimen', { breed: 1280, server: { rpc: { markt_organisator_info: { organisator: null, mijn: false, aanvraag: false, beheerd: false, weergaven: 12 } } } }, async ({ p, ga }) => {
+  const m = id('Rommelmarkt Sporthal Noord'); await ga('/v/' + m); await zicht(p, '#org-claim-knop'); assert.equal(await p.getAttribute('#org-claim-knop', 'href'), '/account?claim=' + m); await p.click('#org-claim-knop'); await p.waitForURL('**/account?claim=**'); await zicht(p, '#acc-reden');
+});
+scenario('21 jaarprogramma van een organisator', { in: true, breed: 1280, server: { rpc: { mijn_organisaties: { aanvragen: [], organisaties: [{ id: 'o1', naam: 'Voorbeeldmarkten', slug: 'voorbeeldmarkten', geweest: 3, markten: [10, 40, 70].map((d, i) => ({ id: listings()[i].id, title: 'Voorbeeldmarkt ' + (i + 1), city: 'Utrecht', titel: 'Voorbeeldmarkt ' + (i + 1), plaats: 'Utrecht', date_start: plus(vandaag(), d), datum: plus(vandaag(), d), status: 'active', weergaven: 5, favorieten: 1, ik_ga: 2 })) }] } } } }, async ({ p, ga }) => {
+  await ga('/account#markten'); await zicht(p, '#acc-orgs .acc-markt__lijst li'); assert.equal(await p.locator('#acc-orgs .acc-markt__lijst li').count(), 3);
+});
+scenario('22 alleen rondkijken kost geen lijstverzoek', { plek: null }, async ({ p, ga, s }) => {
+  await ga('/opritverkoop/'); await zicht(p, '#ov-lijst .yg-item'); await p.waitForTimeout(600); assert.equal(s.log.filter(x => x.naam === 'get_listings_map').length, 0);
+  await p.click('[data-luie]'); await p.waitForFunction(() => document.querySelector('.yg-routeknop[aria-pressed="true"]')); assert.equal(s.log.filter(x => x.naam === 'get_listings_map').length, 1);
+});
+scenario('23 locatie geweigerd', { plek: null, ctx: { permissions: [] } }, async ({ p, ga }) => {
+  await ga('/agenda'); await p.click('#ov-locatie'); await zicht(p, '#ov-fout'); assert.match(await p.textContent('#ov-fout'), /Typ een plaats/); assert.ok(await p.locator('.yg-item').count());
+});
+scenario('24 route blijft na verversen', { route: DRIE }, async ({ p, ga, stops }) => { await ga('/route'); await zicht(p, '#yg-rp-lijst'); await p.reload(); await zicht(p, '#yg-rp-lijst'); assert.deepEqual(await stops(), DRIE); });
+scenario('25 /app direct openen', async ({ p, ga }) => { await ga('/app'); await p.waitForTimeout(1500); assert.ok((await p.textContent('body')).length > 500); });
+scenario('26 appfunctie vanuit Mijn YardiGo, met terugknop', { in: true, breed: 1280 }, async ({ p, ga }) => {
+  await ga('/account'); await zicht(p, '#acc-pad-kop'); await p.click('a[href="/app?plaatsen=buurt"]'); await p.waitForURL('**/app**'); await p.waitForTimeout(1500); assert.equal(await p.getAttribute('#terug-site', 'href'), '/account');
+});
+scenario('27 plaatsformulier annuleren brengt je terug', { breed: 1280 }, async ({ p, ga }) => {
+  await ga('/opritverkoop/'); await p.click('.lp-cta .yg-btn--light'); await p.waitForURL('**/app**'); await p.waitForFunction(() => window._addTerugNaar === '/opritverkoop/', null, { timeout: 9000 });
+});
+scenario('28 filter zonder aanbod: uitleg en uitweg, keuze blijft staan', async ({ p, ga, titels }) => {
+  await ga('/rommelroute/?w=' + plus(vandaag(), 40)); await zicht(p, '#ov-lijst .empty-box'); assert.match(p.url(), /w=/); await p.click('#ov-lijst [data-doe="alles"]'); await zicht(p, '#ov-lijst .yg-grid .yg-item'); assert.ok((await titels()).length);
+});
+scenario('Laadfout is iets anders dan leeg', { server: { fout: ['get_listings_map'] } }, async ({ p, ga }) => { await ga('/agenda'); await zicht(p, '#ov-fout button'); assert.match(await p.textContent('#ov-fout'), /laden niet/); assert.equal(await p.locator('.empty-box').count(), 0); });
+scenario('Terug van een verkoop: zelfde keuze en plek', async ({ p, ga }) => {
+  await ga('/agenda'); await zicht(p, '.ov-dag'); await p.click('[data-w="weekend"]'); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 700)); await p.locator('.ov-dag .yg-item').nth(3).click(); await p.waitForURL('**/v/**'); await p.goBack(); await p.waitForURL('**/agenda**'); await zicht(p, '.ov-dag'); await p.waitForTimeout(300);
+  assert.match(p.url(), /w=weekend/); assert.equal(await p.getAttribute('[data-w="weekend"]', 'aria-pressed'), 'true');
+});
+scenario('Filter op de kaart verandert de routedag niet', { route: DRIE, breed: 1280 }, async ({ p, ga }) => {
+  await ga('/kaart'); await zicht(p, '#lijst .yg-row'); const dag = () => p.evaluate(() => YGRoute.datum()), voor = await dag(); await p.evaluate(() => document.querySelector('[data-w="volgend"], [data-dag="volgend"], #dagen button:last-child').click()); await p.waitForTimeout(300); assert.equal(await dag(), voor);
+});
+for (const taal of ['en', 'fr', 'de']) scenario('Agenda in ' + taal, async ({ p, ga }) => { await ga('/agenda?lang=' + taal); await zicht(p, '.ov-dag'); assert.doesNotMatch(await p.textContent('.ov-zoek') + await p.textContent('.ov-kop'), /Vandaag|Kies de dag|ov\.|when\./); });
+scenario('/app#route opent de route, ook bij een eerste bezoek', { in: true, route: DRIE }, async ({ p, ga }) => {
+  await ga('/app#route'); await p.waitForTimeout(3000); assert.equal(await p.evaluate(() => (document.querySelector('.view.active') || {}).id), 'view-route');
+});
+scenario('Menu past op elke breedte, ook ingelogd', { in: true, breed: 1280 }, async ({ p, ga }) => {
+  await ga('/account'); for (const w of [360, 768, 960, 1100, 1199, 1200, 1280, 1360, 1499, 1500, 1920]) { await p.setViewportSize({ width: w, height: 800 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'breedte ' + w); }
+});
+scenario('Naar de inhoud is met het toetsenbord zichtbaar', { breed: 1280 }, async ({ p, ga }) => {
+  for (const u of ['/', '/kaart', '/agenda']) { await ga(u); await p.focus('.yg-skip'); await p.waitForTimeout(400); assert.ok(await p.evaluate(() => { const r = document.querySelector('.yg-skip').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && e.classList.contains('yg-skip'); }), u); }
+});
+// Vier tegelijk: ongeveer een halve minuut, zonder de computer vol te zetten.
+describe('scenario\'s', { concurrency: 4 }, () => { for (const [naam, o, doe] of lijst) test(naam, o, doe); });
+test('route.html is gelijk aan kaart.html', () => { const l = f => readFileSync(resolve(REPO, f), 'utf8'); assert.equal(l('route.html'), maakRouteHtml(l('kaart.html'))); });
+test('vaste pagina\'s bevatten geen coördinaten of adres van particuliere verkopen', () => {
+  const map = resolve(REPO, 'overzicht/voorbeeld-bouw'), prive = listings().filter(l => l.location_approx);
+  const htmls = readdirSync(map, { recursive: true }).filter(f => f.endsWith('.html')); assert.ok(htmls.length > 50);
+  for (const f of htmls) { const h = readFileSync(resolve(map, f), 'utf8'); for (const l of prive) assert.ok(!h.includes(String(l.latitude)) && !h.includes(String(l.longitude)), f + ' ' + l.title); }
+});

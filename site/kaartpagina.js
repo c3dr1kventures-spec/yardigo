@@ -1,11 +1,18 @@
-// YardiGo nieuwe kaartpagina (/kaart): lijst links, kaart rechts
-// (op de telefoon kaart boven, lijst eronder). De lijst toont wat er op de
-// kaart te zien is en volgt de kaart als je schuift of zoomt; wijs je een
-// rij aan, dan licht het kaartje op en andersom. Data en kaart: /site/kaart.js.
+// YardiGo kaartpagina: één pagina met twee weergaven.
+//   /kaart  Ontdekken: lijst links, kaart rechts (telefoon: kaart boven). De lijst
+//           toont wat er op de kaart te zien is en volgt de kaart; verkopen met een
+//           datum en vaste plekken (kringloop enz.) staan apart, met eigen aantallen.
+//   /route  Mijn route: dezelfde kaart met alleen je stops. De stoplijst, dagregel en
+//           balk tekent site/route.js (de enige bron van je route), het detailkaartje
+//           site/routepagina.js.
+// Wisselen laadt niets opnieuw: zoom, plek, filters en lagen van Ontdekken blijven
+// staan, ook na verversen en met de terugknop. Data en kaart: site/kaart.js.
 (function () {
   'use strict';
 
-  var K, kaart, alles = [], popup;
+  var K, R, kaart, alles = [], geladen = false, popup;
+  var weergave = window.YG_WEERGAVE === 'route' ? 'route' : 'ontdek';
+  var STAND = 'yg-kaart-stand';
   var state = { plek: null, wanneer: 'alles', soorten: { oprit: true, route: true, markt: true, kerst: true, beurs: false }, gekozen: null };
   var MAX_RIJEN = 60;
   var $ = function (id) { return document.getElementById(id); };
@@ -18,86 +25,187 @@
     var lijst = K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer)));
     return lijst.filter(telt);
   }
+  function inPeriode(w) { return K.voegSamen(K.inPeriode(alles, K.periode(w))); }
   function soortKnoppen() {
+    var rij = inPeriode(state.wanneer);
     document.querySelectorAll('[data-soort]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(!!state.soorten[b.getAttribute('data-soort')]));
     });
-    var k = $('kerst');
-    if (!k) return;
-    var n = K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer))).filter(function (v) { return v.kerst; }).length;
-    k.hidden = !alles.some(function (v) { return v.kerst; });
-    $('kerst-n').textContent = n;
+    $('kerst').hidden = !alles.some(function (v) { return v.kerst; });
+    $('kerst-n').textContent = rij.filter(function (v) { return v.kerst; }).length;
+    var aan = document.querySelectorAll('[data-groep="wat"] [aria-pressed="true"]:not([hidden])').length;
+    $('nu-wat').textContent = aan;
+    $('snel-kringloop').setAttribute('aria-pressed', $('winkels').getAttribute('aria-pressed'));
+    $('filters-klaar').textContent = YG.t('kp.show', { n: rij.filter(telt).length });
   }
 
   // Bij een periode van meer dan één weekend krijgen kaartjes een datum.
+  function losseDag() { return /^\d{4}-/.test(state.wanneer); }
   function metDatum() { return state.wanneer === 'alles' || state.wanneer === 'volgend'; }
   function zet() { kaart.zet(huidig(), state.plek, { metDatum: metDatum() }); }
 
-  function bewaarInLink() {
-    var q = new URLSearchParams(location.search);
-    ['lat', 'lng', 'p', 'w', 'soort'].forEach(function (k) { q.delete(k); });
-    var aan = Object.keys(state.soorten).filter(function (k) { return state.soorten[k]; });
-    if (aan.length === 1 && aan[0] === 'kerst') q.set('soort', 'kerst');
+  // Keuzes in de link, zodat delen, verversen en terug hetzelfde beeld geven.
+  var STANDAARD_SOORTEN = 'oprit,route,markt,kerst';
+  function linkNu() {
+    var q = new URLSearchParams(weergave === 'ontdek' ? location.search : '');
+    ['lat', 'lng', 'p', 'w', 'soort', 'id', 'laag'].forEach(function (k) { q.delete(k); });
+    var aan = Object.keys(state.soorten).filter(function (k) { return state.soorten[k]; }).join(',');
+    if (aan !== STANDAARD_SOORTEN) q.set('soort', aan || 'geen');
     if (state.plek) { q.set('lat', state.plek.lat.toFixed(4)); q.set('lng', state.plek.lng.toFixed(4)); q.set('p', state.plek.naam); }
     if (state.wanneer !== 'alles') q.set('w', state.wanneer);
-    var s = q.toString();
-    history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    var x = q.toString();
+    return '/kaart' + (x ? '?' + x : '');
+  }
+  // De stand van Ontdekken (uitsnede en filters), alleen voor dit tabblad.
+  function bewaarStand() {
+    if (weergave !== 'ontdek' || !kaart.map._loaded) return;
+    var c = kaart.map.getCenter();
+    try { sessionStorage.setItem(STAND, JSON.stringify({ lat: c.lat, lng: c.lng, z: kaart.map.getZoom(), w: state.wanneer, soorten: state.soorten, plek: state.plek, url: linkNu() })); } catch (e) { /* geen opslag */ }
+  }
+  function leesStand() { try { return JSON.parse(sessionStorage.getItem(STAND)); } catch (e) { return null; } }
+  function bewaarInLink() {
+    if (weergave !== 'ontdek') return;
+    history.replaceState(history.state, '', linkNu());
+    bewaarStand();
   }
 
   function dagknoppen() {
-    var opties = [['alles', YG.t('when.all')], ['weekend', YG.t('when.weekend')]];
-    var w = K.periode('weekend');
-    if (w[0] !== w[1]) { opties.push(['za', K.dagKort(w[0]) + ' ' + Number(w[0].slice(8))]); opties.push(['zo', K.dagKort(w[1]) + ' ' + Number(w[1].slice(8))]); }
-    opties.push(['vandaag', YG.t('when.today')], ['volgend', YG.t('home.next')]);
+    var opties = [['vandaag', YG.t('when.today')], ['weekend', YG.t('when.weekend')], ['volgend', YG.t('home.next')], ['alles', YG.t('when.all')]];
     $('dagen').innerHTML = opties.map(function (o) {
-      var n = K.voegSamen(K.inPeriode(alles, K.periode(o[0]))).filter(telt).length;
+      var n = inPeriode(o[0]).filter(telt).length;
       return '<button class="yg-chip yg-chip--day" type="button" data-w="' + o[0] + '" aria-pressed="' + (o[0] === state.wanneer) + '">' +
         K.esc(o[1]) + ' <span class="yg-count yg-num">' + n + '</span></button>';
     }).join('');
+    var dag = $('datum');
+    dag.min = K.vandaagISO();
+    dag.value = losseDag() ? state.wanneer : '';
+    $('datum-label').classList.toggle('is-aan', losseDag());
+    $('nu-wanneer').textContent = losseDag() ? K.label({ dagen: [state.wanneer] }, true) : opties.filter(function (o) { return o[0] === state.wanneer; }).map(function (o) { return o[1]; })[0];
     soortKnoppen();
-    $('dagen').querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () { state.wanneer = b.getAttribute('data-w'); YG.meet('filter_used', null, { filter: 'wanneer', waarde: state.wanneer }); sluitPopup(); dagknoppen(); zet(); bewaarInLink(); });
-    });
+  }
+  function kiesWanneer(w) {
+    state.wanneer = w;
+    YG.meet('filter_used', null, { filter: 'wanneer', waarde: losseDag() ? 'datum' : w });
+    sluitPopup(); dagknoppen(); zet(); bewaarInLink();
   }
 
-  // Lijst = wat er nu op de kaart te zien is.
-  function lijst(zichtbaar) {
-    var grens = kaart.map.getBounds();
-    var midden = state.plek || { lat: kaart.map.getCenter().lat, lng: kaart.map.getCenter().lng };
-    var rijen = zichtbaar.filter(function (v) { return grens.contains([v.lat, v.lng]); })
+  // ── Lijst: verkopen in beeld, daaronder de vaste plekken die aan staan ──
+  function rijKlasse(v) { return 'yg-tag yg-tag--inline' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '') + (v.kerst ? ' yg-tag--kerst' : ''); }
+  function km(v) { return '<span class="yg-km yg-num">' + (v.km < 1 ? '&lt; 1' : Math.round(v.km)) + ' ' + YG.t('unit.km') + '</span>'; }
+  function inBeeld(rij) {
+    var grens = kaart.map.getBounds(), midden = state.plek || kaart.map.getCenter();
+    return rij.filter(function (v) { return grens.contains([v.lat, v.lng]); })
       .map(function (v) { return Object.assign(v, { km: K.afstand(midden, v) }); })
       .sort(function (a, b) { return a.km - b.km; });
-
-    $('res').textContent = YG.t('map.inView', { n: rijen.length });
-    $('sort').textContent = YG.t('map.sortNear');
-    $('leeg').hidden = rijen.length > 0;
-    $('meer').hidden = rijen.length <= MAX_RIJEN;
-    $('meer').textContent = YG.t('map.more', { n: rijen.length - MAX_RIJEN });
-
-    var ol = $('lijst');
-    ol.innerHTML = '';
-    rijen.slice(0, MAX_RIJEN).forEach(function (v) {
-      var li = document.createElement('li');
-      var cls = 'yg-tag yg-tag--inline' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '') + (v.kerst ? ' yg-tag--kerst' : '');
-      li.innerHTML = '<a class="yg-row' + (state.gekozen === v.id ? ' is-hot' : '') + '" href="' + K.link(v) + '" data-id="' + K.esc(v.id) + '"' + (v.foto ? ' data-groot="' + K.esc(v.foto) + '"' : '') + '>' +
-        '<span class="' + cls + '">' + K.esc(metDatum() ? K.label(v, true) : v.dagen.map(K.dagKort).join(' + ')) + '</span>' +
-        '<span style="min-width:0"><strong>' + K.esc(v.titel) + '</strong><span class="yg-meta">' + K.esc([v.plaats, K.tijden(v)].filter(Boolean).join(', ')) + '</span></span>' +
-        '<span class="yg-km yg-num">' + Math.round(v.km) + ' ' + YG.t('unit.km') + '</span></a>';
-      var a = li.firstChild;
-      a.addEventListener('mouseenter', function () { kaart.licht(v.id, true); });
-      a.addEventListener('mouseleave', function () { kaart.licht(v.id, false); });
-      a.addEventListener('focus', function () { kaart.licht(v.id, true); });
-      a.addEventListener('blur', function () { kaart.licht(v.id, false); });
-      // Eerste klik toont de verkoop op de kaart; de link zelf opent de pagina.
-      YG.meetLijst(a);
-      a.addEventListener('click', function (e) {
-        YG.meet('search_result_click', v.id);
-        if (state.gekozen === v.id) return;
-        e.preventDefault();
-        open(v, true);
-      });
-      ol.appendChild(li);
+  }
+  function lijst(zichtbaar) {
+    if (weergave !== 'ontdek') return;
+    if (geladen) {
+      var rijen = inBeeld(zichtbaar);
+      $('res').removeAttribute('data-i18n');
+      $('res').textContent = YG.t(rijen.length === 1 ? 'kp.inView1' : 'map.inView', { n: rijen.length });
+      $('sort').textContent = rijen.length ? YG.t('map.sortNear') : '';
+      $('meer').hidden = rijen.length <= MAX_RIJEN;
+      $('meer').textContent = YG.t('map.more', { n: rijen.length - MAX_RIJEN });
+      leeg(rijen.length);
+      var ol = $('lijst');
+      ol.innerHTML = '';
+      rijen.slice(0, MAX_RIJEN).forEach(function (v) { ol.appendChild(rij(v)); });
+      K.liveVul();
+    }
+    vasteLijst();
+    bewaarStand();
+  }
+  function rij(v) {
+    var li = document.createElement('li');
+    li.className = 'yg-kp-rij';
+    li.innerHTML = '<a class="yg-row' + (state.gekozen === v.id ? ' is-hot' : '') + '" href="' + K.link(v) + '" data-id="' + K.esc(v.id) + '"' + (v.foto ? ' data-groot="' + K.esc(v.foto) + '"' : '') + '>' +
+      '<span class="' + rijKlasse(v) + '">' + K.esc(metDatum() ? K.label(v, true) : v.dagen.map(K.dagKort).join(' + ')) + '</span>' +
+      '<span style="min-width:0"><strong>' + K.esc(v.titel) + '</strong><span class="yg-meta">' + K.esc([K.soortTekst(v), v.plaats, K.tijden(v)].filter(Boolean).join(', ')) + ' · ' + km(v) + '</span>' + K.livePlek(v) + '</span></a>' + (R ? R.knop(K.stopVan(v), 'yg-routeknop--klein') : '');
+    var a = li.firstChild;
+    a.addEventListener('mouseenter', function () { kaart.licht(v.id, true); });
+    a.addEventListener('mouseleave', function () { kaart.licht(v.id, false); });
+    a.addEventListener('focus', function () { kaart.licht(v.id, true); });
+    a.addEventListener('blur', function () { kaart.licht(v.id, false); });
+    // Eerste klik toont de verkoop op de kaart; de link zelf opent de pagina.
+    YG.meetLijst(a);
+    a.addEventListener('click', function (e) {
+      YG.meet('search_result_click', v.id);
+      if (state.gekozen === v.id) return;
+      e.preventDefault();
+      open(v, true);
     });
+    return li;
+  }
+
+  // Geen verkopen in beeld: zeg wat er wél is en geef één klik daarheen. De keuze
+  // van de bezoeker verandert pas als die er zelf op klikt.
+  function leeg(n) {
+    var el = $('leeg');
+    el.hidden = n > 0;
+    if (n) { el.innerHTML = ''; return; }
+    var grens = kaart.map.getBounds(), knoppen = '', tekst = YG.t('kp.none');
+    var straks = state.wanneer === 'alles' ? null : inPeriode('alles').filter(function (v) { return telt(v) && v.dagen[0] >= K.periode(state.wanneer)[0] && grens.contains([v.lat, v.lng]); })
+      .sort(function (a, b) { return a.dagen[0] < b.dagen[0] ? -1 : 1; })[0];
+    if (straks) {
+      tekst += ' ' + YG.t('kp.later', { t: straks.titel, d: K.dagLang(straks.dagen[0]) });
+      knoppen += '<button type="button" class="yg-btn yg-btn--outline" data-doe="alles">' + K.esc(YG.t('kp.showAll')) + '</button>';
+    }
+    if (huidig().length) knoppen += '<button type="button" class="yg-btn yg-btn--outline" data-doe="dichtbij">' + K.esc(YG.t('kp.nearest')) + '</button>';
+    if ($('winkels').getAttribute('aria-pressed') !== 'true') knoppen += '<button type="button" class="yg-btn yg-btn--outline" data-doe="kringloop">' + K.esc(YG.t('kp.showThrift')) + '</button>';
+    el.innerHTML = '<p>' + K.esc(tekst) + '</p><div class="yg-btns">' + knoppen + '</div>';
+  }
+  function leegKlik(e) {
+    var b = e.target.closest('[data-doe]');
+    if (!b) return;
+    var wat = b.getAttribute('data-doe');
+    if (wat === 'alles') kiesWanneer('alles');
+    else if (wat === 'kringloop') $('winkels').click();
+    else {
+      var c = kaart.map.getCenter(), best = huidig().map(function (v) { return { v: v, km: K.afstand(c, v) }; }).sort(function (x, y) { return x.km - y.km; })[0];
+      if (best) kaart.map.fitBounds(L.latLngBounds([[c.lat, c.lng], [best.v.lat, best.v.lng]]), { padding: [50, 50], maxZoom: 12 });
+    }
+    $('res').focus({ preventScroll: true });
+  }
+
+  // Vaste plekken (kringloop, vintage, weekmarkt …) die aan staan en in beeld zijn.
+  // Openingstijden alleen als OpenStreetMap ze kent; anders zeggen we dat.
+  var vast = {}, MAX_VAST = 30;
+  function vasteLijst() {
+    var alle = [];
+    Object.keys(vast).forEach(function (k) { (vast[k] || []).forEach(function (p) { p._laag = k; alle.push(p); }); });
+    $('vast').hidden = !alle.length;
+    if (!alle.length) return;
+    var rijen = inBeeld(alle), dag = losseDag() ? state.wanneer : K.vandaagISO(), bekend = 0, open_ = 0;
+    var info = function (p) {
+      if (p._laag === 'kramen') return { naam: K.kraamTitel(p), sub: '', stop: K.stopKraam(p) };
+      var winkel = p._laag === 'winkels' || p._laag === 'vintage';
+      return { naam: p.naam || (winkel ? K.winkelSoort(p) : K.plekSoort(p)), sub: winkel ? K.winkelSoort(p) : K.plekSoort(p), stop: winkel ? K.stopWinkel(p) : K.stopPlek(p), winkel: winkel };
+    };
+    var html = rijen.map(function (p, i) {
+      var x = info(p), tijd = '', o = x.winkel && R && R.openOp ? R.openOp(p.tijden, dag) : null;
+      if (o) { bekend++; if (o.length) open_++; }
+      if (i >= MAX_VAST) return '';
+      if (x.winkel) tijd = o ? (o.length ? YG.t(losseDag() ? 'kp.openThat' : 'kp.openToday', { t: o.map(function (b) { return uur(b[0]) + '-' + uur(b[1]); }).join(', ') }) : YG.t(losseDag() ? 'kp.closedThat' : 'kp.closedToday')) : YG.t('kp.checkHours');
+      return '<li class="yg-kp-rij"><button type="button" class="yg-row yg-row--vast" data-vast="' + i + '"><span class="yg-mark yg-mark--' + ({ winkels: 'winkel', vintage: 'winkel', kramen: 'oliebol' }[p._laag] || p._laag) + '" aria-hidden="true"></span>' +
+        '<span style="min-width:0"><strong>' + K.esc(x.naam) + '</strong><span class="yg-meta">' + K.esc([x.sub !== x.naam ? x.sub : '', p.plaats].filter(Boolean).join(', ')) + ' · ' + km(p) + '</span>' + (tijd ? '<span class="yg-meta">' + K.esc(tijd) + '</span>' : '') + '</span></button>' +
+        (R && x.stop ? R.knop(x.stop, 'yg-routeknop--klein') : '') + '</li>';
+    }).join('');
+    $('vast-kop').textContent = YG.t(rijen.length === 1 ? 'kp.fixedN1' : 'kp.fixedN', { n: rijen.length });
+    $('vast-open').textContent = bekend ? YG.t(losseDag() ? 'kp.openNThat' : 'kp.openN', { n: open_, m: bekend }) : '';
+    var ol = $('vast-lijst');
+    ol.innerHTML = html;
+    ol._rijen = rijen;
+    $('vast-meer').hidden = rijen.length <= MAX_VAST;
+    $('vast-meer').textContent = YG.t('map.more', { n: rijen.length - MAX_VAST });
+  }
+  function uur(m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
+  function zetVast(naam, rij) { vast[naam] = rij; if (kaart.map._loaded && weergave === 'ontdek') vasteLijst(); soortKnoppen(); }
+  function vastPopup(p) {
+    sluitPopup();
+    var html = p._laag === 'kramen' ? K.kraamPopupHtml(p) : p._laag === 'winkels' || p._laag === 'vintage' ? K.winkelPopupHtml(p) : K.plekPopupHtml(p);
+    popup = L.popup({ className: 'yg-popup', offset: [0, -8], autoPanPaddingTopLeft: [20, 20], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
+      .setLatLng([p.lat, p.lng]).setContent(html).openOn(kaart.map);
   }
 
   function sluitPopup() { if (popup) { kaart.map.closePopup(popup); popup = null; } state.gekozen = null; }
@@ -172,6 +280,7 @@
       return x.titel.toLowerCase() === ruw.titel.toLowerCase() && Math.abs(x.lat - ruw.lat) < 0.003 && Math.abs(x.lng - ruw.lng) < 0.003;
     });
     if (v) open(v, true);
+    bewaarStand();
     return true;
   }
 
@@ -250,16 +359,142 @@
     telefoon.addEventListener && telefoon.addEventListener('change', function () { herteken(); });
   }
 
-  function fout(t) { $('fout').textContent = t || ''; $('fout').hidden = !t; }
+  function fout(tekst, opnieuw) {
+    var el = $('fout');
+    el.hidden = !tekst;
+    el.innerHTML = tekst ? '<p>' + K.esc(tekst) + '</p>' + (opnieuw ? '<button type="button" class="yg-btn yg-btn--outline">' + K.esc(YG.t('kp.retry')) + '</button>' : '') : '';
+    if (tekst && opnieuw) el.querySelector('button').addEventListener('click', function () { fout(''); haal(); });
+  }
+
+  // ── Ontdekken ↔ Mijn route ─────────────────────────────────────────────
+  var TITEL = {};
+  function zetWeergave(w, hoe) {
+    var anders = w !== weergave;
+    if (anders && weergave === 'ontdek') bewaarStand();
+    if (anders) sluitPopup();
+    weergave = window.YG_WEERGAVE = w;
+    document.body.setAttribute('data-weergave', w);
+    document.querySelectorAll('[data-weergave-naar]').forEach(function (a) {
+      if (a.getAttribute('data-weergave-naar') === w) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.title = YG.t(w === 'route' ? 'kp.titleRoute' : 'kp.titleMap');
+    kaart.map.invalidateSize({ pan: false });
+    var stand = w === 'ontdek' ? leesStand() : null;
+    if (anders || hoe === 'start') {
+      if (w === 'ontdek' && stand && isFinite(stand.lat) && anders) kaart.map.setView([stand.lat, stand.lng], stand.z, { animate: false });
+      kaart.verberg(w === 'route');
+      if (R) R.zicht(w === 'route');
+      if (window.YGRoutePagina) YGRoutePagina.actief(w === 'route');
+    }
+    if (hoe === 'klik') history.pushState({ weergave: w }, '', w === 'route' ? '/route' : linkNu());
+    else if (hoe === 'vervang' && (location.pathname !== '/route') === (w === 'route')) history.replaceState({ weergave: w }, '', w === 'route' ? '/route' : linkNu());
+    if (hoe === 'klik') {
+      if (w === 'route' && YG.meet) YG.meet('route_planner_open');
+      var kop = $(w === 'route' ? 'yg-route-kop' : 'res');
+      if (kop) kop.focus({ preventScroll: true });
+    }
+  }
+  function weergaveVan(pad) { return /^\/route(\/|$)/.test(pad) ? 'route' : 'ontdek'; }
+  function weergaveKnoppen() {
+    // Links naar /kaart en /route op deze pagina wisselen de weergave (nieuw tabblad blijft kunnen).
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href="/kaart"], a[href="/route"]');
+      if (!a || a.target) return;
+      e.preventDefault();
+      var w = weergaveVan(a.getAttribute('href'));
+      if (w !== weergave) zetWeergave(w, 'klik');
+    });
+    window.addEventListener('popstate', function () { zetWeergave(weergaveVan(location.pathname), 'terug'); });
+    // route.js vraagt om de route te tonen (gedeelde link geopend, stop zonder kaart).
+    document.addEventListener('yg-weergave', function (e) { zetWeergave(e.detail === 'route' ? 'route' : 'ontdek', 'vervang'); });
+    document.addEventListener('yg-route-wijzig', teller);
+    // Tik op een genummerde stop in Ontdekken: het gewone kaartje van die plek.
+    document.addEventListener('yg-route-stop', function (e) {
+      var st = e.detail.stop, v = alles.filter(function (x) { return x.id === st.id; })[0];
+      if (v) { open(K.voegSamen([v])[0], false); return; }
+      sluitPopup();
+      popup = L.popup({ className: 'yg-popup', offset: [0, -12], maxWidth: 300 }).setLatLng([st.lat, st.lng])
+        .setContent('<h3>' + K.esc(st.titel) + '</h3><p>' + K.esc([st.sub, st.plaats].filter(Boolean).join(', ')) + '</p><div class="yg-btns">' + R.knop(st) + '</div>').openOn(kaart.map);
+    });
+    teller();
+  }
+  var vorigAantal = null;
+  function teller() {
+    var n = R ? R.aantal() : 0, el = $('route-n');
+    el.textContent = n; el.hidden = !n;
+    el.setAttribute('aria-label', YG.t('kp.nStops', { n: n }));
+    if (vorigAantal !== null && n > vorigAantal) { el.classList.remove('is-nieuw'); void el.offsetWidth; el.classList.add('is-nieuw'); }
+    vorigAantal = n;
+  }
+
+  // ── Filters: breed in één blok, op de telefoon als onderblad ──────────
+  function filterBlad() {
+    var f = $('filters'), van = null;
+    function open(groep, knop) {
+      van = knop;
+      f.setAttribute('data-open', groep);
+      f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-labelledby', 'filters-kop');
+      $('filters-kop').textContent = YG.t(groep === 'wanneer' ? 'kp.when' : 'kp.typesT');
+      knop.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('yg-blad-open');
+      $('filters-kop').focus();
+    }
+    function dicht() {
+      if (!f.hasAttribute('data-open')) return;
+      f.removeAttribute('data-open');
+      f.setAttribute('role', 'group'); f.removeAttribute('aria-modal'); f.removeAttribute('aria-labelledby');
+      document.body.classList.remove('yg-blad-open');
+      if (van) { van.setAttribute('aria-expanded', 'false'); van.focus(); }
+    }
+    $('open-wanneer').addEventListener('click', function () { open('wanneer', this); });
+    $('open-wat').addEventListener('click', function () { open('wat', this); });
+    $('filters-dicht').addEventListener('click', dicht);
+    $('filters-klaar').addEventListener('click', dicht);
+    document.addEventListener('keydown', function (e) {
+      if (!f.hasAttribute('data-open')) return;
+      if (e.key === 'Escape') { dicht(); return; }
+      if (e.key !== 'Tab') return;
+      var el = [].slice.call(f.querySelectorAll('button, input')).filter(function (x) { return x.offsetParent; }), nu = document.activeElement;
+      if (e.shiftKey && (nu === el[0] || nu === $('filters-kop'))) { e.preventDefault(); el[el.length - 1].focus(); }
+      else if (!e.shiftKey && nu === el[el.length - 1]) { e.preventDefault(); el[0].focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (f.hasAttribute('data-open') && !f.contains(e.target) && !e.target.closest('.yg-filterknoppen') && document.contains(e.target)) dicht();
+    });
+    // Een dag kiezen is op de telefoon meteen klaar; soorten kun je stapelen.
+    $('dagen').addEventListener('click', function (e) { var b = e.target.closest('[data-w]'); if (b) { kiesWanneer(b.getAttribute('data-w')); dicht(); var nu = $('dagen').querySelector('[data-w="' + state.wanneer + '"]'); if (nu && nu.offsetParent) nu.focus(); } });
+    $('datum').addEventListener('change', function () { if (this.value && this.value >= K.vandaagISO()) kiesWanneer(this.value); else if (!this.value && losseDag()) kiesWanneer('alles'); });
+    $('snel-kringloop').addEventListener('click', function () { $('winkels').click(); });
+    $('meer-lagen').addEventListener('click', function () { meerLagen($('lagen-meer').hidden); });
+  }
+  function meerLagen(aan) { $('lagen-meer').hidden = !aan; $('meer-lagen').setAttribute('aria-expanded', String(aan)); }
+
+  function haal() {
+    $('ontdek').setAttribute('aria-busy', 'true');
+    K.laad().then(function (l) {
+      alles = l; geladen = true;
+      $('ontdek').removeAttribute('aria-busy');
+      K.liveStart(alles);
+      if (!focus(new URLSearchParams(location.search).get('id'))) { dagknoppen(); zet(); }
+    }).catch(function (e) { console.error(e); $('ontdek').removeAttribute('aria-busy'); fout(YG.t('kp.loadFail'), true); });
+  }
 
   function start() {
-    K = window.YGKaart;
-    var q = new URLSearchParams(location.search);
-    if (['weekend', 'vandaag', 'volgend', 'za', 'zo'].indexOf(q.get('w')) > -1) state.wanneer = q.get('w');
-    // ?soort=kerst: alleen de kerstmarkten (link vanaf /kerstmarkten/ en Facebook).
-    if (q.get('soort') === 'kerst') Object.keys(state.soorten).forEach(function (k) { state.soorten[k] = k === 'kerst'; });
+    K = window.YGKaart; R = window.YGRoute;
+    var q = new URLSearchParams(location.search), w = q.get('w'), stand = leesStand();
+    // Zelfde adres als daarnet in dit tabblad (ververst, terug van een verkoop) of
+    // begonnen op /route: verder met de stand van toen.
+    var zelfde = stand && isFinite(stand.lat) && isFinite(stand.z) && (weergave === 'route' || stand.url === location.pathname + location.search || (!location.search && stand.url));
+    if (zelfde && stand.soorten && !location.search) { Object.assign(state.soorten, stand.soorten); w = stand.w; }
+    if (['weekend', 'vandaag', 'volgend'].indexOf(w) > -1) state.wanneer = w;
+    else if (w === 'za' || w === 'zo') state.wanneer = K.periode(w)[0];        // oude links
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(w || '') && w >= K.vandaagISO()) state.wanneer = w;
+    // ?soort=oprit,route: alleen die soorten (ook ?soort=kerst van /kerstmarkten/ en Facebook).
+    var soort = q.get('soort');
+    if (soort) { var kies = soort.split(','); Object.keys(state.soorten).forEach(function (k) { state.soorten[k] = kies.indexOf(k) > -1; }); }
     var lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng'));
-    var plek = isFinite(lat) && isFinite(lng) ? { naam: q.get('p') || '', lat: lat, lng: lng } : K.bewaardePlek();
+    var plek = isFinite(lat) && isFinite(lng) ? { naam: q.get('p') || '', lat: lat, lng: lng } : (zelfde && stand.plek) || K.bewaardePlek();
 
     kaart = K.maakKaart($('kaart'), {
       maxKaartjes: 50,
@@ -295,8 +530,9 @@
     });
 
     // Je route als genummerde stops op de kaart (site/route.js).
-    if (window.YGRoute) YGRoute.opKaart(kaart.map);
-    greep();
+    if (R) R.opKaart(kaart.map);
+    if (window.YGRoutePagina) YGRoutePagina.start(kaart.map);
+    greep(); filterBlad(); weergaveKnoppen();
 
     // Extra lagen (kringloop, weekmarkt, boer, minibieb): standaard uit, zodat
     // de verkopen voorop staan (Christian, 1 dec 2026). Aanzetten wordt
@@ -309,7 +545,7 @@
       function zet(aan, bewaar) {
         b.setAttribute('aria-pressed', String(aan));
         if (bewaar) { try { localStorage.setItem('yg-laag-aan-' + naam, aan ? '1' : ''); } catch (e) {} }
-        if (!aan) { opKaart([]); if (n) n.textContent = ''; return; }
+        if (!aan) { opKaart([]); if (n) n.textContent = ''; soortKnoppen(); return; }
         b.setAttribute('aria-busy', 'true');
         (bezig || (bezig = laden())).then(function (l) {
           b.removeAttribute('aria-busy');
@@ -317,8 +553,8 @@
           b.hidden = false;
           if (b.getAttribute('aria-pressed') !== 'true') return;
           if (n) n.textContent = l.length;
-          opKaart(l);
-        }).catch(function (e) { console.error(e); bezig = null; b.removeAttribute('aria-busy'); b.setAttribute('aria-pressed', 'false'); });
+          opKaart(l); soortKnoppen();
+        }).catch(function (e) { console.error(e); bezig = null; b.removeAttribute('aria-busy'); b.setAttribute('aria-pressed', 'false'); soortKnoppen(); fout(YG.t('kp.layerFail')); });
       }
       b.addEventListener('click', function () { YG.meet('filter_used', null, { filter: 'laag', waarde: naam }); zet(b.getAttribute('aria-pressed') !== 'true', true); });
       var aan = false;
@@ -326,16 +562,26 @@
       if (vraagLaag === naam) aan = true;
       zet(aan, false);
     }
-    laagKnop('winkels', 'kringloop', K.winkels, kaart.winkels);
+    // Kringloop en Vintage komen uit dezelfde lijst (één verzoek), maar zijn los te kiezen.
+    function winkelLaag(id, naam, houd) {
+      laagKnop(id, naam, function () { return K.winkels().then(function (l) { return l.filter(houd); }); }, function (l) {
+        zetVast(id, l);
+        kaart.winkels((vast.winkels || []).concat(vast.vintage || []));
+      });
+    }
+    winkelLaag('winkels', 'kringloop', function (x) { return !K.isVintage(x); });
+    winkelLaag('vintage', 'vintage', K.isVintage);
     ['weekmarkt', 'boer', 'ruilkast'].forEach(function (laag) {
-      laagKnop('laag-' + laag, laag, function () { return K.plekken(laag); }, function (l) { kaart.plekken(laag, l); });
+      laagKnop('laag-' + laag, laag, function () { return K.plekken(laag); }, function (l) { kaart.plekken(laag, l); zetVast(laag, l); });
     });
+    if (document.querySelector('#lagen-meer [aria-pressed="true"]')) meerLagen(true);
     // Oliebollenkramen (seizoen): knop verschijnt alleen als er kramen zijn,
     // en staat dan standaard aan (uit te zetten; keuze blijft per tabblad).
     var kraamLijst = [];
     function zetKramen(aan) {
       $('kramen').setAttribute('aria-pressed', String(aan));
-      kaart.kramen(aan ? kraamLijst : []);
+      kaart.kramen(aan ? kraamLijst : []); zetVast('kramen', aan ? kraamLijst : []);
+      if (aan) meerLagen(true);
       try { sessionStorage.setItem('yg-kramen-aan', aan ? '1' : ''); } catch (e) {}
     }
     K.kramen().then(function (l) {
@@ -354,14 +600,16 @@
     kaart.map.on('popupclose', function () { state.gekozen = null; setTimeout(function () { kaart.kies(state.gekozen); }, 0); });
 
     if (plek && typeof plek.lat === 'number') { state.plek = plek; $('plaats').value = plek.naam === YG.t('loc.mine') ? '' : plek.naam; kaart.map.setView([plek.lat, plek.lng], 10); }
-    else kaart.map.setView([K.NL_MIDDEN.lat, K.NL_MIDDEN.lng], 8);
+    if (zelfde) kaart.map.setView([stand.lat, stand.lng], stand.z);
+    else if (!state.plek) kaart.map.setView([K.NL_MIDDEN.lat, K.NL_MIDDEN.lng], 8);
 
     $('in').addEventListener('click', function () { kaart.map.zoomIn(); });
     $('uit').addEventListener('click', function () { kaart.map.zoomOut(); });
     $('hier').addEventListener('click', function () {
       if (!navigator.geolocation) { fout(YG.t('home.locFail')); return; }
       navigator.geolocation.getCurrentPosition(function (pos) {
-        fout(''); zetPlek({ naam: YG.t('loc.mine'), lat: pos.coords.latitude, lng: pos.coords.longitude }, 11);
+        fout(''); if (weergave === 'route') { kaart.map.setView([pos.coords.latitude, pos.coords.longitude], 13); return; }
+        zetPlek({ naam: YG.t('loc.mine'), lat: pos.coords.latitude, lng: pos.coords.longitude }, 11);
       }, function () { fout(YG.t('home.locFail')); }, { timeout: 8000, maximumAge: 600000 });
     });
 
@@ -379,12 +627,15 @@
       K.zoekPlaats($('plaats').value, alles).then(function (p) {
         K.meetZoek(p, huidig());
         if (!p) { fout(YG.t('home.placeFail')); return; }
-        fout(''); sluitPopup(); zetPlek(p, 10);
+        fout(''); sluitPopup(); if (weergave === 'route') zetWeergave('ontdek', 'klik'); zetPlek(p, 10);
       });
     });
 
-    K.laad().then(function (l) { alles = l; if (!focus(q.get('id'))) { dagknoppen(); zet(); } })
-      .catch(function (e) { console.error(e); fout(YG.t('home.none')); });
+    $('leeg').addEventListener('click', leegKlik);
+    $('vast-lijst').addEventListener('click', function (e) { var b = e.target.closest('[data-vast]'); if (b) vastPopup(this._rijen[+b.getAttribute('data-vast')]); });
+    zetWeergave(weergave, 'start');
+    haal();
+    window.addEventListener('pagehide', bewaarStand);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

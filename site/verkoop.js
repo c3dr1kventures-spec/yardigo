@@ -98,6 +98,8 @@
     $('datum-dag').textContent = K.dagKort(v.dagen[0]);
     $('datum-nr').textContent = Number(v.dagen[0].slice(8));
     $('wanneer').textContent = K.dagTekst(v);
+    $('wanneer').insertAdjacentHTML('afterend', K.livePlek(v));
+    K.liveStart([v]);
     $('waar').textContent = v.adres ? v.adres + ', ' + v.plaats : v.plaats;
 
     var prive = v.soort === 'oprit' || v.soort === 'route';

@@ -1,0 +1,68 @@
+/* Overzichtspagina's en Agenda (build/overzicht.mjs). Zelfde basis, per soort
+   een eigen kleur en beeld. Op de telefoon staat het eerste resultaat in beeld. */
+.ov { --ov: var(--yg-forest); --ov-licht: var(--yg-land); }
+.ov--oprit { --ov: var(--yg-amber); --ov-licht: #FFF6E3; }
+.ov--route { --ov: var(--yg-terra); --ov-licht: #FDF1E7; }
+.ov--winkel { --ov: var(--yg-wood); --ov-licht: var(--yg-wood-tint); }
+.ov .breadcrumb { margin-bottom: 8px; }
+.ov-kop h1 { margin-bottom: 6px; }
+.ov-kop .intro { margin: 0 0 14px; font-size: 16px; line-height: 1.45; }
+.ov-kop img { display: none; }
+.ov-zoek { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; padding: 12px; border-radius: var(--yg-radius-m); background: var(--ov-licht); }
+.ov-plaats { display: flex; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.ov-plaats .yg-input { flex: 1; min-width: 0; }
+.ov-locatie { flex: none; width: 48px; padding: 0; justify-content: center; background: var(--yg-paper); }
+.ov-wanneer, .ov-soorten { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-zoek .yg-chip { min-height: 40px; padding: 7px 12px; font-size: 14px; }
+.ov-datum { position: relative; cursor: pointer; }
+.ov-datum input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.ov-datum:focus-within { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
+.ov-datum.is-aan { border: 1.5px solid var(--yg-forest); background: var(--yg-land); font-weight: 600; }
+.ov-res__acties { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: 36px; }
+.ov-res__acties .ygf-link { padding: 6px 0; }
+.ov-res { scroll-margin-top: 80px; }
+.ov-res[aria-busy="true"] #ov-lijst { opacity: .55; }
+.ov-res__kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.ov-res__kop h2 { margin: 0 !important; }
+.lp .ov-stand { margin: 2px 0 8px; }
+.ov .yg-grid > li { display: flex; flex-direction: column; }
+.ov .yg-grid > li > .yg-item { flex: 1; align-content: start; }
+.ov .yg-grid .yg-routeknop { align-self: flex-start; min-height: 40px; padding: 6px 14px; font-size: 14px; }
+.ov .yg-routeknop[aria-busy="true"] { opacity: .6; }
+.ov .empty-box p { margin: 0 0 12px; color: var(--yg-ink); }
+.ov .empty-box + h3 { margin: 22px 0 6px; }
+.ov-tips { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.ov-tips li { padding-left: 14px; border-left: 4px solid var(--ov); }
+.ov-tips strong { display: block; margin-bottom: 2px; }
+.ov-tips span { color: var(--yg-muted); }
+.ov-verschil { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 0 0 36px; }
+.ov-verschil > div { padding: 16px 18px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); }
+.ov-verschil h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 18px; }
+.ov-verschil p { margin: 0; color: var(--yg-muted); }
+.lp section.ov-dag { margin: 0 0 22px; }
+.ov-dag h3 { margin: 16px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--yg-line); font-size: 18px; }
+.ov-open { font-weight: 600; }
+.ov-az summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--yg-forest); }
+.ov .yg-faq a { color: var(--yg-forest); }
+.ov-bron { font-size: 13px; color: var(--yg-muted); }
+@media (max-width: 719px) {
+  .ov-zoek { padding: 10px; margin-bottom: 14px; }
+  .ov-zoek .yg-chip { min-height: 36px; padding: 5px 11px; }
+  .ov-kop .intro { margin-bottom: 10px; }
+  .ov--agenda h1 { font-size: 27px; }
+  .ov .yg-grid > li { display: grid; grid-template-columns: minmax(0, 1fr); padding: 6px 0; border-bottom: 1px solid var(--yg-line); }
+  .ov .yg-grid .yg-routeknop { justify-self: start; margin: -4px 0 6px 108px; }
+}
+@media (min-width: 960px) {
+  .ov-kop { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+  .ov-kop > div { max-width: 720px; }
+  .ov-kop img { display: block; flex: none; width: 230px; height: auto; border-radius: var(--yg-radius-m); }
+  .ov-plaats { flex: 0 1 340px; }
+}
+/* Winkels lijken op elkaar: klein beeld, naam en tijden voorop. */
+@media (min-width: 720px) {
+  .ov--winkel .yg-grid { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .ov--winkel .yg-grid > li { padding: 12px; border: 1px solid var(--yg-line); border-radius: var(--yg-radius-m); }
+  .ov--winkel .yg-grid .yg-item { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
+  .ov--winkel .yg-grid .yg-routeknop { margin: 8px 0 0 96px; }
+}

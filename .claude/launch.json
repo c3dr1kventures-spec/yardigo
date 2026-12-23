@@ -6,6 +6,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8765"],
       "port": 8765
+    },
+    {
+      "name": "voorbeeld",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tests/voorbeeld/server.mjs", "8788"],
+      "port": 8788
     }
   ]
 }

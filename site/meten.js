@@ -195,7 +195,7 @@
     var m = /^\/(kaart|plek|route|organisator|standhouder|aanmelden|account|app)(\/|$)/.exec(p);
     if (m) return m[1];
     if (/^\/(v\/|site\/verkoop)/.test(p)) return 'verkoop';
-    if (/^\/(rommelmarkt|vlooienmarkt|opritverkoop|garageverkoop|rommelroute|kerstmarkten|beurzen|kringloop|oliebollen|weekmarkt|boerderijwinkel|minibieb|vintage)(\/|$)/.test(p)) return 'plaats';
+    if (/^\/(rommelmarkt|vlooienmarkt|opritverkoop|garageverkoop|rommelroute|kerstmarkten|beurzen|kringloop|oliebollen|weekmarkt|boerderijwinkel|minibieb|vintage|agenda)(\/|$)/.test(p)) return 'plaats';
     return 'overig';
   }
 

@@ -1,8 +1,18 @@
 /* Gemaakt door scripts/route-app-css.js uit site/site.css: niet met de hand aanpassen. */
-:root { --yg-forest: #3A6B4A; --yg-forest-dark: #2A5038; --yg-fern: #7BA67B; --yg-terra: #E07B39; --yg-terra-dark: #C5612A; --yg-amber: #F2A830; --yg-amber-text: #7A5A10; --yg-plum: #7A4E8C; --yg-plum-text: #643C75; --yg-kerst: #B4262F; --yg-wood: #8A5A2B; --yg-wood-text: #6B4520; --yg-wood-tint: #F1E6D3; --yg-ink: #1E2922; --yg-muted: #55625A; --yg-line: #E1E7DE; --yg-line-strong: #D3DACF; --yg-land: #EEF2EA; --yg-tint: #F3F6F1; --yg-paper: #FFFFFF; --yg-focus: #2F6FDB; --yg-live: #46A03C; --yg-font: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --yg-radius-s: 10px; --yg-radius-m: 14px; --yg-radius-l: 18px; --yg-wrap: 1200px; --yg-shadow-float: 0 6px 20px rgba(30, 41, 34, .16); }
+:root { --yg-forest: #3A6B4A; --yg-forest-dark: #2A5038; --yg-fern: #7BA67B; --yg-terra: #E07B39; --yg-terra-dark: #C5612A; --yg-terra-text: #A84E1C; --yg-amber: #F2A830; --yg-amber-text: #7A5A10; --yg-plum: #7A4E8C; --yg-plum-text: #643C75; --yg-kerst: #B4262F; --yg-wood: #8A5A2B; --yg-wood-text: #6B4520; --yg-wood-tint: #F1E6D3; --yg-ink: #1E2922; --yg-muted: #55625A; --yg-line: #E1E7DE; --yg-line-strong: #D3DACF; --yg-land: #EEF2EA; --yg-tint: #F3F6F1; --yg-paper: #FFFFFF; --yg-focus: #2F6FDB; --yg-live: #46A03C; --yg-font: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --yg-radius-s: 10px; --yg-radius-m: 14px; --yg-radius-l: 18px; --yg-wrap: 1200px; --yg-shadow-float: 0 6px 20px rgba(30, 41, 34, .16); }
 .yg-btn { touch-action: manipulation; }
 .yg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .yg-meta { font-size: 14px; color: var(--yg-muted); }
+.yg-btn.yg-naarkaart { display: none; }
+@media (max-width: 959px) {
+  .yg-btn.yg-naarkaart { display: inline-flex; }
+}
+@media (max-width: 359px) {
+  .yg-btn.yg-naarkaart { padding: 10px 8px; gap: 5px; font-size: 13px; }
+}
+@media (max-width: 1359px) {
+  .yg-btn.yg-naarkaart--breed { display: inline-flex; }
+}
 .yg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 16px; border-radius: var(--yg-radius-s); border: 1.5px solid transparent; font-weight: 600; font-size: 15px; line-height: 1.2; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .yg-btn--primary { background: var(--yg-forest); color: #FFFFFF; }
 .yg-btn--primary:hover { background: var(--yg-forest-dark); color: #FFFFFF; }
@@ -74,7 +84,7 @@
 .yg-routelijst__txt strong { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .yg-routelijst__txt .yg-meta { font-size: 13px; }
 .yg-routelijst__btns { display: flex; gap: 2px; }
-.yg-routelijst__btns button { width: 36px; height: 36px; border: 1px solid var(--yg-line-strong); border-radius: 8px; background: var(--yg-paper); font-size: 16px; cursor: pointer; }
+.yg-routelijst__btns button { padding: 0; width: 36px; height: 36px; border: 1px solid var(--yg-line-strong); border-radius: 8px; background: var(--yg-paper); font-size: 16px; cursor: pointer; }
 .yg-routelijst__btns button:disabled { opacity: .35; cursor: default; }
 .yg-routepaneel__let { margin: 0; padding: 10px 12px; border-radius: 10px; background: #FFF8E8; border: 1px dashed var(--yg-amber); font-size: 14px; }
 .yg-routepaneel__apps { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -142,10 +152,11 @@
 .yg-rt-grens p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--yg-ink); }
 .yg-rt-grens__btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .yg-rt-grens__btns .yg-btn { min-height: 40px; }
+.yg-grens__btns .yg-btn { justify-content: center; min-height: 48px; }
 .yg-routelijst__btns button:not(:disabled):hover, .yg-mijnroutes__btns button:hover { border-color: var(--yg-ink); background: var(--yg-tint); }
 .yg-mijnroutes__open:hover strong { text-decoration: underline; }
 .yg-rt-sugg { display: grid; gap: 8px; padding: 12px 14px; border: 1px dashed var(--yg-line-strong); border-radius: 12px; }
-.yg-rt-sugg h3 { margin: 0; font-size: 16px; }
+.yg-rt-sugg :is(h2 { margin: 0; font-size: 16px; }
 .yg-rt-sugg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .yg-rt-sugg li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .yg-rt-sugg .yg-stop { width: 14px; height: 14px; border-width: 2px; box-shadow: none; }
@@ -165,5 +176,7 @@
   .yg-routelijst__btns button { width: 40px; height: 40px; }
 }
 .yg-btn.ygf-klein { font-size: 14px; color: inherit; min-height: 40px; padding: 8px 14px; }
+.yg-btn--primary.ygf-klein { color: #FFFFFF; }
+.acc-rollen .yg-meta { margin: 0 0 12px; }
 .ygf-markt .yg-btn { flex: none; }
 .acc-org > .yg-meta { margin: 2px 0 10px; }

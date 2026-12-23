@@ -106,9 +106,79 @@
       $('acc-mail').textContent = u.email;
       plekken();
       speldje();
+      opPad(u);
+      mijnVerkopen(u);
       markten();
       claimVoorbereiden(naam === u.email ? '' : naam);
     }
+    // ── Mijn YardiGo: wat er loopt, met directe links naar waar je het regelt ──
+    // Alles komt uit wat er al is: je route uit site/route.js, de rest uit dezelfde
+    // tabellen en functies als de app. Lukt iets niet, dan blijft de gewone knop staan.
+    function regel(ul, titel, sub, acties, stand) {
+      var li = el('li'), tekst = el('span');
+      tekst.appendChild(el('strong', null, titel));
+      if (sub) tekst.appendChild(el('small', null, sub));
+      li.appendChild(tekst);
+      if (stand) li.appendChild(el('span', 'acc-stand acc-stand--' + stand[1], stand[0]));
+      if (acties.length) {
+        var rij = el('span', 'acc-lijst__acties');
+        acties.forEach(function (a) { var l = el('a', 'ygf-link', a[0]); l.href = a[1]; l.setAttribute('aria-label', a[0] + ': ' + titel); rij.appendChild(l); });
+        li.appendChild(rij);
+      }
+      ul.appendChild(li); ul.hidden = false;
+    }
+    function nuTeDoen(titel, sub, actie) { regel($('acc-nu-lijst'), titel, sub, [actie]); $('acc-nu').hidden = false; }
+    function vandaag() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }); }
+
+    function opPad(u) {
+      var lees = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+      var alle = lees('yg-routes-2') || [], id = lees('yg-route-actief');
+      var r = alle.filter(function (x) { return x.id === id; })[0] || alle[0], n = r && r.stops ? r.stops.length : 0;
+      if (n) $('acc-route').textContent = (r.naam || 'Je route') + ': ' + n + (n === 1 ? ' stop' : ' stops') + (r.datum ? ', ' + datum(r.datum) : '') + (alle.length > 1 ? '. Je hebt ' + alle.length + ' routes.' : '.');
+      // Bewaard (ster) en "Ik ga erheen" uit de app, alleen wat nog komt.
+      Promise.all(['favorites', 'listing_interests'].map(function (tabel) {
+        return sb.from(tabel).select('listing_id').eq('user_id', u.id).limit(200).then(function (x) { return x.error ? [] : x.data || []; });
+      })).then(function (x) {
+        var ids = {}, gaat = {};
+        x[0].concat(x[1]).forEach(function (f) { ids[f.listing_id] = true; });
+        x[1].forEach(function (f) { gaat[f.listing_id] = true; });
+        if (!Object.keys(ids).length || !window.YGKaart) return;
+        return YGKaart.laad().then(function (l) {
+          l.filter(function (v) { return ids[v.id] && v.tot >= vandaag(); }).sort(function (a, b) { return a.van < b.van ? -1 : 1; }).slice(0, 5).forEach(function (v) {
+            regel($('acc-bewaard'), v.titel, datum(v.van) + ' · ' + v.plaats, [['Bekijk', '/v/' + v.id]], gaat[v.id] ? ['Ik ga', 'ok'] : null);
+          });
+        });
+      }).catch(function () {});
+    }
+
+    function mijnVerkopen(u) {
+      // Rommelroutes eerst: hun adressen horen niet ook nog los in de lijst.
+      var routes = rpc('mijn_rommelroutes').catch(function () { return []; });
+      var eigen = sb.from('listings').select('id, title, city, date_start, date_end, status, neighborhood_group_id').eq('user_id', u.id).order('date_start').limit(200)
+        .then(function (r) { if (r.error) throw r.error; return r.data || []; });
+      var cijfers = rpc('mijn_listing_stats').catch(function () { return []; });
+      routes.then(function (rij) {
+        (rij || []).filter(function (r) { return !r.voorbij; }).concat((rij || []).filter(function (r) { return r.voorbij; }).slice(0, 1)).forEach(function (r) {
+          var beheer = '/app?route=' + encodeURIComponent(r.groep_id);
+          regel($('acc-rr'), r.titel, datum(r.datum) + (r.voorbij ? ' · geweest' : ''), [[r.voorbij ? 'Nieuwe editie maken' : 'Deelnemers en plattegrond', beheer]], !r.voorbij && r.nieuw ? [r.nieuw + ' nieuw', 'wacht'] : null);
+          $('acc-rr-leeg').hidden = true;
+          if (!r.voorbij && r.nieuw) nuTeDoen(r.nieuw + (r.nieuw === 1 ? ' nieuwe aanmelding' : ' nieuwe aanmeldingen'), r.titel, ['Bekijk en keur goed', beheer]);
+          else if (!r.voorbij && r.datum === vandaag()) nuTeDoen('Je rommelroute is vandaag', 'Zet adressen op open of gesloten.', ['Openen', beheer]);
+        });
+      });
+      Promise.all([eigen, cijfers]).then(function (x) {
+        var tel = {}; (x[1] || []).forEach(function (c) { tel[c.listing_id] = c; });
+        var nu = vandaag(), komt = x[0].filter(function (l) { return !l.neighborhood_group_id && (l.date_end || l.date_start) >= nu; });
+        komt.slice(0, 5).forEach(function (l) {
+          var c = tel[l.id], sub = datum(l.date_start) + ' · ' + l.city + (l.status === 'cancelled' ? ' · gaat niet door' : '') + (c ? ' · ' + (c.weergaven || 0) + ' keer bekeken, ' + (c.ik_ga || 0) + ' gaan' : '');
+          regel($('acc-verkopen'), l.title, sub, [['Aanpassen', '/app?v=' + l.id], ['Bekijk', '/v/' + l.id]]);
+          if (l.date_start <= nu && l.status === 'active') nuTeDoen('Je verkoop is vandaag', l.title + ': laat weten of je open bent of bijna leeg.', ['Status zetten', '/app?tab=mijn']);
+        });
+        if (komt.length) $('acc-verkoop-leeg').hidden = true;
+        if (x[0].length) $('acc-alles-app').hidden = false;
+      }).catch(function () { $('acc-alles-app').hidden = false; });
+    }
+
     // Icoontje voor bezoekers (site/speldje.js).
     function speldje() {
       if (!window.YGSpeldje) return;
@@ -297,6 +367,13 @@
     $('tab-login').addEventListener('click', function () { tab('login'); });
     $('tab-nieuw').addEventListener('click', function () { tab('nieuw'); });
     if (new URLSearchParams(location.search).get('nieuw') === '1') tab('nieuw');
+    // Van de routeplanner (vierde stop): zeg waarom, en dat de route blijft staan.
+    if (new URLSearchParams(location.search).get('waarom') === 'route') {
+      var wacht = null; try { wacht = JSON.parse(localStorage.getItem('yg-route-wacht')); } catch (e) { /* geen opslag */ }
+      $('acc-reden').textContent = (wacht && wacht.stop && wacht.stop.titel ? 'Na het inloggen zetten we "' + wacht.stop.titel + '" in je route.' : 'Na het inloggen kun je meer dan 3 stops kiezen.') + ' Je stops blijven bewaard. ';
+      var nee = document.createElement('a'); nee.href = '/route'; nee.textContent = 'Terug zonder inloggen';
+      $('acc-reden').appendChild(nee); $('acc-reden').hidden = false;
+    }
     if (terugPad() === '/mijn-kraam' || /^\/mijn-kraam\?/.test(terugPad())) $('acc-reden').hidden = false;
 
     $('form-login').addEventListener('submit', function (e) {
@@ -325,7 +402,8 @@
       });
     });
     $('uitloggen').addEventListener('click', function () { sb.auth.signOut().then(function () { location.href = '/'; }); });
-    gebruiker().then(ingelogd).catch(function () { toon('uit'); });
+    // Al ingelogd en van de routeplanner gekomen: meteen terug naar de route.
+    gebruiker().then(function (u) { if (u && /waarom=route/.test(location.search) && terugPad()) { location.replace(terugPad()); return; } ingelogd(u); }).catch(function () { toon('uit'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pagina); else pagina();
 })();

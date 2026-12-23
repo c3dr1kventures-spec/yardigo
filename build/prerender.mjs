@@ -21,6 +21,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { schrijfLaag, winkelRij, plekRij } from './lagen.mjs';
 import { bouwPlekPaginas } from './plekpaginas.mjs';
+import { maakOverzicht } from './overzicht.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -177,6 +178,7 @@ async function fetchListings() {
       type: CATEGORY_TO_TYPE[l.category] || 'particulier',
       event_subtype: l.event_subtype,
       date: l.date_start,
+      tot: l.date_end && l.date_end > l.date_start ? l.date_end : l.date_start,
       from: l.time_start ? String(l.time_start).slice(0, 5) : '',
       till: l.time_end ? String(l.time_end).slice(0, 5) : '',
       address: l.address,
@@ -200,54 +202,42 @@ async function fetchListings() {
     }));
 }
 
+// Tijd met de zone van Nederland en België erbij: "+01:00" of "+02:00" in de zomer.
+function metZone(dag, tijd) {
+  const deel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${dag}T12:00:00Z`)).find(x => x.type === 'timeZoneName').value;
+  return `${dag}T${tijd}:00${deel.replace('GMT', '') || '+00:00'}`;
+}
+
+// Gestructureerde gegevens: alleen wat we echt weten (23 dec 2026). Geen
+// verzonnen tijden, gratis toegang, artiest of organisator meer; onbekend
+// laten we weg. Google vraagt minimaal naam, begindatum en locatie met adres.
 function buildJsonLd(sale) {
-  const date = sale.date || sale.date_start;
-  const from = sale.from_time || sale.from || '09:00';
-  const till = sale.till_time || sale.till || '17:00';
-  const startISO = date ? `${date}T${from}:00` : undefined;
-  const endISO = date ? `${date}T${till}:00` : undefined;
-  const typeLabel = sale.event_subtype || TYPE_LABELS[sale.type] || 'Event';
+  const van = sale.date, tot = sale.tot || van;
   const city = cityFromAddress(sale.address, sale.city);
-  const country = (sale.land || 'nl').toUpperCase();
-  const base = baseFor(sale.land);
-  const location = sale.address_hidden
-    ? { '@type': 'Place', name: city, address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: country } }
-    : {
-        '@type': 'Place',
-        name: city || 'Locatie',
-        address: { '@type': 'PostalAddress', streetAddress: sale.address || '', addressLocality: city || '', addressCountry: country },
-        geo: sale.lat && sale.lng ? { '@type': 'GeoCoordinates', latitude: sale.lat, longitude: sale.lng } : undefined,
-      };
-  // Zonder eigen site van de organisator: de verkooppagina zelf als url.
-  const pagina = `${base}/v/${sale.id}`;
-  const wie = sale.organizer_name
-    ? { '@type': 'Organization', name: sale.organizer_name, url: sale.organizer_url || pagina }
-    : sale.type === 'particulier'
-      ? { '@type': 'Person', name: 'Particuliere verkoper', url: pagina }
-      : { '@type': 'Organization', name: sale.title || typeLabel, url: pagina };
-  // Sinds wanneer de verkoop op YardiGo staat (laatste wijziging), nooit na de dag zelf.
-  const vandaag = new Date().toISOString().slice(0, 10);
-  const validFrom = [sale.updated || vandaag, date || vandaag].sort()[0];
-  return {
+  const prive = soortVan(sale) === 'oprit' || soortVan(sale) === 'route';
+  const adresBekend = !prive && !sale.address_hidden && !!sale.address;
+  const ld = {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: sale.title,
-    startDate: startISO,
-    endDate: endISO,
+    startDate: van && sale.from ? metZone(van, sale.from) : van,
+    endDate: tot && sale.till ? metZone(tot, sale.till) : tot,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    isAccessibleForFree: true,
-    location,
+    url: `${baseFor(sale.land)}/v/${sale.id}`,
+    location: {
+      '@type': 'Place',
+      name: city || undefined,
+      address: { '@type': 'PostalAddress', streetAddress: adresBekend ? sale.address : undefined, addressLocality: city || undefined, addressCountry: (sale.land || 'nl').toUpperCase() },
+      geo: adresBekend && sale.lat && sale.lng ? { '@type': 'GeoCoordinates', latitude: sale.lat, longitude: sale.lng } : undefined,
+    },
     // Garagesale of rommelroute: geen eigen foto's in de gestructureerde gegevens (privacy).
-    image: (soortVan(sale) === 'markt' || soortVan(sale) === 'beurs') && Array.isArray(sale.photos) && sale.photos.length ? sale.photos.slice(0, 4) : [`${baseFor(sale.land)}/site/img/deelbeeld.jpg`],
-    description: (sale.description || `${typeLabel} in ${city} op ${fmtDate(date)}.`).slice(0, 500),
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url: pagina, validFrom },
-    // Nooit YardiGo zelf: de opgegeven organisator, anders de particuliere
-    // verkoper (zonder naam, privacy) of de organisatie achter het evenement.
-    // Google wil ook een performer; bij een verkoop is dat dezelfde partij.
-    organizer: wie,
-    performer: wie,
+    image: !prive && Array.isArray(sale.photos) && sale.photos.length ? sale.photos.slice(0, 4) : [`${baseFor(sale.land)}/site/img/deelbeeld.jpg`],
+    description: (sale.description || `${sale.event_subtype || SOORT_LABEL[soortVan(sale)]} in ${city}, ${dagEnTijd(sale)}.`).slice(0, 500),
   };
+  if (sale.organizer_name) ld.organizer = { '@type': 'Organization', name: sale.organizer_name, url: sale.organizer_url || undefined };
+  return ld;
 }
 
 // ─── Verkooppagina in de 3.2-stijl (/v/{id}) ──────────────────────────
@@ -412,9 +402,9 @@ function faqJsonLd(vragen) {
 function renderKerstIndexHtml(template, t, listings, groups) {
   const today = dagNL(), jaar = kerstJaar();
   const [za, zo] = weekendRange(today);
-  const komend = listings.filter(l => hoortBij(t, l) && l.date >= today && PAGINA_LANDEN.has(l.land))
+  const komend = listings.filter(l => hoortBij(t, l) && l.tot >= today && PAGINA_LANDEN.has(l.land))
     .sort((a, b) => a.date.localeCompare(b.date) || (a.from || '').localeCompare(b.from || ''));
-  const weekend = komend.filter(l => l.date >= za && l.date <= zo);
+  const weekend = komend.filter(l => l.tot >= za && l.date <= zo);
   const plaatsen = [...groups.values()].filter(g => g.path === t.path && g.indexeren)
     .sort((a, b) => b.upcoming.length - a.upcoming.length || a.city.localeCompare(b.city));
   const canonical = `${BASE_URL}/${t.path}/`;
@@ -560,8 +550,8 @@ function buildLandingGroupsByCategory(listingsWithCat) {
     }
   }
   for (const [key, g] of groups) {
-    g.upcoming = g.sales.filter(s => s.date >= today).sort((a, b) => a.date.localeCompare(b.date));
-    g.recent = g.sales.filter(s => s.date < today && s.date >= jaarGeleden).sort((a, b) => b.date.localeCompare(a.date));
+    g.upcoming = g.sales.filter(s => s.tot >= today).sort((a, b) => a.date.localeCompare(b.date));
+    g.recent = g.sales.filter(s => s.tot < today && s.date >= jaarGeleden).sort((a, b) => b.date.localeCompare(a.date));
     // Niets komend en niets in het afgelopen jaar: geen pagina.
     if (!g.upcoming.length && !g.recent.length) { groups.delete(key); continue; }
     g.indexeren = true;
@@ -595,8 +585,9 @@ function soortVan(s) {
 // "zaterdag 31 oktober, 10:00 tot 15:00"
 function dagEnTijd(s) {
   if (!s.date) return '';
-  const dag = new Date(s.date + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const lang = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const uur = t => t ? String(Number(t.slice(0, 2))) + t.slice(2, 5) : '';
+  const dag = s.tot && s.tot > s.date ? `${lang(s.date)} t/m ${lang(s.tot)}` : lang(s.date);
   return dag + (s.from ? ', ' + uur(s.from) + (s.till ? ' tot ' + uur(s.till) : '') : '');
 }
 
@@ -614,7 +605,7 @@ function saleCardsHtml(sales, fallbackCity, { verleden = false } = {}) {
   let html = '<div class="sales-list">';
   for (const s of sales) {
     const loc = s.address_hidden ? (s.city || fallbackCity) : (s.address || s.city || fallbackCity);
-    html += `<a class="sale-card" href="/v/${s.id}" data-date="${esc(s.date)}" data-soort="${soortVan(s)}"${s.locatie ? ` data-lt="${s.locatie}"` : ''}${verleden ? ' data-past' : ''}>
+    html += `<a class="sale-card" href="/v/${s.id}" data-date="${esc(s.tot)}" data-soort="${soortVan(s)}"${s.locatie ? ` data-lt="${s.locatie}"` : ''}${verleden ? ' data-past' : ''}>
         <span class="sc-date">${esc(dagEnTijd(s))}</span>
         <span class="sc-title">${esc(s.title)}</span>
         <span class="sc-loc">${esc(loc)}${s.locatie ? ` <span class="sc-lt sc-lt--${s.locatie}">${LT_LABEL[s.locatie]}</span>` : ''}</span>
@@ -628,6 +619,17 @@ function statsHtml(items) {
   return items.map(t => `<div class="stat">${String(t).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '')}</div>`).join('');
 }
 
+const CTA_BLOK = `<aside class="yg-band yg-org lp-cta" aria-labelledby="cta-kop">
+    <div class="yg-org__in" style="padding-inline:24px">
+      <div class="yg-org__txt">
+        <h2 class="yg-h2" id="cta-kop">Zelf een {{TYPE_LABEL_LOWER_SINGULAR}} organiseren?</h2>
+        <p class="yg-lead">Zet hem gratis op YardiGo, met foto's van wat er te koop is. Dan staat hij op de kaart voor iedereen in de buurt.</p>
+        <div class="yg-org__btns"><a class="yg-btn yg-btn--light" href="/aanmelden">Op de kaart zetten</a><a class="yg-btn yg-btn--onband" href="/kaart">Bekijk de kaart</a></div>
+      </div>
+      <img class="yg-org__cedrik" src="/site/img/cedrik-zwaai.png" alt="" width="270" height="339" loading="lazy" style="width:170px">
+    </div>
+  </aside>`;
+
 function fillLanding(template, v) {
   return template
     .replace(/{{TITLE_TAG}}/g, esc(v.titleTag))
@@ -637,6 +639,7 @@ function fillLanding(template, v) {
     .replace(/{{STATS_HTML}}/g, v.statsHtml)
     .replace(/{{LIST_TITLE}}/g, esc(v.listTitle))
     .replace(/{{EXTRA_BLOCK}}/g, v.extraHtml || '')
+    .replace(/{{CTA_BLOCK}}/g, v.cta === false ? '' : CTA_BLOK)
     .replace(/{{TYPE_LABEL_LOWER_SINGULAR}}/g, esc(v.labelSingular))
     .replace(/{{H1}}/g, esc(v.h1))
     .replace(/{{INTRO}}/g, esc(v.intro))
@@ -755,8 +758,9 @@ function weekendRange(today) {
 function renderTypeIndexHtml(template, t, listings, groups) {
   const today = dagNL();
   const [za, zo] = weekendRange(today);
-  const vanType = listings.filter(l => hoortBij(t, l) && l.date >= today && PAGINA_LANDEN.has(l.land));
-  const weekend = vanType.filter(l => l.date >= za && l.date <= zo).sort((a, b) => a.date.localeCompare(b.date));
+  const vanType = listings.filter(l => hoortBij(t, l) && l.tot >= today && PAGINA_LANDEN.has(l.land));
+  const weekend = vanType.filter(l => l.tot >= za && l.date <= zo).sort((a, b) => a.date.localeCompare(b.date));
+  const straks = vanType.slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12);
   const plaatsen = [...groups.values()].filter(g => g.path === t.path && g.indexeren)
     .sort((a, b) => b.upcoming.length - a.upcoming.length || a.city.localeCompare(b.city));
   const canonical = `${BASE_URL}/${t.path}/`;
@@ -779,15 +783,18 @@ function renderTypeIndexHtml(template, t, listings, groups) {
 
   return fillLanding(template, {
     titleTag: `${t.label} in Nederland en België: alle komende ${t.labelPlural}`,
-    indexeren: vanType.length > 0,
+    // Landelijke pagina's blijven vindbaar, ook als er even niets is. Alleen kleine
+    // beurssoorten zonder aanbod niet; die staan dan ook niet in de sitemap.
+    indexeren: !t.beurs || vanType.length > 0,
     breadcrumbHtml: `<a href="/">Home</a> › ${esc(t.label)}`,
     statsHtml: statsHtml([
       `📅 <strong>${vanType.length}</strong> komende ${esc(t.labelPlural)}`,
       `🗓 <strong>${weekend.length}</strong> dit weekend`,
       `📍 <strong>${plaatsen.length}</strong> plaatsen`,
     ]),
-    listTitle: `${t.label} dit weekend`,
-    listHtml: weekend.length
+    listTitle: weekend.length || !straks.length ? `${t.label} dit weekend` : `Eerstvolgende ${t.labelPlural}`,
+    listHtml: !weekend.length && straks.length ? `<p>Dit weekend staan er geen ${esc(t.labelPlural)} op YardiGo. Dit komt er wel aan:</p>` + saleCardsHtml(straks, '')
+      : weekend.length
       ? saleCardsHtml(weekend.slice(0, 30), '') + (weekend.length > 30 ? `<p style="margin-top:12px"><a href="/${t.path}/dit-weekend" style="color:#E07B39;font-weight:700">Alle ${weekend.length} ${esc(t.labelPlural)} dit weekend →</a></p>` : '')
       : `<div class="empty-box">Dit weekend staan er nog geen ${esc(t.labelPlural)} op YardiGo. Kijk hieronder per plaats wat er later komt.</div>`,
     extraHtml: grid,
@@ -812,10 +819,17 @@ function renderTypeIndexHtml(template, t, listings, groups) {
 function provincieTelling(t, listings, today) {
   const tel = {};
   for (const l of listings) {
-    if (!hoortBij(t, l) || l.date < today || !PROVINCIES[l.provincie]) continue;
+    if (!hoortBij(t, l) || l.tot < today || !PROVINCIES[l.provincie]) continue;
     tel[l.provincie] = (tel[l.provincie] || 0) + 1;
   }
   return Object.entries(tel).sort((a, b) => b[1] - a[1]);
+}
+
+// Plaatspagina's van één soort, meeste komende verkopen eerst.
+function plaatsLinks(t, groups) {
+  return [...groups.values()].filter(g => g.path === t.path && g.indexeren)
+    .sort((a, b) => b.upcoming.length - a.upcoming.length || a.city.localeCompare(b.city)).slice(0, 60)
+    .map(g => [`/${t.path}/${g.citySlug}`, g.city, g.upcoming.length]);
 }
 
 function renderProvincieHtml(template, t, slug, listings, groups) {
@@ -824,7 +838,7 @@ function renderProvincieHtml(template, t, slug, listings, groups) {
   const land = BE_PROVINCIES.has(slug) ? 'be' : 'nl';
   const base = baseFor(land);
   const komend = listings
-    .filter(l => hoortBij(t, l) && l.provincie === slug && l.date >= today)
+    .filter(l => hoortBij(t, l) && l.provincie === slug && l.tot >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
   const plaatsen = [...groups.values()]
     .filter(g => g.path === t.path && g.provincie === slug && g.indexeren)
@@ -887,7 +901,7 @@ function renderWeekendHtml(template, t, listings) {
   const today = dagNL();
   const [za, zo] = weekendRange(today);
   const weekend = listings
-    .filter(l => hoortBij(t, l) && l.date >= za && l.date <= zo && PAGINA_LANDEN.has(l.land))
+    .filter(l => hoortBij(t, l) && l.tot >= za && l.date <= zo && PAGINA_LANDEN.has(l.land))
     .sort((a, b) => a.date.localeCompare(b.date) || String(a.city).localeCompare(String(b.city)));
   const canonical = `${BASE_URL}/${t.path}/dit-weekend`;
   // "24 en 25 oktober 2026"; over een maandgrens "31 oktober en 1 november 2026".
@@ -898,7 +912,7 @@ function renderWeekendHtml(template, t, listings) {
   return fillLanding(template, {
     titleTag: t.kerst ? `Kerstmarkten dit weekend (${periode}): alle ${weekend.length} kerstmarkten` : `${t.label} dit weekend: ${periode}`,
     // Altijd indexeren: de URL blijft, de inhoud wisselt per weekend.
-    indexeren: true,
+    indexeren: !t.beurs || listings.some(l => hoortBij(t, l) && l.tot >= today),
     breadcrumbHtml: `<a href="/">Home</a> › <a href="/${t.path}/">${esc(t.label)}</a> › Dit weekend`,
     statsHtml: statsHtml([
       `🗓 <strong>${esc(periode)}</strong>`,
@@ -1029,7 +1043,8 @@ function buildKringloopGroepen(winkels) {
     g.tel[w.land] = (g.tel[w.land] || 0) + 1;
   }
   for (const [slug, g] of groepen) {
-    if (g.eigen.length < KRINGLOOP_MIN) { groepen.delete(slug); continue; }
+    // Eén winkel: wel een pagina voor bezoekers, maar (te dun) niet voor Google.
+    g.indexeren = g.eigen.length >= KRINGLOOP_MIN;
     g.land = Object.keys(g.tel).sort((a, b) => g.tel[b] - g.tel[a])[0] === 'be' ? 'be' : 'nl';
     g.base = baseFor(g.land);
     g.center = { lat: g.eigen.reduce((t, w) => t + w.lat, 0) / g.eigen.length, lng: g.eigen.reduce((t, w) => t + w.lng, 0) / g.eigen.length };
@@ -1049,7 +1064,7 @@ function winkelKaartjesHtml(lijst, metKm) {
         <span class="sc-date">${esc(WINKEL_SOORT[w.soort] || 'Tweedehands')}${metKm ? `, ${w.km.toFixed(0)} km` : ''}</span>
         <span class="sc-title">${esc(w.naam || 'Kringloopwinkel')}</span>
         <span class="sc-loc">${esc(adres)}</span>
-        ${tijden ? `<span class="sc-loc">Open: ${esc(tijden)}</span>` : ''}
+        <span class="sc-loc">${tijden ? `Open: ${esc(tijden)}` : 'Openingstijden onbekend, controleer ze bij de winkel'}</span>
         ${w.website && /^https?:\/\//.test(w.website) ? `<span class="sc-loc"><a href="${esc(w.website)}" rel="nofollow noopener" target="_blank">Website</a></span>` : ''}
       </div>`;
   }
@@ -1071,9 +1086,9 @@ function kringloopMeldHtml(plaats) {
 function renderKringloopHtml(template, g, groepen, listings) {
   const canonical = `${g.base}/kringloop/${g.slug}`;
   const vandaag = dagNL(), tot = plusDagen(vandaag, 14);
-  const verkopen = listings.filter(l => l.date >= vandaag && l.date <= tot && l.lat && distKm(g.center, l) <= 15)
+  const verkopen = listings.filter(l => l.tot >= vandaag && l.date <= tot && l.lat && distKm(g.center, l) <= 15)
     .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
-  const buren = [...groepen.values()].filter(o => o.slug !== g.slug && distKm(g.center, o.center) < 40)
+  const buren = [...groepen.values()].filter(o => o.slug !== g.slug && o.indexeren && distKm(g.center, o.center) < 40)
     .map(o => ({ o, d: distKm(g.center, o.center) })).sort((a, b) => a.d - b.d).slice(0, 12);
   let extra = '';
   if (g.omgeving.length) extra += `<section><h2>Ook binnen ${KRINGLOOP_KM} km van ${esc(g.plaats)}</h2>${winkelKaartjesHtml(g.omgeving, true)}</section>`;
@@ -1089,11 +1104,11 @@ function renderKringloopHtml(template, g, groepen, listings) {
   const n = g.eigen.length;
   return fillLanding(template, {
     titleTag: `Kringloopwinkels in ${g.plaats}: adressen en openingstijden`,
-    indexeren: true,
+    indexeren: g.indexeren, cta: false,
     ogLocale: ogLocaleFor(g.land),
     breadcrumbHtml: `<a href="/">Home</a> › <a href="/kringloop/">Kringloopwinkels</a> › ${esc(g.plaats)}`,
     statsHtml: statsHtml([
-      `🏪 <strong>${n}</strong> winkels in ${esc(g.plaats)}`,
+      `🏪 <strong>${n}</strong> ${n === 1 ? 'winkel' : 'winkels'} in ${esc(g.plaats)}`,
       `📍 <strong>${g.omgeving.length}</strong> binnen ${KRINGLOOP_KM} km`,
       verkopen.length ? `📅 <strong>${verkopen.length}</strong> verkopen in de buurt` : '🆓 Gratis te bekijken',
     ]),
@@ -1101,8 +1116,8 @@ function renderKringloopHtml(template, g, groepen, listings) {
     listHtml: winkelKaartjesHtml(g.eigen.sort((a, b) => (a.naam || '').localeCompare(b.naam || '')), false),
     extraHtml: extra, nearbyHtml, labelSingular: 'garagesale',
     h1: `Kringloopwinkels in ${g.plaats}`,
-    intro: `Alle ${n} kringloop-, tweedehands-, antiek- en goede-doelenwinkels in ${g.plaats} met adres en openingstijden. Combineer ze met een garagesale of rommelmarkt in de buurt voor een dag snuffelen.`,
-    metaDesc: `${n} kringloop- en tweedehandswinkels in ${g.plaats} met adres en openingstijden, plus garagesales en rommelmarkten in de buurt.`,
+    intro: n === 1 ? `In ${g.plaats} staat één kringloop- of tweedehandswinkel op de kaart.${g.omgeving.length ? ` Binnen ${KRINGLOOP_KM} km vind je er nog ${g.omgeving.length}.` : ''} Controleer voor je gaat de openingstijden.` : `Alle ${n} kringloop-, tweedehands-, antiek- en goede-doelenwinkels in ${g.plaats} met adres en openingstijden. Combineer ze met een garagesale of rommelmarkt in de buurt voor een dag snuffelen.`,
+    metaDesc: `${n === 1 ? 'De kringloop- of tweedehandswinkel' : `${n} kringloop- en tweedehandswinkels`} in ${g.plaats} met adres en openingstijden, plus garagesales en rommelmarkten in de buurt.`,
     canonical,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -1124,28 +1139,6 @@ function renderKringloopHtml(template, g, groepen, listings) {
         })) },
       ],
     },
-  });
-}
-
-function renderKringloopIndexHtml(template, groepen, totaal) {
-  const lijst = [...groepen.values()].sort((a, b) => b.eigen.length - a.eigen.length);
-  const links = '<div class="nearby-grid">' + lijst.map(g => `<a class="nearby-link" href="/kringloop/${g.slug}">${esc(g.plaats)} <span style="color:#9A8E82;font-weight:500;font-size:11px">(${g.eigen.length})</span></a>`).join('') + '</div>';
-  return fillLanding(template, {
-    titleTag: 'Kringloopwinkels per plaats in Nederland en België',
-    indexeren: true, ogLocale: 'nl_NL',
-    breadcrumbHtml: '<a href="/">Home</a> › Kringloopwinkels',
-    statsHtml: statsHtml([`🏪 <strong>${totaal}</strong> winkels`, `📍 <strong>${lijst.length}</strong> plaatsen`, '🆓 Gratis te bekijken']),
-    listTitle: 'Kies een plaats', listHtml: links,
-    extraHtml: kringloopMeldHtml('') + '<p style="font-size:13px;color:#55625A">Winkelgegevens: © OpenStreetMap-bijdragers (ODbL).</p>',
-    nearbyHtml: '', labelSingular: 'garagesale',
-    h1: 'Kringloopwinkels per plaats',
-    intro: 'Kringloop-, tweedehands-, antiek- en goede-doelenwinkels in Nederland en België, met adres en openingstijden. Kies je plaats en zie ook welke garagesales en rommelmarkten er in de buurt zijn.',
-    metaDesc: `${totaal} kringloop- en tweedehandswinkels in ${lijst.length} plaatsen in Nederland en België, met adres en openingstijden.`,
-    canonical: `${BASE_URL}/kringloop/`,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Kringloopwinkels', item: `${BASE_URL}/kringloop/` },
-    ] },
   });
 }
 
@@ -1302,6 +1295,7 @@ function buildSitemaps(listings, landingGroups, types, provPaginas = [], kringlo
   const per = { [BASE_URL]: [], [BASE_URL_BE]: [] };
   per[BASE_URL].push({ loc: BASE_URL + '/', lastmod: today, changefreq: 'daily', priority: '1.0' });
   per[BASE_URL].push({ loc: BASE_URL + '/kaart', lastmod: today, changefreq: 'daily', priority: '0.9' });
+  per[BASE_URL].push({ loc: BASE_URL + '/agenda', lastmod: today, changefreq: 'daily', priority: '0.9' });
   per[BASE_URL_BE].push({ loc: BASE_URL_BE + '/', lastmod: today, changefreq: 'daily', priority: '1.0' });
   per[BASE_URL_BE].push({ loc: BASE_URL_BE + '/fr', lastmod: today, changefreq: 'daily', priority: '0.9' });
   for (const l of listings) {
@@ -1314,7 +1308,7 @@ function buildSitemaps(listings, landingGroups, types, provPaginas = [], kringlo
   }
   for (const t of types) {
     // Beurspagina's zonder komende beurs staan op noindex: niet in de sitemap.
-    if (t.beurs && !listings.some(l => hoortBij(t, l) && l.date >= today)) continue;
+    if (t.beurs && !listings.some(l => hoortBij(t, l) && l.tot >= today)) continue;
     per[BASE_URL].push({ loc: `${BASE_URL}/${t.path}/`, lastmod: today, changefreq: 'daily', priority: '0.8' });
     per[BASE_URL].push({ loc: `${BASE_URL}/${t.path}/dit-weekend`, lastmod: today, changefreq: 'daily', priority: '0.8' });
   }
@@ -1448,6 +1442,7 @@ async function main() {
 
   const landingTemplate = readFileSync(resolve(__dirname, 'templates/landing.html'), 'utf-8');
   const landingGroups = buildLandingGroupsByCategory(listings);
+  const overzicht = maakOverzicht({ esc, BASE_URL, baseFor, fillLanding, soortVan, dagEnTijd, sfeerbeeld, LT_LABEL, dagNL, plusDagen, cityFromAddress, PAGINA_LANDEN }, landingTemplate);
   let landingsRendered = 0, noindex = 0;
   for (const [, g] of landingGroups) {
     try {
@@ -1476,10 +1471,13 @@ async function main() {
 
   const types = landingTypes();
   for (const t of types) {
-    schrijfPagina(t.path, t.kerst ? renderKerstIndexHtml(landingTemplate, t, listings, landingGroups) : renderTypeIndexHtml(landingTemplate, t, listings, landingGroups));
+    schrijfPagina(t.path, t.kerst ? renderKerstIndexHtml(landingTemplate, t, listings, landingGroups)
+      : overzicht.heeft(t.path) ? overzicht.categorie(t, listings, plaatsLinks(t, landingGroups), provincieTelling(t, listings, dagNL()).map(([slug, n]) => [`/${t.path}/provincie/${slug}`, PROVINCIES[slug], n]))
+      : renderTypeIndexHtml(landingTemplate, t, listings, landingGroups));
     schrijfPagina(`${t.path}/dit-weekend`, renderWeekendHtml(landingTemplate, t, listings));
   }
-  console.log(`  rendered ${types.length * 2} overzicht- en weekendpagina's`);
+  schrijfPagina('agenda', overzicht.agenda(listings));
+  console.log(`  rendered ${types.length * 2 + 1} overzicht- en weekendpagina's en de Agenda`);
 
   // Provinciepagina's: alleen provincies die ooit een verkoop van deze soort hadden.
   const provPaginas = [];
@@ -1502,7 +1500,9 @@ async function main() {
     console.log(`  wrote lagen/kringloop.json (${winkels.length} winkels, ${Math.round(bytes / 1024)} KB)`);
     kringloop = buildKringloopGroepen(winkels);
     for (const [, g] of kringloop) schrijfPagina(`kringloop/${g.slug}`, renderKringloopHtml(landingTemplate, g, kringloop, listings));
-    schrijfPagina('kringloop', renderKringloopIndexHtml(landingTemplate, kringloop, winkels.length));
+    const klein = new Map([...kringloop].filter(([, g]) => !g.indexeren));
+    for (const slug of klein.keys()) kringloop.delete(slug);
+    schrijfPagina('kringloop', overzicht.kringloop(kringloop, klein, winkels.length));
     console.log(`  rendered ${kringloop.size} kringlooppagina's (${winkels.length} winkels)`);
   }
 

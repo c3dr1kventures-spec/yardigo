@@ -20,6 +20,10 @@
     if (state.plek) { q.set('lat', state.plek.lat.toFixed(4)); q.set('lng', state.plek.lng.toFixed(4)); q.set('p', state.plek.naam); }
     var aan = Object.keys(state.lagen).filter(function (k) { return state.lagen[k]; });
     if (aan.length === 1 && aan[0] === 'kerst') q.set('soort', 'kerst');
+    else {
+      var srt = ['oprit', 'route', 'markt', 'kerst', 'beurs'].filter(function (k) { return state.lagen[k]; });
+      if (srt.join() !== 'oprit,route,markt,kerst') q.set('soort', srt.join(',') || 'geen');
+    }
     q.set('w', state.wanneer);
     var s = q.toString();
     return '/kaart' + (s ? '?' + s : '');
@@ -112,6 +116,12 @@
     $('cta').textContent = state.plek ? YG.t('home.ctaNear', { n: n, p: state.plek.naam }) : YG.t('home.ctaAll', { n: n });
     $('alle').textContent = YG.t('home.allN', { n: n });
     $('alle').href = $('open').href = $('cta').href = kaartLink();
+    // Zelfde plaats en dag meenemen naar de Agenda en de winkels.
+    var q = new URLSearchParams();
+    if (state.plek) { q.set('p', state.plek.naam); q.set('lat', state.plek.lat.toFixed(2)); q.set('lng', state.plek.lng.toFixed(2)); }
+    $('naar-kringloop').href = '/kringloop/' + (state.plek ? '?' + q : '');
+    if (state.wanneer !== 'alles') q.set('w', state.wanneer);
+    $('naar-agenda').href = '/agenda' + (String(q) ? '?' + q : '');
     $('lijst-kop').textContent = kop();
     $('lijst-sort').textContent = state.plek ? YG.t('home.nearest') : YG.t('home.byType');
 
@@ -130,6 +140,7 @@
     var gu = $('garages');
     gu.innerHTML = '';
     gar.forEach(function (v) { gu.appendChild(kaartje(v)); });
+    K.liveStart(gar.concat(rest.slice(0, 8)));   // alleen een verzoek als er vandaag iets in beeld is
     gu.hidden = !gar.length;
     $('gar-leeg').hidden = gar.length > 0;
     $('gar-kop').textContent = state.plek ? YG.t('home.garNear', { p: state.plek.naam }) : YG.t('home.garTitle');
