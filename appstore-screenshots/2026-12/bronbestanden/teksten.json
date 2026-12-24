@@ -1,0 +1,82 @@
+{
+  "_uitleg": "Teksten en opmaak per App Store-beeld, in volgorde. <em>…</em> kleurt het accent, \\n is een regelafbreking. 'grond': bos, berk of terra. 'uitsnede': het stuk echte UI dat uitvergroot buiten de telefoon steekt, in CSS-pixels van de opname (440 x 860): [x, y, breedte, hoogte]; 'plek': [midden-x, midden-y] in het beeld (440 x 956); 'schaal': vergroting. 'status'/'onder': kleur van de statusbalk en de thuisbalk (gemeten in de opname).",
+  "nl": [
+    {
+      "scherm": "kaart",
+      "grond": "bos",
+      "kop": "Ontdek meer,\n<em>op één kaart.</em>",
+      "sub": "Rommelmarkten, garagesales en kringloopwinkels bij jou in de buurt.",
+      "uitsnede": [232, 216, 206, 156],
+      "plek": [300, 600],
+      "schaal": 1.22,
+      "status": "#3a6b4a",
+      "onder": "#ffffff"
+    },
+    {
+      "scherm": "route",
+      "grond": "berk",
+      "kop": "Plan je dag langs\n<em>al je stops.</em>",
+      "sub": "De slimste volgorde, met de openingstijden erbij.",
+      "uitsnede": [14, 310, 412, 72],
+      "plek": [220, 582],
+      "schaal": 0.84,
+      "status": "#3a6b4a",
+      "onder": "#ffffff"
+    },
+    {
+      "scherm": "detail",
+      "grond": "terra",
+      "kop": "Alle details\n<em>in één tik.</em>",
+      "sub": "Wanneer, waar en wat je er vindt.",
+      "uitsnede": [12, 90, 418, 96],
+      "plek": [221, 433],
+      "schaal": 0.84,
+      "status": "#334730",
+      "onder": "#fefcfb"
+    },
+    {
+      "scherm": "lijst",
+      "grond": "bos",
+      "kop": "Wat is er\n<em>in je buurt?</em>",
+      "sub": "Kies je afstand en zie wat er komt.",
+      "uitsnede": [12, 214, 428, 88],
+      "plek": [224, 519],
+      "schaal": 0.84,
+      "status": "#3a6b4a",
+      "onder": "#ffffff"
+    },
+    {
+      "scherm": "lagen",
+      "grond": "berk",
+      "kop": "Meer dan\n<em>markten alleen.</em>",
+      "sub": "Kringloopwinkels, weekmarkten, boerderijwinkels en minibiebs.",
+      "uitsnede": [210, 204, 224, 248],
+      "plek": [293, 569],
+      "schaal": 1.0,
+      "status": "#3a6b4a",
+      "onder": "#ffffff"
+    },
+    {
+      "scherm": "meldingen",
+      "grond": "terra",
+      "kop": "Mis nooit meer\n<em>een markt.</em>",
+      "sub": "Een seintje bij nieuwe verkopen in je buurt.",
+      "uitsnede": [18, 528, 404, 124],
+      "plek": [220, 757],
+      "schaal": 0.86,
+      "status": "#334730",
+      "onder": "#ffffff"
+    },
+    {
+      "scherm": "plaatsen",
+      "grond": "bos",
+      "kop": "Zet je verkoop\n<em>op de kaart.</em>",
+      "sub": "Gratis en in een paar stappen: garagesale, rommelroute of markt.",
+      "uitsnede": [18, 482, 406, 106],
+      "plek": [221, 718],
+      "schaal": 0.86,
+      "status": "#334730",
+      "onder": "#ffffff"
+    }
+  ]
+}

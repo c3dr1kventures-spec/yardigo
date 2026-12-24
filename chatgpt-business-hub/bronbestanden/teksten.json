@@ -1,0 +1,81 @@
+{
+  "_uitleg": "Alle teksten van de zes beelden. Pas hier aan en draai `node ontwerp.js`. <em>…</em> kleurt amber; <br> is een vaste regelafbreking. Categorieën verwijzen naar de merktekens in ontwerp.js (markt, kerst, route, oprit, beurs, winkel, weekmarkt, boer, ruilkast). Gebruik voor categorieën de namen die de site zelf gebruikt (site/site.js).",
+  "nl": {
+    "domein": "yardigo.app",
+    "landen": ["Nederland", "België", "Duitsland"],
+    "kaart": {
+      "bestand": "yardigo-interactive-map-nl",
+      "pad": "/kaart",
+      "eyebrow": "Interactieve kaart",
+      "kop": "Ontdek meer,<br>op <em>één kaart.</em>",
+      "tekst": "Ontdek rommelmarkten, kerstmarkten, rommelroutes, garagesales, kringloopwinkels, beurzen en bijzondere lokale plekken. Allemaal op één interactieve kaart.",
+      "categorieen": [["markt", "Markten"], ["kerst", "Kerstmarkten"], ["route", "Rommelroutes"], ["oprit", "Garagesales"], ["beurs", "Beurzen"], ["winkel", "Kringloopwinkels"]]
+    },
+    "route": {
+      "bestand": "yardigo-route-planner-nl",
+      "pad": "/route",
+      "eyebrow": "Routeplanner",
+      "kop": "Plan je dag langs<br><em>al je stops.</em>",
+      "tekst": "Zet markten, garagesales en kringloopwinkels in één route. YardiGo kiest de slimste volgorde, met de openingstijden erbij.",
+      "punten": [
+        "Slimste volgorde die past in de openingstijden",
+        "Reistijd en aankomsttijd per stop",
+        "Kies per stop hoe lang je blijft",
+        "Navigeer met Google Maps, Apple Maps of Waze",
+        "Deel je route met één link"
+      ]
+    },
+    "mobiel": {
+      "bestand": "yardigo-mobile-nl",
+      "eyebrow": "Mobiel",
+      "kop": "Alle details in <em>één tik.</em>",
+      "tekst": "Tik op een pin en zie meteen wanneer en waar het is. Zet het in je route of start direct de navigatie.",
+      "punten": [
+        "Datum, tijden en plek op één scherm",
+        "In je route of agenda zetten, of delen",
+        "Geen cookiemuur"
+      ],
+      "stap1": "Tik op een pin",
+      "stap2": "Bekijk alle details"
+    }
+  },
+  "en": {
+    "domein": "yardigo.app",
+    "landen": ["Netherlands", "Belgium", "Germany"],
+    "kaart": {
+      "bestand": "yardigo-interactive-map-en",
+      "pad": "/kaart",
+      "eyebrow": "Interactive map",
+      "kop": "Discover more,<br><em>on one map.</em>",
+      "tekst": "Find flea markets, Christmas markets, yard sale routes, garage sales, thrift stores, fairs and unique local spots. All on one interactive map.",
+      "categorieen": [["markt", "Markets"], ["kerst", "Christmas markets"], ["route", "Yard sale routes"], ["oprit", "Garage sales"], ["beurs", "Fairs"], ["winkel", "Thrift stores"]]
+    },
+    "route": {
+      "bestand": "yardigo-route-planner-en",
+      "pad": "/route",
+      "eyebrow": "Route planner",
+      "kop": "Plan your day,<br><em>stop by stop.</em>",
+      "tekst": "Add markets, garage sales and thrift stores to a single route. YardiGo works out the smartest order and takes opening hours into account.",
+      "punten": [
+        "The smartest order that fits opening hours",
+        "Travel and arrival times for every stop",
+        "Choose how long you stay at each stop",
+        "Navigate with Google Maps, Apple Maps or Waze",
+        "Share your route with a single link"
+      ]
+    },
+    "mobiel": {
+      "bestand": "yardigo-mobile-en",
+      "eyebrow": "Mobile",
+      "kop": "All the details,<br><em>one tap away.</em>",
+      "tekst": "Tap a pin to see when and where it’s happening. Add it to your route or start navigating straight away.",
+      "punten": [
+        "Date, times and location on one screen",
+        "Add it to your route or calendar, or share it",
+        "No cookie wall"
+      ],
+      "stap1": "Tap a pin",
+      "stap2": "See all the details"
+    }
+  }
+}

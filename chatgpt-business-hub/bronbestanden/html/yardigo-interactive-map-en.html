@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:"Geologica",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;position:relative;
+  background:
+    radial-gradient(900px 600px at 78% 62%, rgba(224,123,57,.30), transparent 70%),
+    radial-gradient(700px 500px at 8% 0%, rgba(242,168,48,.16), transparent 70%),
+    linear-gradient(155deg,#23452F 0%,#2A5038 38%,#3A6B4A 100%);}
+body::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1.4px, transparent 1.6px);background-size:30px 30px;
+  -webkit-mask-image:linear-gradient(100deg,#000 0%,rgba(0,0,0,.35) 45%,transparent 75%);}
+.kol{position:absolute;left:88px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:30px}
+.logo{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;background:#fff;border-radius:999px;padding:12px 26px 12px 18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);color:#55625A;font-weight:800;font-size:34px;letter-spacing:-.02em;line-height:1}
+.logo .i{color:#F2A830}.logo .go{color:#E07B39}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:#F6C15E;font-weight:700;font-size:18px;letter-spacing:.16em;text-transform:uppercase}
+.eyebrow::before{content:"";width:28px;height:0;border-top:3px dashed #E07B39}
+h1{font-size:60px;line-height:1.06;font-weight:800;letter-spacing:-.025em;margin-top:-8px;white-space:nowrap}
+h1 em{font-style:normal;color:#F6C15E}
+.lead{font-size:24px;line-height:1.45;color:rgba(255,255,255,.88);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#1E2922;border-radius:999px;padding:10px 17px;font-size:18px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.mk{display:inline-block;flex:none}
+.lijst{list-style:none;display:grid;gap:13px}
+.lijst li{display:flex;align-items:center;gap:14px;font-size:22px;line-height:1.3;color:#fff;font-weight:500}
+.lijst .v{flex:none;width:32px;height:32px;border-radius:50%;background:#F2A830;display:grid;place-items:center}
+.voet{position:absolute;left:88px;bottom:50px;display:flex;align-items:center;gap:14px;font-size:20px;color:rgba(255,255,255,.76);font-weight:500}
+.voet b{color:#fff;font-weight:700}
+.voet .stip{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.5)}
+.venster{position:absolute;border-radius:18px;overflow:hidden;background:#fff;
+  box-shadow:0 50px 100px rgba(8,24,14,.45),0 18px 40px rgba(8,24,14,.25),0 0 0 1px rgba(255,255,255,.10)}
+.balk{height:48px;background:#F3F6F1;border-bottom:1px solid #E1E7DE;display:flex;align-items:center;padding:0 18px;gap:8px;position:relative}
+.balk .d{width:13px;height:13px;border-radius:50%;background:#D3DACF}
+.url{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1px solid #E1E7DE;border-radius:999px;
+  padding:6px 22px;display:flex;align-items:center;gap:8px;color:#55625A;font-size:16px;font-weight:500;min-width:380px;justify-content:center}
+.url b{color:#1E2922;font-weight:600}
+.venster img.shot{display:block;width:100%}
+.tel{position:absolute;width:436px;height:915px;border-radius:66px;background:#141A16;padding:13px;
+  box-shadow:0 50px 100px rgba(8,24,14,.5),0 18px 40px rgba(8,24,14,.3),inset 0 0 0 2px #3B443E,0 0 0 1.5px rgba(255,255,255,.12)}
+.scherm{position:relative;width:410px;height:889px;border-radius:53px;overflow:hidden;background:#fff}
+.status{height:56px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 44px;color:#1E2922;font-weight:600;font-size:17px;background:#fff}
+.status .ic{display:flex;gap:6px;align-items:center}
+.eiland{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:3}
+.scherm img{display:block;width:410px}
+.thuis{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:#1E2922;z-index:3}
+.label{position:absolute;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1E2922;border-radius:999px;padding:10px 20px 10px 12px;font-size:19px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.25);transform:translateX(-50%);white-space:nowrap}
+.label .n{width:28px;height:28px;border-radius:50%;background:#E07B39;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800}
+</style></head><body>
+      <div class="kol" style="width:470px"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="38" viewBox="0 0 80 100" fill="none">
+  
+  <path d="M40 4C24.5 4 12 16.5 12 32C12 52 40 82 40 82C40 82 68 52 68 32C68 16.5 55.5 4 40 4Z" fill="#E07B39"/>
+  <ellipse cx="32" cy="20" rx="7" ry="5" fill="#FFFFFF" opacity="0.22"/>
+  <circle cx="40" cy="31" r="13" fill="#FFFFFF"/>
+  <rect x="36" y="80" width="8" height="14" rx="2" fill="#C68B3C"/>
+  <rect x="22" y="70" width="36" height="18" rx="3" fill="#D4964A"/>
+  <line x1="26" y1="76" x2="54" y2="76" stroke="#BF7E30" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <line x1="26" y1="81" x2="54" y2="81" stroke="#BF7E30" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <ellipse cx="40" cy="96" rx="18" ry="5" fill="#3A6B4A" opacity="0.7"/>
+</svg>
+<span>Yard<span class="i">i</span><span class="go">Go</span></span></div><div class="eyebrow">Interactive map</div><h1>Discover more,<br><em>on one map.</em></h1><p class="lead">Find flea markets, Christmas markets, yard sale routes, garage sales, thrift stores, fairs and unique local spots. All on one interactive map.</p>
+        <div class="chips"><span class="chip"><i class="mk" style="width:16px;height:10px;border-radius:3px 5px 5px 3px;background:#3A6B4A"></i>Markets</span><span class="chip"><i class="mk" style="width:16px;height:10px;border-radius:3px 5px 5px 3px;background:#B4262F"></i>Christmas markets</span><span class="chip"><i class="mk" style="width:18px;height:0;border-top:3px dashed #E07B39"></i>Yard sale routes</span><span class="chip"><i class="mk" style="width:13px;height:13px;background:#F2A830;clip-path:polygon(50% 0,100% 42%,100% 100%,0 100%,0 42%)"></i>Garage sales</span><span class="chip"><i class="mk" style="width:13px;height:11px;border-radius:2px;background:#7A4E8C;clip-path:polygon(0 0,100% 0,100% 35%,85% 50%,100% 65%,100% 100%,0 100%,0 65%,15% 50%,0 35%)"></i>Fairs</span><span class="chip"><i class="mk" style="width:12px;height:12px;border-radius:3px;background:#8A5A2B"></i>Thrift stores</span></div>
+      </div>
+      <div class="venster" style="left:598px;top:126px;width:1250px"><div class="balk"><span class="d"></span><span class="d"></span><span class="d"></span>
+  <div class="url"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#55625A" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>yardigo.app</b>/kaart</span></div></div><img class="shot" src="../screenshots/en/kaart-desktop.png"></div><div class="voet"><b>yardigo.app</b><span class="stip"></span>Netherlands<span class="stip"></span>Belgium<span class="stip"></span>Germany</div></body></html>
