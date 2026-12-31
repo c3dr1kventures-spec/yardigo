@@ -127,6 +127,30 @@ scenario('19 deelnemers beheren: nieuwe aanmeldingen staan bovenaan', { in: true
 scenario('20 markt claimen', { breed: 1280, server: { rpc: { markt_organisator_info: { organisator: null, mijn: false, aanvraag: false, beheerd: false, weergaven: 12 } } } }, async ({ p, ga }) => {
   const m = id('Rommelmarkt Sporthal Noord'); await ga('/v/' + m); await zicht(p, '#org-claim-knop'); assert.equal(await p.getAttribute('#org-claim-knop', 'href'), '/account?claim=' + m); await p.click('#org-claim-knop'); await p.waitForURL('**/account?claim=**'); await zicht(p, '#acc-reden');
 });
+const ORG = (basis, x) => ({ id: 1, slug: 'voorbeeld-markten', naam: 'Voorbeeld Markten', markten: [], faciliteiten: [], fotos: [], plaatsen: 0, geweest: 0, ...x });
+scenario('organisatorpagina met logo, omslagfoto, foto\'s en socials', {}, async ({ p, s, basis, ga }) => {
+  const im = n => basis + '/site/img/sfeer/' + n + '.jpg';
+  s.opties.rpc = { get_organisator_publiek: ORG(basis, { logo_url: im('markt-1'), cover_url: im('markt-2'), fotos: [im('markt-1'), im('markt-3')], facebook: 'https://facebook.com/voorbeeld', tiktok: 'https://tiktok.com/@voorbeeld', instagram: 'javascript:alert(1)' }) };
+  await ga('/organisator/voorbeeld-markten'); await zicht(p, '#op-cover-img'); await zicht(p, '#op-logo');
+  assert.deepEqual(await p.$$eval('#op-social a', x => x.map(a => a.textContent)), ['Facebook', 'TikTok'], 'geen onveilige link');
+  await p.click('#op-fotos button'); await zicht(p, '.yg-lightbox img'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.yg-lightbox').count(), 0);
+  s.opties.rpc = { get_organisator_publiek: ORG(basis, {}) };
+  await ga('/organisator/voorbeeld-markten'); await zicht(p, '#op-letter');
+  for (const q of ['#op-cover', '#op-social', '#op-fotos-blok', '#op-logo']) assert.equal(await p.isVisible(q), false, q + ' leeg = weg');
+});
+scenario('organisator zet logo, foto\'s en socials op de pagina', { in: true, breed: 1280 }, async ({ p, s, basis, ga }) => {
+  const foto = n => resolve(REPO, 'site/img/sfeer/' + n + '.jpg'), oud = basis + '/site/img/sfeer/markt-1.jpg';
+  s.opties.rpc = { mijn_organisaties: { aanvragen: [], organisaties: [ORG(basis, { logo_url: oud, fotos: [oud] })] } };
+  const bewaard = () => s.log.filter(l => l.naam === 'organisator_opslaan').map(l => l.body.p), knop = '.acc-org__profiel button[type=submit]';
+  await ga('/account'); await zicht(p, '.acc-org__profiel summary'); await p.click('.acc-org__profiel summary'); await p.click(knop); await zicht(p, '.acc-org__profiel .ygf-melding--ok');
+  assert.equal(bewaard()[0].logo_url, oud, 'opslaan wist het logo niet'); assert.deepEqual(bewaard()[0].fotos, [oud]);
+  await p.setInputFiles('#org-1-cover', foto('markt-2')); await p.setInputFiles('#org-1-fotos', ['markt-1', 'markt-2', 'markt-3', 'oprit-1', 'oprit-2', 'oprit-3'].map(foto));
+  await p.fill('#org-1-instagram', '@voorbeeld'); await p.fill('#org-1-website', 'www.voorbeeld.nl');
+  await p.click('.acc-org__profiel .ygf-logo .ygf-link'); await p.click(knop);
+  for (let i = 0; i < 40 && bewaard().length < 2; i++) await p.waitForTimeout(200);
+  const b = bewaard()[1]; assert.equal(b.logo_url, null); assert.match(b.cover_url, /\/organisator\/[a-z0-9-]+\.jpg$/); assert.equal(b.fotos.length, 6, 'maximaal 6');
+  assert.equal(b.instagram, 'https://www.instagram.com/voorbeeld'); assert.equal(b.website, 'https://www.voorbeeld.nl');
+});
 scenario('21 jaarprogramma van een organisator', { in: true, breed: 1280, server: { rpc: { mijn_organisaties: { aanvragen: [], organisaties: [{ id: 'o1', naam: 'Voorbeeldmarkten', slug: 'voorbeeldmarkten', geweest: 3, markten: [10, 40, 70].map((d, i) => ({ id: listings()[i].id, title: 'Voorbeeldmarkt ' + (i + 1), city: 'Utrecht', titel: 'Voorbeeldmarkt ' + (i + 1), plaats: 'Utrecht', date_start: plus(vandaag(), d), datum: plus(vandaag(), d), status: 'active', weergaven: 5, favorieten: 1, ik_ga: 2 })) }] } } } }, async ({ p, ga }) => {
   await ga('/account#markten'); await zicht(p, '#acc-orgs .acc-markt__lijst li'); assert.equal(await p.locator('#acc-orgs .acc-markt__lijst li').count(), 3);
 });

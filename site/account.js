@@ -261,14 +261,77 @@
       ['website', 'Website', 'input', 200, 'https://'],
       ['email', 'E-mailadres voor bezoekers en standhouders', 'input', 120],
       ['telefoon', 'Telefoon voor bezoekers en standhouders', 'input', 30],
-      ['facebook', 'Facebookpagina', 'input', 200, 'https://facebook.com/…'],
-      ['instagram', 'Instagram', 'input', 200, 'https://instagram.com/…']
+      ['facebook', 'Facebookpagina', 'input', 200, 'Naam van je pagina of de link'],
+      ['instagram', 'Instagram', 'input', 200, '@jullienaam of de link'],
+      ['tiktok', 'TikTok', 'input', 200, '@jullienaam of de link']
     ];
+    // Mensen typen "@naam" of "www.site.nl"; daar maken we zelf een nette link van.
+    var THUIS = { facebook: 'https://www.facebook.com/', instagram: 'https://www.instagram.com/', tiktok: 'https://www.tiktok.com/@' };
+    function netteLink(soort, w) {
+      if (!w || /^https:\/\//i.test(w)) return w;
+      if (/^http:\/\//i.test(w)) return w.replace(/^http:/i, 'https:');
+      if (THUIS[soort] && /^@?[\w.\-]+$/.test(w) && !/^www\.|\.(com|nl|be|de)$/i.test(w)) return THUIS[soort] + w.replace(/^@/, '');
+      return 'https://' + w.replace(/^\/+/, '');
+    }
+    var LINKS = ['website', 'facebook', 'instagram', 'tiktok', 'standplaats_link'];
+    var MAX_FOTOS = 6;
+    // Logo, omslagfoto en foto's. Geeft een functie terug die alles opslaat en de adressen teruggeeft.
+    function beeldVelden(f, o) {
+      var id = 'org-' + o.id, logo = { url: o.logo_url || null }, cover = { url: o.cover_url || null };
+      var fotos = (o.fotos || []).map(function (u) { return { url: u }; });
+      function kiezer(tekst, naam, meer, doe) {
+        var lab = el('label', 'yg-btn yg-btn--outline ygf-klein', tekst), inp = document.createElement('input');
+        inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'yg-sr'; inp.id = id + '-' + naam; inp.multiple = !!meer;
+        inp.addEventListener('change', function () {
+          var alle = [].slice.call(inp.files || []); inp.value = '';
+          if (alle.length) doe(alle.map(function (x) { return { file: x, voorbeeld: URL.createObjectURL(x) }; }));
+        });
+        lab.appendChild(inp); return lab;
+      }
+      function weg(tekst, doe) { var b = el('button', 'ygf-link', tekst); b.type = 'button'; b.addEventListener('click', doe); return b; }
+      function vul(vak, x, leeg) {
+        vak.textContent = '';
+        if (x.url || x.voorbeeld) { var i = document.createElement('img'); i.src = x.voorbeeld || x.url; i.alt = ''; vak.appendChild(i); } else vak.appendChild(el('span', null, leeg));
+      }
+      function groep(titel, uitleg) { var g = el('div', 'ygf-veld acc-org__beeld'); g.appendChild(el('span', null, titel)); g.appendChild(el('p', 'yg-meta', uitleg)); f.appendChild(g); return g; }
+
+      var g1 = groep('Logo', 'Een vierkant of breed logo past allebei.'), rij = el('div', 'ygf-logo'), lv = el('div', 'ygf-logo__voorbeeld ygf-logo__voorbeeld--org');
+      var lw = weg('Weghalen', function () { logo = { url: null }; tekenLogo(); });
+      function tekenLogo() { vul(lv, logo, 'Nog geen logo'); lw.hidden = !(logo.url || logo.voorbeeld); }
+      rij.appendChild(lv); rij.appendChild(kiezer('Kies een logo', 'logo', false, function (a) { logo = a[0]; tekenLogo(); })); rij.appendChild(lw); g1.appendChild(rij); tekenLogo();
+
+      var g2 = groep('Omslagfoto', 'Een brede foto bovenaan je pagina, bijvoorbeeld een overzicht van je markt.'), cv = el('div', 'ygf-cover'), ck = el('div', 'ygf-cover__knoppen');
+      var cw = weg('Weghalen', function () { cover = { url: null }; tekenCover(); });
+      function tekenCover() { vul(cv, cover, 'Nog geen omslagfoto'); cw.hidden = !(cover.url || cover.voorbeeld); }
+      ck.appendChild(kiezer('Kies een foto', 'cover', false, function (a) { cover = a[0]; tekenCover(); })); ck.appendChild(cw); g2.appendChild(cv); g2.appendChild(ck); tekenCover();
+
+      var g3 = groep("Foto's van je markten", 'Maximaal ' + MAX_FOTOS + ". Gebruik alleen foto's die van jullie zijn, liefst zonder mensen herkenbaar in beeld."), ul = el('ul', 'ygf-fotos');
+      var erbij = kiezer("Foto's toevoegen", 'fotos', true, function (a) { fotos = fotos.concat(a).slice(0, MAX_FOTOS); tekenFotos(); });
+      function tekenFotos() {
+        ul.textContent = '';
+        fotos.forEach(function (x, i) {
+          var li = el('li'), im = document.createElement('img'), b = el('button', null, '×'); im.src = x.voorbeeld || x.url; im.alt = '';
+          b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (i + 1) + ' weghalen');
+          b.addEventListener('click', function () { fotos.splice(i, 1); tekenFotos(); });
+          li.appendChild(im); li.appendChild(b); ul.appendChild(li);
+        });
+        erbij.hidden = fotos.length >= MAX_FOTOS;
+      }
+      g3.appendChild(ul); g3.appendChild(erbij); tekenFotos();
+
+      // Een nieuw bestand maar één keer uploaden, ook als het opslaan daarna mislukt.
+      function klaar(x, max) { return x.file ? upload(x.file, 'organisator', max).then(function (u) { x.url = u; delete x.file; return u; }) : Promise.resolve(x.url || null); }
+      return function () {
+        return Promise.all([klaar(logo, 600), klaar(cover, 1600), Promise.all(fotos.map(function (x) { return klaar(x, 1200); }))])
+          .then(function (r) { return { logo_url: r[0], cover_url: r[1], fotos: r[2] }; });
+      };
+    }
     function profielForm(o) {
       var d = el('details', 'acc-org__profiel'), sum = el('summary', null, 'Gegevens voor je organisatiepagina aanpassen');
       d.appendChild(sum);
       var f = el('form', 'ygf-card'); f.noValidate = true;
       f.appendChild(el('p', 'yg-meta', 'Dit komt op je openbare pagina. Bezoekers en standhouders zien hier wat ze kunnen verwachten.'));
+      var bewaarBeeld = beeldVelden(f, o);
       VELDEN.forEach(function (v) {
         var lab = el('label', 'ygf-veld'); lab.appendChild(el('span', null, v[1]));
         var inp = document.createElement(v[2]); inp.name = v[0]; inp.maxLength = v[3]; inp.value = o[v[0]] || '';
@@ -290,10 +353,18 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var p = {};
-        VELDEN.forEach(function (v) { p[v[0]] = f.elements[v[0]].value.trim(); });
+        VELDEN.forEach(function (v) {
+          var w = f.elements[v[0]].value.trim();
+          if (LINKS.indexOf(v[0]) >= 0) f.elements[v[0]].value = w = netteLink(v[0], w);
+          p[v[0]] = w;
+        });
         p.faciliteiten = [].slice.call(f.querySelectorAll('input[type=checkbox]:checked')).map(function (c) { return c.value; });
         knop.disabled = true;
-        rpc('organisator_opslaan', { p_id: o.id, p: p }).then(function () {
+        m.textContent = 'Bezig met opslaan…'; m.className = 'ygf-melding'; m.hidden = false;
+        bewaarBeeld().then(function (b) {
+          p.logo_url = b.logo_url; p.cover_url = b.cover_url; p.fotos = b.fotos;
+          return rpc('organisator_opslaan', { p_id: o.id, p: p });
+        }).then(function () {
           m.textContent = 'Opgeslagen. Je pagina is bijgewerkt.'; m.className = 'ygf-melding ygf-melding--ok'; m.hidden = false;
         }).catch(function (x) { m.textContent = fout(x); m.className = 'ygf-melding ygf-melding--fout'; m.hidden = false; })
           .then(function () { knop.disabled = false; });

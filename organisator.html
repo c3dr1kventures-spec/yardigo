@@ -18,6 +18,7 @@
 <script src="/site/site.js" defer></script>
 <script src="/site/speldje.js" defer></script>
 <script src="/site/kaart.js" defer></script>
+<script src="/site/delen.js" defer></script>
 <script src="/site/organisator.js" defer></script>
 </head>
 <body>
@@ -61,6 +62,7 @@
 <main class="yg-shp yg-org" id="inhoud-start">
   <p class="yg-meta" id="op-laden" role="status" data-i18n="og.loading">Organisator laden…</p>
   <div id="op-inhoud" hidden>
+    <div class="yg-shp__cover" id="op-cover" hidden><img id="op-cover-img" alt=""></div>
     <div class="yg-shp__kop">
       <span class="yg-speld" id="op-speld"><img class="yg-shp__logo" id="op-logo" src="data:," alt="" width="112" height="112" hidden>
       <span class="yg-shp__logo yg-org__letter" id="op-letter" aria-hidden="true"></span></span>
@@ -69,9 +71,15 @@
         <p class="yg-meta" id="op-sub" style="margin:0 0 4px"></p>
         <span class="yg-shp__ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="og.ok">Organisator bevestigd door YardiGo</span></span>
         <p id="op-site" style="margin:6px 0 0" hidden></p>
+        <ul class="yg-org__social" id="op-social" hidden></ul>
       </div>
     </div>
     <p class="yg-shp__lede" id="op-over" hidden></p>
+
+    <section id="op-fotos-blok" hidden aria-labelledby="op-fotos-kop">
+      <h2 id="op-fotos-kop" data-i18n="og.photos">Foto's</h2>
+      <ul class="yg-org__fotos" id="op-fotos"></ul>
+    </section>
 
     <section id="op-praktisch" hidden aria-labelledby="op-praktisch-kop">
       <h2 id="op-praktisch-kop" data-i18n="og.practical">Praktische informatie</h2>

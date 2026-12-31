@@ -1065,6 +1065,8 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-kr__volgende a { color: var(--d-groen, var(--yg-forest)); font-weight: 600; }
 
 /* Omslagfoto (standhouders) */
+.ygf-logo__voorbeeld--org { border-radius: 20px; background: #FFFFFF; border: 1.5px solid var(--yg-line); color: #55605A; }
+.ygf-logo__voorbeeld--org img { object-fit: contain; padding: 5px; box-sizing: border-box; }
 .ygf-cover { aspect-ratio: 3 / 1; border-radius: 12px; overflow: hidden; background: var(--yg-land); border: 1.5px solid var(--yg-line); display: grid; place-items: center; font-size: 13px; color: var(--yg-muted); margin: 0 0 8px; }
 .ygf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ygf-cover__knoppen { display: flex; gap: 14px; align-items: center; }
@@ -1120,6 +1122,8 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .acc-org__kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 .acc-org__kop h3 { margin: 0; font-size: 19px; }
 .acc-org > .yg-meta { margin: 2px 0 10px; }
+.acc-org__beeld { margin-bottom: 24px; }
+.acc-org__beeld > .yg-meta { margin: 0 0 8px; }
 .acc-org__sub { font-size: 16px; margin: 18px 0 6px; }
 .acc-markt__lijst { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
 .acc-markt__lijst li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 12px 14px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
@@ -1137,6 +1141,21 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 
 /* /organisator/<slug> */
 .yg-org__letter { display: grid; place-items: center; font-size: 44px; font-weight: 800; color: var(--yg-paper); background: var(--yg-forest); }
+.yg-org .yg-shp__logo { border-radius: 24px; object-fit: contain; }
+.yg-org img.yg-shp__logo { background: #FFFFFF; padding: 6px; }
+.yg-org__social { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.yg-org__social a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 10px; border: 1.5px solid var(--yg-line); border-radius: 999px; background: var(--yg-paper); color: var(--yg-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.yg-org__social a:hover { border-color: var(--yg-ink); }
+.yg-org__social svg { flex: none; color: var(--d-groen, var(--yg-forest)); }
+.yg-org__fotos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.yg-org__fotos.is-breed, .yg-org__fotos.is-vier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.yg-org__fotos button { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--yg-land); cursor: zoom-in; }
+.yg-org__fotos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (max-width: 600px) {
+  .yg-org__fotos:not(.is-breed) { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -16px; padding: 0 16px 4px; }
+  .yg-org__fotos:not(.is-breed) li { flex: 0 0 68%; scroll-snap-align: center; }
+  .yg-org.heeft-cover .yg-shp__kop > div { padding-top: 0; }
+}
 .yg-org__feiten { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 12px; }
 .yg-org__feiten > div { padding: 12px 14px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
 .yg-org__feiten dt { font-size: 13px; font-weight: 600; color: var(--yg-muted); margin: 0 0 2px; }
