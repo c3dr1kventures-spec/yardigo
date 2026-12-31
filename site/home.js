@@ -41,9 +41,9 @@
     });
   }
 
-  // Zonder plek tonen de lijsten Nederland en België; Duitse verkopen alleen in het Duits.
-  // De kaart zelf toont alles.
-  function inGebied(v) { return !!state.plek || YG.taal === 'de' || !K.inDuitsland(v); }
+  // Zonder plek tonen de lijsten Nederland en België; Duitse verkopen alleen in het
+  // Duits en Franse alleen in het Frans. De kaart zelf toont alles.
+  function inGebied(v) { var l = K.landVan(v); return !!state.plek || l === 'nl' || l === 'be' || l === YG.taal; }
 
   function weekend() { return K.voegSamen(K.inPeriode(alles, K.periode(state.wanneer))); }
 
@@ -176,7 +176,7 @@
 
   function nieuw() {
     var v = K.vandaagISO();
-    var basis = alles.filter(function (x) { return x.nieuw && x.tot >= v && inGebied(x); });
+    var basis = alles.filter(function (x) { return x.nieuw && x.tot >= v; });
     if (state.plek) {
       basis = basis.map(function (x) { return Object.assign({}, x, { km: K.afstand(state.plek, x) }); })
         .filter(function (x) { return x.km <= STRAAL_KM; });
@@ -185,7 +185,7 @@
       return K.voegSamen(K.inPeriode(basis.filter(function (x) { return Date.parse(x.nieuw) > t; }), K.periode('alles')));
     }
     var lijst = sinds ? na(sinds) : [], vanaf = sinds;
-    if (lijst.length < NIEUW_MIN) { lijst = na(Date.now() - 7 * 864e5); vanaf = 0; }
+    if (lijst.filter(inGebied).length < NIEUW_MIN) { lijst = na(Date.now() - 7 * 864e5); vanaf = 0; }
     // Eerst wat het eerst gebeurt; bij gelijke dag met foto of affiche voorop.
     lijst.sort(function (a, b) { return a.dagen[0].localeCompare(b.dagen[0]) || (!a.foto - !b.foto) || (a.begin || '').localeCompare(b.begin || ''); });
     return { lijst: lijst, sinds: vanaf };
@@ -219,8 +219,36 @@
 
   function toonBoven() { boven = {}; toonNieuw(); toonKerst(); }
 
+  // Klein landenfilter bij Nieuw (Christian, 31 dec 2026). De eerste knop is wat we
+  // altijd al toonden (NL + BE, of alles rond je plek); daarna elk land waar iets
+  // nieuws is. Eén land: geen knoppen. De keuze blijft in deze browser ('yg-land').
+  var land = (function () { try { return localStorage.getItem('yg-land') || ''; } catch (e) { return ''; } })();
+  function landKeuze(alle) {
+    var per = {}, thuis = alle.filter(inGebied), eigen = {};
+    alle.forEach(function (x) { var l = K.landVan(x); per[l] = (per[l] || 0) + 1; });
+    thuis.forEach(function (x) { eigen[K.landVan(x)] = 1; });
+    var landen = ['nl', 'be', 'de', 'fr'].filter(function (l) { return per[l]; });
+    var samen = landen.filter(function (l) { return eigen[l]; });
+    var nu = per[land] ? land : samen.length === 1 ? samen[0] : '';
+    var vak = $('nieuw-land');
+    vak.hidden = landen.length < 2 || !samen.length;
+    vak.innerHTML = '';
+    if (!vak.hidden) (samen.length > 1 ? [''] : []).concat(landen).forEach(function (l) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-land', l);
+      b.setAttribute('aria-pressed', String(l === nu));
+      b.textContent = l ? l.toUpperCase() : samen.length === landen.length ? YG.t('land.alles') : samen.join(' + ').toUpperCase();
+      b.setAttribute('aria-label', (l ? [l] : samen).map(function (x) { return YG.t('land.' + x); }).join(' + ') + ', ' + YG.t('home.newN', { n: l ? per[l] : thuis.length }));
+      vak.appendChild(b);
+    });
+    return nu ? alle.filter(function (x) { return K.landVan(x) === nu; }) : thuis;
+  }
+
   function toonNieuw() {
-    var r = nieuw(), n = r.lijst.length;
+    var r = nieuw(), alle = r.lijst;
+    r.lijst = landKeuze(alle);
+    var n = r.lijst.length;
     $('nieuw').hidden = !n;
     var tip = $('nieuw-tip');
     tip.hidden = !(n && r.sinds);
@@ -428,6 +456,15 @@
       naar($('nieuw').hidden ? 'zo-werkt' : 'nieuw');
     });
     $('nieuw-tip').addEventListener('click', function (e) { e.preventDefault(); naar('nieuw'); });
+    $('nieuw-land').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      land = b.getAttribute('data-land');
+      try { localStorage.setItem('yg-land', land); } catch (x) { /* geen opslag */ }
+      toonBoven(); toon();
+      var weer = $('nieuw-land').querySelector('[data-land="' + land + '"]');
+      if (weer) weer.focus({ preventScroll: true });
+    });
 
     K.laad().then(function (lijst) { alles = lijst; telling(); toon(true); })
       .catch(function (e) { console.error(e); fout(YG.t('home.none')); });

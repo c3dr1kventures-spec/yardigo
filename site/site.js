@@ -22,7 +22,7 @@
       'type.market': 'Markt', 'type.markets': 'Markten', 'type.fair': 'Beurs', 'type.fairs': 'Beurzen', 'type.xmas': 'Kerstmarkten', 'type.xmasHint': 'Alleen kerstmarkten tonen', 'type.route': 'Rommelroute', 'type.driveway': 'Opritverkoop', 'type.shop': 'Winkel', 'type.shops': 'Winkels',
       'shop.thrift': 'Kringloop', 'shop.secondhand': 'Tweedehands', 'shop.antique': 'Antiek en brocante', 'shop.charity': 'Goed doel', 'shop.vintage': 'Vintage',
       'shop.books': 'Tweedehands boeken', 'shop.records': 'Tweedehands platen', 'shop.furniture': 'Tweedehands meubels', 'shop.kids': 'Tweedehands voor kinderen', 'shop.bikes': 'Tweedehands fietsen',
-      'when.weekend': 'Dit weekend', 'when.all': 'Alles', 'img.stock': 'Sfeerbeeld', 'home.listSoon': 'Binnenkort', 'home.listSoonNear': 'Binnenkort rond {p}', 'when.today': 'Vandaag', 'when.date': 'Datum', 'when.now': 'Nu',
+      'when.weekend': 'Dit weekend', 'when.all': 'Alles', 'sf.knop': 'Sfeerbeeld: uitleg', 'sf.kop': 'Sfeerbeeld', 'sf.verkoop': 'Van deze verkoop is nog geen foto.', 'sf.verkoopDoe': 'Jouw verkoop? Plaats je foto of affiche', 'sf.plek': 'Van deze plek is nog geen foto.', 'sf.plekDoe': 'Foto toevoegen', 'nav.nacht': 'Nachtstand', 'land.kies': 'Land', 'land.nl': 'Nederland', 'land.be': 'België', 'land.de': 'Duitsland', 'land.fr': 'Frankrijk', 'land.alles': 'Alles', 'home.listSoon': 'Binnenkort', 'home.listSoonNear': 'Binnenkort rond {p}', 'when.today': 'Vandaag', 'when.date': 'Datum', 'when.now': 'Nu',
       'state.openUntil': 'Open tot {t}', 'state.opensAt': 'Gaat om {t} open', 'state.closed': 'Gesloten', 'state.closesSoon': 'Sluit over {d}',
       'trust.organiser': 'Bevestigd door organisator', 'trust.checked': 'Gecontroleerd op {d}',
       'act.addRound': '+ Rondje', 'act.inRound': 'In rondje', 'act.route': 'Route', 'act.openMap': 'Open de kaart', 'act.alert': 'Melding aanzetten',
@@ -38,7 +38,7 @@
       'type.market': 'Market', 'type.markets': 'Markets', 'type.fair': 'Fair', 'type.fairs': 'Fairs', 'type.xmas': 'Christmas markets', 'type.xmasHint': 'Show only Christmas markets', 'type.route': 'Yard sale route', 'type.driveway': 'Driveway sale', 'type.shop': 'Shop', 'type.shops': 'Shops',
       'shop.thrift': 'Thrift store', 'shop.secondhand': 'Second-hand', 'shop.antique': 'Antiques and brocante', 'shop.charity': 'Charity shop', 'shop.vintage': 'Vintage',
       'shop.books': 'Second-hand books', 'shop.records': 'Second-hand records', 'shop.furniture': 'Second-hand furniture', 'shop.kids': 'Second-hand for kids', 'shop.bikes': 'Second-hand bikes',
-      'when.weekend': 'This weekend', 'when.all': 'All', 'img.stock': 'Stock photo', 'home.listSoon': 'Coming up', 'home.listSoonNear': 'Coming up around {p}', 'when.today': 'Today', 'when.date': 'Date', 'when.now': 'Now',
+      'when.weekend': 'This weekend', 'when.all': 'All', 'sf.knop': 'Illustration: more info', 'sf.kop': 'Illustration', 'sf.verkoop': 'There is no photo of this sale yet.', 'sf.verkoopDoe': 'Your sale? Add your photo or poster', 'sf.plek': 'There is no photo of this place yet.', 'sf.plekDoe': 'Add a photo', 'nav.nacht': 'Dark mode', 'land.kies': 'Country', 'land.nl': 'Netherlands', 'land.be': 'Belgium', 'land.de': 'Germany', 'land.fr': 'France', 'land.alles': 'All', 'home.listSoon': 'Coming up', 'home.listSoonNear': 'Coming up around {p}', 'when.today': 'Today', 'when.date': 'Date', 'when.now': 'Now',
       'state.openUntil': 'Open until {t}', 'state.opensAt': 'Opens at {t}', 'state.closed': 'Closed', 'state.closesSoon': 'Closes in {d}',
       'trust.organiser': 'Confirmed by the organiser', 'trust.checked': 'Checked on {d}',
       'act.addRound': '+ Trip', 'act.inRound': 'In trip', 'act.route': 'Directions', 'act.openMap': 'Open the map', 'act.alert': 'Turn on alerts',
@@ -54,7 +54,7 @@
       'type.market': 'Marché', 'type.markets': 'Marchés', 'type.fair': 'Bourse', 'type.fairs': 'Bourses', 'type.xmas': 'Marchés de Noël', 'type.xmasHint': 'Afficher seulement les marchés de Noël', 'type.route': 'Circuit brocante', 'type.driveway': 'Vente sur allée', 'type.shop': 'Boutique', 'type.shops': 'Boutiques',
       'shop.thrift': 'Ressourcerie', 'shop.secondhand': 'Seconde main', 'shop.antique': 'Antiquités et brocante', 'shop.charity': 'Boutique solidaire', 'shop.vintage': 'Vintage',
       'shop.books': 'Livres d’occasion', 'shop.records': 'Disques d’occasion', 'shop.furniture': 'Meubles d’occasion', 'shop.kids': 'Seconde main pour enfants', 'shop.bikes': 'Vélos d’occasion',
-      'when.weekend': 'Ce week-end', 'when.all': 'Tout', 'img.stock': 'Photo d’illustration', 'home.listSoon': 'Bientôt', 'home.listSoonNear': 'Bientôt autour de {p}', 'when.today': 'Aujourd’hui', 'when.date': 'Date', 'when.now': 'Maintenant',
+      'when.weekend': 'Ce week-end', 'when.all': 'Tout', 'sf.knop': 'Image d’illustration : en savoir plus', 'sf.kop': 'Image d’illustration', 'sf.verkoop': 'Pas encore de photo de cette vente.', 'sf.verkoopDoe': 'Votre vente ? Ajoutez votre photo ou affiche', 'sf.plek': 'Pas encore de photo de ce lieu.', 'sf.plekDoe': 'Ajouter une photo', 'nav.nacht': 'Mode nuit', 'land.kies': 'Pays', 'land.nl': 'Pays-Bas', 'land.be': 'Belgique', 'land.de': 'Allemagne', 'land.fr': 'France', 'land.alles': 'Tout', 'home.listSoon': 'Bientôt', 'home.listSoonNear': 'Bientôt autour de {p}', 'when.today': 'Aujourd’hui', 'when.date': 'Date', 'when.now': 'Maintenant',
       'state.openUntil': 'Ouvert jusqu’à {t}', 'state.opensAt': 'Ouvre à {t}', 'state.closed': 'Fermé', 'state.closesSoon': 'Ferme dans {d}',
       'trust.organiser': 'Confirmé par l’organisateur', 'trust.checked': 'Vérifié le {d}',
       'act.addRound': '+ Tournée', 'act.inRound': 'Dans la tournée', 'act.route': 'Itinéraire', 'act.openMap': 'Ouvrir la carte', 'act.alert': 'Activer les alertes',
@@ -70,7 +70,7 @@
       'type.market': 'Markt', 'type.markets': 'Märkte', 'type.fair': 'Börse', 'type.fairs': 'Börsen', 'type.xmas': 'Weihnachtsmärkte', 'type.xmasHint': 'Nur Weihnachtsmärkte zeigen', 'type.route': 'Hofflohmarkt', 'type.driveway': 'Garagenverkauf', 'type.shop': 'Laden', 'type.shops': 'Läden',
       'shop.thrift': 'Gebrauchtwarenhaus', 'shop.secondhand': 'Second Hand', 'shop.antique': 'Antiquitäten und Trödel', 'shop.charity': 'Sozialkaufhaus', 'shop.vintage': 'Vintage',
       'shop.books': 'Gebrauchte Bücher', 'shop.records': 'Gebrauchte Schallplatten', 'shop.furniture': 'Gebrauchte Möbel', 'shop.kids': 'Second Hand für Kinder', 'shop.bikes': 'Gebrauchte Fahrräder',
-      'when.weekend': 'Dieses Wochenende', 'when.all': 'Alle', 'img.stock': 'Symbolbild', 'home.listSoon': 'Demnächst', 'home.listSoonNear': 'Demnächst um {p}', 'when.today': 'Heute', 'when.date': 'Datum', 'when.now': 'Jetzt',
+      'when.weekend': 'Dieses Wochenende', 'when.all': 'Alle', 'sf.knop': 'Symbolbild: mehr dazu', 'sf.kop': 'Symbolbild', 'sf.verkoop': 'Von diesem Verkauf gibt es noch kein Foto.', 'sf.verkoopDoe': 'Dein Verkauf? Füge dein Foto oder Plakat hinzu', 'sf.plek': 'Von diesem Ort gibt es noch kein Foto.', 'sf.plekDoe': 'Foto hinzufügen', 'nav.nacht': 'Nachtmodus', 'land.kies': 'Land', 'land.nl': 'Niederlande', 'land.be': 'Belgien', 'land.de': 'Deutschland', 'land.fr': 'Frankreich', 'land.alles': 'Alle', 'home.listSoon': 'Demnächst', 'home.listSoonNear': 'Demnächst um {p}', 'when.today': 'Heute', 'when.date': 'Datum', 'when.now': 'Jetzt',
       'state.openUntil': 'Geöffnet bis {t}', 'state.opensAt': 'Öffnet um {t}', 'state.closed': 'Geschlossen', 'state.closesSoon': 'Schließt in {d}',
       'trust.organiser': 'Vom Veranstalter bestätigt', 'trust.checked': 'Geprüft am {d}',
       'act.addRound': '+ Tour', 'act.inRound': 'In der Tour', 'act.route': 'Route', 'act.openMap': 'Karte öffnen', 'act.alert': 'Benachrichtigung an',
@@ -829,7 +829,69 @@
     }, 1800);
   }
 
-  function start() { vertaal(taal); menu(); accountKnop(); telBezoek(); veegRijen(); }
+  // Klein (i) op een sfeerbeeld: korte uitleg en de weg naar een eigen foto.
+  // Eén wolkje voor de hele pagina; dicht met Escape, een tik ernaast of scrollen.
+  function sfeerInfo() {
+    var wolk = null, van = null, hoogte = 0;
+    function dicht(terug) {
+      if (!wolk) return;
+      wolk.remove(); wolk = null;
+      van.setAttribute('aria-expanded', 'false');
+      if (terug) van.focus();
+      van = null;
+    }
+    function open(knop) {
+      var plek = knop.getAttribute('data-info') === 'plek', id = encodeURIComponent(knop.getAttribute('data-id') || '');
+      var markt = /^(markt|beurs)$/.test(knop.getAttribute('data-soort') || '');
+      var doel = plek ? '#bijdragen' : markt ? '/v/' + id + '#org-claim' : '/app?v=' + id;
+      wolk = document.createElement('div');
+      wolk.className = 'yg-infowolk'; wolk.setAttribute('role', 'dialog'); wolk.setAttribute('aria-label', t('sf.kop', null, taal)); wolk.tabIndex = -1;
+      wolk.innerHTML = '<strong></strong><p></p><a></a>';
+      wolk.children[0].textContent = t('sf.kop', null, taal);
+      wolk.children[1].textContent = t(plek ? 'sf.plek' : 'sf.verkoop', null, taal);
+      wolk.children[2].textContent = t(plek ? 'sf.plekDoe' : 'sf.verkoopDoe', null, taal);
+      wolk.children[2].href = doel;
+      wolk.children[2].addEventListener('click', function () { setTimeout(dicht, 0); });
+      document.body.appendChild(wolk);
+      var r = knop.getBoundingClientRect(), b = wolk.offsetWidth, h = wolk.offsetHeight, rand = 10;
+      wolk.style.left = Math.max(rand, Math.min(r.left, document.documentElement.clientWidth - b - rand)) + 'px';
+      wolk.style.top = (r.top - h - 6 > 70 ? r.top - h - 6 : r.bottom + 6) + 'px';
+      van = knop; hoogte = r.top; knop.setAttribute('aria-expanded', 'true');
+      wolk.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', function (e) {
+      var knop = e.target.closest && e.target.closest('.yg-info');
+      if (knop) { var zelfde = van === knop; dicht(); if (!zelfde) open(knop); return; }
+      if (wolk && !wolk.contains(e.target)) dicht();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && wolk) dicht(true); });
+    // Naijlend scrollen na een tik mag het wolkje niet meteen weer sluiten: pas als het knopje echt verschuift.
+    function verschoven() { if (wolk && Math.abs(van.getBoundingClientRect().top - hoogte) > 24) dicht(); }
+    window.addEventListener('scroll', verschoven, { passive: true });
+    window.addEventListener('resize', verschoven);
+  }
+
+  // Dag- en nachtstand: site/thema.js zet hem voor het tekenen, hier alleen de knop.
+  // In de kop (computer, en pagina's zonder menu) en als regel in het menu (telefoon).
+  function nachtKnop() {
+    if (!window.YGThema) return;
+    var bar = document.querySelector('.yg-header__end'), paneel = document.getElementById('yg-menu'), knoppen = [];
+    function maak(klas, plek, voor) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = klas;
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="yg-maan" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/><g class="yg-zon"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></g></svg><span></span>';
+      b.lastChild.textContent = t('nav.nacht', null, taal);
+      b.setAttribute('aria-label', t('nav.nacht', null, taal));
+      b.addEventListener('click', function () { window.YGThema.zet(!window.YGThema.nacht()); });
+      plek.insertBefore(b, voor || null); knoppen.push(b);
+    }
+    if (bar) maak('yg-nacht' + (paneel ? '' : ' yg-nacht--altijd'), bar, bar.querySelector('.yg-acc, .yg-menu-btn'));
+    if (paneel) maak('yg-nacht-menu', paneel);
+    function stand() { knoppen.forEach(function (b) { b.setAttribute('aria-pressed', String(window.YGThema.nacht())); }); }
+    stand(); document.addEventListener('yg-thema', stand);
+  }
+
+  function start() { vertaal(taal); menu(); accountKnop(); nachtKnop(); sfeerInfo(); telBezoek(); veegRijen(); }
   if (app) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

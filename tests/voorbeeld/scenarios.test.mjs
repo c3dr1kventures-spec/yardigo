@@ -166,6 +166,38 @@ scenario('Menu past op elke breedte, ook ingelogd', { in: true, breed: 1280 }, a
 scenario('Naar de inhoud is met het toetsenbord zichtbaar', { breed: 1280 }, async ({ p, ga }) => {
   for (const u of ['/', '/kaart', '/agenda']) { await ga(u); await p.focus('.yg-skip'); await p.waitForTimeout(400); assert.ok(await p.evaluate(() => { const r = document.querySelector('.yg-skip').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && e.classList.contains('yg-skip'); }), u); }
 });
+// 31 dec 2026: i-knopje op sfeerbeelden, landenfilter bij Nieuw, dag- en nachtstand.
+scenario('Sfeerbeeld: i-knopje geeft uitleg en opent de verkoop niet', { plek: null }, async ({ p, ga }) => {
+  await ga('/'); await zicht(p, '#nieuw .yg-info'); assert.equal(await p.locator('.yg-sfeer').count(), 0);
+  const knop = p.locator('#nieuw .yg-info').first(), id_ = await knop.getAttribute('data-id'); await knop.click(); await zicht(p, '.yg-infowolk');
+  assert.equal(new URL(p.url()).pathname, '/'); assert.match(await p.textContent('.yg-infowolk'), /Sfeerbeeld.*nog geen foto.*Plaats je foto of affiche/);
+  assert.ok((await p.getAttribute('.yg-infowolk a', 'href')).includes(id_));
+  await p.evaluate(() => scrollBy(0, 6)); await p.waitForTimeout(150); assert.equal(await p.locator('.yg-infowolk').count(), 1, 'klein beetje scrollen laat het open'); await p.evaluate(() => scrollBy(0, 200)); await p.waitForFunction(() => !document.querySelector('.yg-infowolk'));
+  await knop.click(); await zicht(p, '.yg-infowolk'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.yg-infowolk').count(), 0);
+  assert.equal(await p.locator('#nieuw li:has(.yg-item img[src*="/foto/"]) .yg-info').count(), 0, 'echte foto krijgt geen knopje');
+});
+scenario('Sfeerbeeld bij een vaste plek: i-knopje wijst naar Foto toevoegen', async ({ p, ga }) => {
+  await ga('/plek?l=boer&id=p11'); await zicht(p, '.pl-beeld .yg-info'); await p.focus('.pl-beeld .yg-info'); await p.keyboard.press('Enter'); await zicht(p, '.yg-infowolk');
+  assert.equal(await p.getAttribute('.yg-infowolk a', 'href'), '#bijdragen'); assert.match(await p.textContent('.yg-infowolk'), /Van deze plek is nog geen foto/);
+});
+const LANDEN = () => { const nu = new Date().toISOString(), b = listings().find(l => l.title === 'Rommelmarkt op het Dorpsplein');
+  return [...listings(), ...[['Markt Gent', 51.054, 3.725], ['Markt Keulen', 50.94, 6.96]].map(([title, latitude, longitude], i) => ({ ...b, id: '00000000-0000-4000-8000-00000000090' + i, title, latitude, longitude, created_at: nu }))]; };
+scenario('Landenfilter bij Nieuw', { plek: null, server: { rpc: { get_listings_map: LANDEN() } } }, async ({ p, ga }) => {
+  await ga('/'); await zicht(p, '#nieuw-land'); assert.deepEqual(await p.$$eval('#nieuw-land button', x => x.map(e => e.textContent)), ['NL + BE', 'NL', 'BE', 'DE']);
+  const namen = () => p.$$eval('#nieuw-lijst strong', x => x.map(e => e.textContent)); assert.ok(!(await namen()).includes('Markt Keulen'));
+  await p.click('[data-land=de]'); assert.deepEqual(await namen(), ['Markt Keulen']); await p.reload(); await zicht(p, '#nieuw-land'); assert.deepEqual(await namen(), ['Markt Keulen'], 'keuze blijft');
+  await p.click('[data-land=be]'); assert.deepEqual(await namen(), ['Markt Gent']);
+});
+scenario('Eén land: geen landenfilter', { plek: null }, async ({ p, ga }) => { await ga('/'); await zicht(p, '#nieuw .yg-item'); assert.ok(await p.isHidden('#nieuw-land')); });
+scenario('Nachtstand: volgt het toestel, knop wint en blijft', { ctx: { colorScheme: 'dark' }, breed: 1280 }, async ({ p, ga }) => {
+  const nacht = () => p.evaluate(() => document.documentElement.getAttribute('data-thema') === 'nacht');
+  await ga('/agenda'); assert.ok(await nacht()); await p.click('.yg-nacht'); assert.ok(!await nacht()); assert.equal(await p.getAttribute('.yg-nacht', 'aria-pressed'), 'false');
+  await ga('/kaart'); assert.ok(!await nacht(), 'keuze geldt op elke pagina'); await p.click('.yg-nacht'); assert.ok(await nacht());
+  assert.ok(await p.evaluate(() => [...document.querySelectorAll('.leaflet-tile')].every(i => i.src.includes('/dark_all/'))));
+});
+scenario('Nachtstand: licht toestel blijft licht, knop staat in het menu', async ({ p, ga }) => {
+  await ga('/'); assert.equal(await p.getAttribute('html', 'data-thema'), null); await p.click('.yg-menu-btn'); await p.click('.yg-nacht-menu'); assert.equal(await p.getAttribute('html', 'data-thema'), 'nacht');
+});
 // Vier tegelijk: ongeveer een halve minuut, zonder de computer vol te zetten.
 describe('scenario\'s', { concurrency: 4 }, () => { for (const [naam, o, doe] of lijst) test(naam, o, doe); });
 test('route.html is gelijk aan kaart.html', () => { const l = f => readFileSync(resolve(REPO, f), 'utf8'); assert.equal(l('route.html'), maakRouteHtml(l('kaart.html'))); });

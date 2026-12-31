@@ -19,25 +19,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<script src="/site/thema.js"></script>
 <link rel="stylesheet" href="/site/site.css">
 <!-- site.js telt het bezoek mee (telBezoek) en vertaalt de kop. -->
 <script src="/site/site.js" defer></script>
 <style>
   .ob-wrap { max-width: 620px; margin: 0 auto; padding: 28px 16px 64px; }
   .ob-wrap h1 { font-size: clamp(26px, 5vw, 34px); margin: 0 0 8px; }
-  .ob-lede { color: var(--yg-ink-soft, #55625A); margin: 0 0 22px; }
-  .ob-card { background: #FFFFFF; border: 1.5px solid #E3E8E0; border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+  .ob-lede { color: var(--d-zacht, #55625A); margin: 0 0 22px; }
+  .ob-card { background: var(--yg-paper); border: 1.5px solid var(--d-lijn, #E3E8E0); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
   .ob-veld { display: block; margin: 0 0 14px; }
   .ob-veld span { display: block; font-size: 14px; font-weight: 600; margin: 0 0 5px; }
-  .ob-veld small { font-weight: 400; color: #525C56; }
-  .ob-veld input, .ob-veld textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; background: #FFFFFF; color: inherit; }
+  .ob-veld small { font-weight: 400; color: var(--d-zacht, #525C56); }
+  .ob-veld input, .ob-veld textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 10px; font: inherit; font-size: 16px; background: var(--yg-paper); color: inherit; }
   .ob-veld input:focus-visible, .ob-veld textarea:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
   .ob-rij { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 480px) { .ob-rij { grid-template-columns: 1fr; } }
   .ob-melding { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin: 0 0 18px; }
-  .ob-melding--ok { background: #EAF5EE; color: #1F4A2D; }
-  .ob-melding--fout { background: #FBEEEE; color: #7A2222; }
-  .ob-klein { font-size: 13px; color: #525C56; }
+  .ob-melding--ok { background: var(--d-groenvlak, #EAF5EE); color: var(--d-groentekst, #1F4A2D); }
+  .ob-melding--fout { background: var(--d-rood, #FBEEEE); color: var(--d-roodtekst, #7A2222); }
+  .ob-klein { font-size: 13px; color: var(--d-zacht, #525C56); }
   .ob-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .ob-voordelen { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; }
   .ob-voordelen li { display: flex; gap: 10px; align-items: flex-start; }
@@ -45,10 +46,10 @@
     background: radial-gradient(circle at 34% 30%, #FFF6E6 0 9%, #F4D9A0 10% 20%, #C98A3A 48%, #8E5520 100%); }
   .ob-card h2 { font-size: 18px; margin: 0 0 6px; }
   .ob-zoek { display: flex; gap: 8px; margin: 10px 0 0; }
-  .ob-zoek input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; }
+  .ob-zoek input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 10px; font: inherit; font-size: 16px; background: var(--yg-paper); color: inherit; }
   .ob-zoek input:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
   .ob-treffers { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
-  .ob-treffers li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px solid #E3E8E0; border-radius: 10px; }
+  .ob-treffers li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px solid var(--d-lijn, #E3E8E0); border-radius: 10px; }
   .ob-treffers strong { display: block; }
   .ob-treffers button { flex: none; }
 </style>

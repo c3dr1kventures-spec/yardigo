@@ -43,6 +43,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<script src="/site/thema.js"></script>
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/site.js" defer></script>
 <style>
@@ -50,35 +51,35 @@
    Groen is de hoofdkleur, oranje en geel volgen de soort (zoals de pins). */
 .lp { padding-block: 20px 8px; }
 .breadcrumb { font-size: 14px; color: var(--yg-muted); margin: 0 0 14px; }
-.breadcrumb a { color: var(--yg-forest); }
+.breadcrumb a { color: var(--d-groen, var(--yg-forest)); }
 .lp h1 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 10px; }
 .lp .intro { margin: 0 0 22px; }
 .stats-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-.stat { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--yg-land); font-size: 14px; color: var(--yg-forest-dark); }
+.stat { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--yg-land); font-size: 14px; color: var(--d-groen2, var(--yg-forest-dark)); }
 .stat strong { font-size: 17px; color: var(--yg-ink); font-variant-numeric: tabular-nums; }
 .lp section { margin-bottom: 36px; }
 .lp section h2 { margin: 0 0 14px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
 .lp section > p { margin: -6px 0 14px; color: var(--yg-muted); }
 .sales-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.sale-card { display: grid; align-content: start; gap: 3px; padding: 14px 16px 14px 18px; border: 1px solid var(--yg-line); border-left: 5px solid var(--yg-forest); border-radius: var(--yg-radius-m); background: var(--yg-paper); color: var(--yg-ink); text-decoration: none; }
+.sale-card { display: grid; align-content: start; gap: 3px; padding: 14px 16px 14px 18px; border: 1px solid var(--yg-line); border-left: 5px solid var(--d-groen, var(--yg-forest)); border-radius: var(--yg-radius-m); background: var(--yg-paper); color: var(--yg-ink); text-decoration: none; }
 a.sale-card:hover { border-color: var(--yg-line-strong); border-left-color: var(--yg-forest-dark); background: var(--yg-tint); color: var(--yg-ink); }
 .sale-card[data-soort="oprit"] { border-left-color: var(--yg-amber); }
 .sale-card[data-soort="route"] { border-left-color: var(--yg-terra); }
 .sale-card[data-soort="winkel"] { border-left-color: var(--yg-wood); }
 .sale-card[data-soort="beurs"] { border-left-color: var(--yg-plum); }
-.sc-date { font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); }
+.sc-date { font-size: 13px; font-weight: 600; color: var(--d-groen2, var(--yg-forest-dark)); }
 .sale-card[data-soort="oprit"] .sc-date { color: var(--yg-amber-text); }
 .sale-card[data-soort="route"] .sc-date { color: var(--yg-terra-text); }
 .sale-card[data-soort="winkel"] .sc-date { color: var(--yg-wood-text); }
 .sale-card[data-soort="beurs"] .sc-date { color: var(--yg-plum-text); }
 .sc-title { font-size: 16px; font-weight: 600; line-height: 1.3; }
 .sc-loc { font-size: 14px; color: var(--yg-muted); }
-.sc-loc a { color: var(--yg-forest); }
-.sc-lt { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; background: #EEF3EC; color: #2A5038; }
-.sc-lt--binnen, .sc-lt--beide { background: #E4ECF7; color: #1F3F6E; }
+.sc-loc a { color: var(--d-groen, var(--yg-forest)); }
+.sc-lt { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; background: var(--d-land, #EEF3EC); color: var(--d-groen2, #2A5038); }
+.sc-lt--binnen, .sc-lt--beide { background: var(--d-blauw, #E4ECF7); color: var(--d-blauwtekst, #1F3F6E); }
 .lt-filter { margin: 0 0 12px; }
-.lt-filter button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #1F3F6E; background: #fff; color: #1F3F6E; cursor: pointer; min-height: 40px; }
-.lt-filter button[aria-pressed="true"] { background: #1F3F6E; color: #fff; }
+.lt-filter button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--d-blauwtekst, #1F3F6E); background: var(--yg-paper); color: var(--d-blauwtekst, #1F3F6E); cursor: pointer; min-height: 40px; }
+.lt-filter button[aria-pressed="true"] { background: var(--d-blauwtekst, #1F3F6E); color: #fff; }
 .lt-filter button span { font-weight: 500; }
 .empty-box { padding: 22px; border: 1px dashed var(--yg-line-strong); border-radius: var(--yg-radius-m); background: var(--yg-tint); color: var(--yg-muted); }
 .nearby-grid { display: flex; flex-wrap: wrap; gap: 8px; }

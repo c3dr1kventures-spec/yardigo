@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<script src="/site/thema.js"></script>
 <link rel="stylesheet" href="/site/site.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
@@ -98,10 +99,10 @@
         <div class="yg-field">
           <label for="plaats" data-i18n="home.orType">of typ een plaats</label>
           <div class="yg-input">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A6B4A" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--d-groen, #3A6B4A)" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
             <input id="plaats" name="plaats" autocomplete="address-level2" data-i18n-placeholder="home.wherePh" placeholder="Plaats of postcode">
             <button type="submit" data-i18n-aria="map.search" aria-label="Zoek">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2922" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>
             </button>
           </div>
           <p class="yg-error" id="fout" role="alert" hidden></p>
@@ -155,6 +156,7 @@
     <div class="yg-section__head">
       <h2 class="yg-h2" id="nieuw-kop">&nbsp;</h2>
       <span class="yg-meta" id="nieuw-n"></span>
+      <div class="yg-landen" id="nieuw-land" role="group" data-i18n-aria="land.kies" aria-label="Land" hidden></div>
     </div>
     <ul class="yg-grid" id="nieuw-lijst"></ul>
   </section>

@@ -555,7 +555,6 @@
     var html = '<img src="' + esc(beeld(v)) + '" alt="' + esc(alt) + '" width="320" height="240" loading="lazy" decoding="async">';
     if (klein) return html;
     html += '<span class="yg-badge yg-badge--' + v.soort + '">' + esc(soortTekst(v)) + '</span>';
-    if (!v.foto) html += '<span class="yg-sfeer">' + esc(YG.t('img.stock')) + '</span>';
     if (v.fotos > 1) html += '<span class="yg-item__n yg-num">' + esc(YG.t('home.photos', { n: v.fotos })) + '</span>';
     return html;
   }
@@ -701,6 +700,12 @@
       (tijd ? '<span class="yg-kpin__tijd yg-kpin__tijd--' + kant + ' yg-num">' + esc(tijd) + '</span>' : '') + '</span>';
   }
 
+  // Tekening in plaats van een foto: een klein (i) op het beeld, met uitleg en de
+  // weg naar een eigen foto (site.js, sfeerInfo). Staat naast de link, niet erin.
+  function sfeerKnop(v) {
+    return '<span class="yg-infohoek"><button type="button" class="yg-info" data-info="verkoop" data-id="' + esc(v.id) + '" data-soort="' + v.soort + '" aria-expanded="false" aria-label="' + esc(YG.t('sf.knop')) + '"></button></span>';
+  }
+
   function kaartje(v) {
     var li = document.createElement('li');
     li.innerHTML = '<a class="yg-item" href="' + link(v) + '" data-id="' + esc(v.id) + '"' + grootAttr(v) + '>' +
@@ -710,23 +715,39 @@
         '<strong>' + esc(v.titel) + '</strong>' +
         '<span class="yg-meta">' + esc([v.plaats, v.km != null ? Math.round(v.km) + ' ' + YG.t('unit.km') : ''].filter(Boolean).join(', ')) +
           (v.locatie ? ' <span class="yg-lt yg-lt--' + v.locatie + '">' + esc(locatieTekst(v)) + '</span>' : '') + '</span>' + livePlek(v) +
-      '</span></a>';
+      '</span></a>' + (v.foto ? '' : sfeerKnop(v));
     return li;
   }
 
-  // Ligt een punt duidelijk in Duitsland? Per breedtegraad het oostelijkste
-  // stuk Nederland of België (Vaals, Kerkrade, Venlo, Dinxperlo, Losser, Ter
-  // Apel). Twijfel telt als Nederland: liever een Duitse verkoop te veel in de
-  // lijst dan een Nederlandse kwijt. Keulen, Düsseldorf en Münster vallen eruit.
-  var GRENS = [[50.3, 6.42], [50.75, 6.05], [50.9, 6.1], [51.0, 6.02], [51.2, 6.17], [51.35, 6.23], [51.5, 6.24], [51.7, 6.1],
+  // In welk land ligt een punt? De lijst van verkopen geeft geen land mee, dus we
+  // rekenen het uit met een grove grens (op 1 à 2 km). Gecontroleerd met
+  // 1.750 bekende verkopen en winkels, ook langs de grens (31 dec 2026).
+  // GRENS: per breedtegraad de westkant van Duitsland; in het grensgebied telt twijfel als Nederland.
+  var GRENS = [[47.3, 7.6], [48, 7.58], [48.6, 7.82], [48.97, 8.22], [49.05, 7.9], [49.15, 7.1], [49.2, 6.85], [49.47, 6.38], [49.8, 6.5], [50.13, 6.13], [50.3, 6.42],
+    [50.75, 6.05], [50.9, 6.1], [51.0, 6.02], [51.2, 6.17], [51.35, 6.23], [51.5, 6.24], [51.7, 6.1], [51.77, 6.18],
     [51.8, 6.3], [51.86, 6.52], [51.97, 6.84], [52.2, 7.08], [52.45, 7.08], [52.7, 7.1], [53.0, 7.22], [53.6, 7.25]];
   function inDuitsland(v) {
-    if (v.lat < GRENS[0][0] || v.lat > 53.8) return false;
+    if (v.lat < GRENS[0][0]) return false;
     for (var i = 1; i < GRENS.length; i++) {
       var a = GRENS[i - 1], b = GRENS[i];
-      if (v.lat <= b[0]) return v.lng > Math.max(a[1], b[1]) + 0.03;
+      if (v.lat <= b[0]) return v.lng > (b[0] > 50.3 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (v.lat - a[0]) / (b[0] - a[0])) + 0.03;
     }
     return v.lng > GRENS[GRENS.length - 1][1] + 0.03;
+  }
+  var BELGIE = [51.5,3.2, 51.375,3.36, 51.29,3.38, 51.235,3.44, 51.235,3.5, 51.285,3.58, 51.29,3.66, 51.265,3.76, 51.213,3.785, 51.212,3.88, 51.225,3.93, 51.222,4, 51.245,4.07,
+    51.275,4.13, 51.29,4.17, 51.36,4.23, 51.375,4.26, 51.376,4.38, 51.42,4.39, 51.425,4.42, 51.475,4.41, 51.478,4.53, 51.43,4.54, 51.415,4.63, 51.432,4.67, 51.44,4.77, 51.505,4.78, 51.48,4.84, 51.42,4.86,
+    51.42,4.95, 51.43,5, 51.485,5.03, 51.47,5.08, 51.39,5.11, 51.32,5.13, 51.31,5.2, 51.265,5.24, 51.26,5.33, 51.275,5.42, 51.28,5.49, 51.265,5.55, 51.22,5.56, 51.185,5.66, 51.18,5.74,
+    51.165,5.83, 51.12,5.83, 51.09,5.805, 51.03,5.765, 50.96,5.74, 50.92,5.72, 50.89,5.69, 50.87,5.67, 50.845,5.645, 50.8,5.69, 50.766,5.695, 50.766,5.78, 50.765,5.87, 50.755,6.02,
+    50.72,6.04, 50.69,6.13, 50.62,6.2, 50.5,6.2, 50.45,6.37, 50.32,6.4, 50.13,6.14, 50.17,6.02, 49.97,5.77, 49.8,5.75, 49.7,5.87, 49.54,5.85, 49.53,5.8, 49.5,5.47, 49.6,5.3, 49.69,5.1, 49.77,4.86,
+    49.95,4.85, 50.16,4.88, 50.15,4.8, 49.98,4.68, 49.94,4.45, 49.96,4.15, 50.13,4.13, 50.27,4.13, 50.34,3.73, 50.47,3.62, 50.5,3.45, 50.52,3.3, 50.61,3.22, 50.7,3.19, 50.76,3.17, 50.787,3.13, 50.76,3.04, 50.7,2.93,
+    50.71,2.86, 50.78,2.72, 50.81,2.63, 50.95,2.61, 51.02,2.56, 51.09,2.54, 51.2,2.5];
+  function landVan(v) {
+    if (inDuitsland(v)) return 'de';
+    var in_ = false, b = BELGIE;
+    for (var i = 0, j = b.length - 2; i < b.length; j = i, i += 2) {
+      if ((b[i] > v.lat) !== (b[j] > v.lat) && v.lng < (b[j + 1] - b[i + 1]) * (v.lat - b[i]) / (b[j] - b[i]) + b[i + 1]) in_ = !in_;
+    }
+    return in_ ? 'be' : v.lat < 50.745 || (v.lat < 51.1 && v.lng < 2.65) ? 'fr' : 'nl';
   }
 
   // ── Route (site/route.js) en kringloopwinkels ─────────────────────────
@@ -837,10 +858,13 @@
       zoomControl: false, attributionControl: true,
       dragging: !stil, scrollWheelZoom: !stil, touchZoom: !stil, doubleClickZoom: !stil, boxZoom: !stil, keyboard: !stil
     });
-    L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=' + CARTO_KEY, {
+    // 's Nachts de donkere kaart van CARTO (site/thema.js); in de app altijd de lichte.
+    function tegels() { return 'https://basemaps.cartocdn.com/rastertiles/' + (window.YGThema && window.YGThema.nacht() ? 'dark_all' : 'voyager') + '/{z}/{x}/{y}{r}.png?key=' + CARTO_KEY; }
+    var ondergrond = L.tileLayer(tegels(), {
       maxZoom: 19, detectRetina: true,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
     }).addTo(map);
+    document.addEventListener('yg-thema', function () { ondergrond.setUrl(tegels()); });
     map.attributionControl.setPrefix(false);
     // Safari: soms is site.css nog niet toegepast als de kaart start. Leaflet meet
     // dan 0 hoog, toont geen tegels en telt 0 verkopen. Opnieuw meten zodra het vak
@@ -1099,7 +1123,7 @@
     laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,
-    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, isVintage: function (w) { return !!VINTAGE[w.soort]; }, stopKraam: stopKraam, liveStart: liveStart, liveVan: liveVan, liveTekst: liveTekst, livePlek: livePlek, liveVul: liveVul, isVandaag: isVandaag, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, meetZoek: meetZoek, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, isVintage: function (w) { return !!VINTAGE[w.soort]; }, stopKraam: stopKraam, liveStart: liveStart, liveVan: liveVan, liveTekst: liveTekst, livePlek: livePlek, liveVul: liveVul, isVandaag: isVandaag, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, openingstijden: openingstijden, landVan: landVan, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, meetZoek: meetZoek, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

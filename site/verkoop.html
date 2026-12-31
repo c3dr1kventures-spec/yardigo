@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="/site/thema.js"></script>
 <link rel="stylesheet" href="/site/site.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="/site/site.js" defer></script>
@@ -71,7 +72,7 @@
           <button class="yg-gal__nav yg-gal__nav--prev" type="button" id="vorige" data-i18n-aria="det.prev" aria-label="Vorige foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button class="yg-gal__nav yg-gal__nav--next" type="button" id="volgende" data-i18n-aria="det.next" aria-label="Volgende foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           <span class="yg-item__n yg-num" id="teller"></span>
-          <span class="yg-sfeer" id="sfeer" hidden data-i18n="img.stock">Sfeerbeeld</span>
+          <button type="button" class="yg-info" id="sfeer" data-info="verkoop" hidden data-i18n-aria="sf.knop" aria-expanded="false" aria-label="Sfeerbeeld: uitleg"></button>
         </div>
         <div class="yg-gal__thumbs" id="duimen"></div>
       </section>

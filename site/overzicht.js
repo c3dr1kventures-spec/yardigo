@@ -67,7 +67,7 @@
   // ── Verkopen ─────────────────────────────────────────────────────────
   function past(v) {
     if (isAgenda ? s.uit[v.soort] : v.soort !== soort) return false;
-    if (!s.plek && YG.taal !== 'de' && K.inDuitsland(v)) return false;
+    if (!s.plek && ['nl', 'be', YG.taal].indexOf(K.landVan(v)) < 0) return false;
     if (s.extra) { var x = $('ov-extra').getAttribute('data-extra'); if (x === 'foto' ? !v.foto : (v.locatie !== 'binnen' && v.locatie !== 'beide')) return false; }
     return true;
   }

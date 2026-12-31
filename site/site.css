@@ -61,12 +61,12 @@ body {
 }
 img, svg { max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
-a { color: var(--yg-forest); }
-a:hover { color: var(--yg-forest-dark); }
+a { color: var(--d-groen, var(--yg-forest)); }
+a:hover { color: var(--d-groen2, var(--yg-forest-dark)); }
 :focus-visible { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
 button, .yg-btn, .yg-chip { touch-action: manipulation; }
-.yg-skip { position: absolute; left: 12px; top: -60px; z-index: 1100; padding: 10px 14px; border-radius: 10px; background: var(--yg-ink); color: #FFFFFF; font-weight: 600; text-decoration: none; }
+.yg-skip { position: absolute; left: 12px; top: -60px; z-index: 1100; padding: 10px 14px; border-radius: 10px; background: var(--yg-ink); color: var(--d-opinkt, #FFFFFF); font-weight: 600; text-decoration: none; }
 .yg-skip:focus { top: 12px; color: #FFFFFF; }
 .yg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -99,7 +99,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-nav { display: flex; align-items: center; gap: 20px; font-size: 15px; font-weight: 500; }
 .yg-nav a { color: var(--yg-ink); text-decoration: none; padding: 6px 0; border-bottom: 2.5px solid transparent; }
 .yg-nav a:hover { border-bottom-color: var(--yg-line-strong); }
-.yg-nav a[aria-current="page"] { font-weight: 700; border-bottom-color: var(--yg-forest); }
+.yg-nav a[aria-current="page"] { font-weight: 700; border-bottom-color: var(--d-groen, var(--yg-forest)); }
 .yg-header__end { margin-left: auto; display: flex; align-items: center; gap: 16px; }
 .yg-menu-btn { display: none; padding: 0; width: 44px; height: 44px; border: 1px solid var(--yg-line-strong); border-radius: var(--yg-radius-s); background: var(--yg-paper); place-items: center; cursor: pointer; }
 .yg-menu-btn svg { width: 20px; height: 20px; max-width: none; flex: none; }
@@ -111,7 +111,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 }
 /* Smalle desktop: 'Voor organisatoren' staat ook in de band en de voet. */
 .yg-logo { flex: none; }
-@media (max-width: 1499px) {
+@media (max-width: 1559px) {
   .yg-header__end > .yg-nav { display: none; }
 }
 @media (max-width: 1359px) {
@@ -147,20 +147,20 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 16px; border-radius: var(--yg-radius-s); border: 1.5px solid transparent; font-weight: 600; font-size: 15px; line-height: 1.2; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .yg-btn--primary { background: var(--yg-forest); color: #FFFFFF; }
 .yg-btn--primary:hover { background: var(--yg-forest-dark); color: #FFFFFF; }
-.yg-btn--dark { background: var(--yg-ink); color: #FFFFFF; }
+.yg-btn--dark { background: var(--yg-ink); color: var(--d-opinkt, #FFFFFF); }
 .yg-btn--dark:hover { background: #000000; color: #FFFFFF; }
 .yg-btn--outline { background: var(--yg-paper); color: var(--yg-ink); border-color: var(--yg-ink); }
 .yg-btn--outline:hover { background: var(--yg-tint); color: var(--yg-ink); }
-.yg-btn--light { background: #FFFFFF; color: var(--yg-forest-dark); }
-.yg-btn--ghost { background: transparent; color: var(--yg-forest-dark); padding-left: 4px; padding-right: 4px; }
+.yg-btn--light { background: #FFFFFF; color: #2A5038; }
+.yg-btn--ghost { background: transparent; color: var(--d-groen2, var(--yg-forest-dark)); padding-left: 4px; padding-right: 4px; }
 .yg-btn--block { display: flex; width: 100%; }
 .yg-btn svg { width: 16px; height: 16px; flex: none; }
 
 /* ── Chips (filters, lagen) ──────────────────────────────────────────── */
 .yg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .yg-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--yg-line-strong); background: var(--yg-paper); color: var(--yg-ink); font-size: 14px; cursor: pointer; }
-.yg-chip[aria-pressed="true"] { border: 1.5px solid var(--yg-forest); background: var(--yg-land); font-weight: 600; }
-.yg-chip--day[aria-pressed="true"] { border-color: var(--yg-ink); background: var(--yg-ink); color: #FFFFFF; }
+.yg-chip[aria-pressed="true"] { border: 1.5px solid var(--d-groen, var(--yg-forest)); background: var(--yg-land); font-weight: 600; }
+.yg-chip--day[aria-pressed="true"] { border-color: var(--yg-ink); background: var(--yg-ink); color: var(--d-opinkt, #FFFFFF); }
 .yg-chip .yg-count { font-weight: 500; opacity: .75; }
 
 /* Kleine merktekens per soort, voor chips, legenda en lijsten: dezelfde pins als op
@@ -189,7 +189,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-kpin.is-selected .yg-rand { stroke: var(--yg-ink); stroke-opacity: 1; stroke-width: 6; }
 .leaflet-marker-icon:focus-visible .yg-kpin { outline: 3px solid var(--yg-focus); outline-offset: 3px; border-radius: 8px; }
 /* Tijd ernaast, alleen als er plek is. */
-.yg-kpin__tijd { position: absolute; padding: 0 5px; border-radius: 5px; background: rgba(255, 255, 255, .92); color: var(--yg-ink); font: 600 12px/18px var(--yg-font); white-space: nowrap; }
+.yg-kpin__tijd { position: absolute; padding: 0 5px; border-radius: 5px; background: rgba(var(--d-glas, 255, 255, 255), .92); color: var(--yg-ink); font: 600 12px/18px var(--yg-font); white-space: nowrap; }
 .yg-kpin__tijd--rechts { left: 100%; top: 50%; margin: -9px 0 0 3px; }
 .yg-kpin__tijd--links { right: 100%; top: 50%; margin: -9px 3px 0 0; }
 .yg-kpin__tijd--onder { left: 50%; top: 100%; margin-top: 3px; transform: translateX(-50%); }
@@ -210,12 +210,12 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 /* Gekleurd kaartje met dag en tijd, in lijsten (.yg-tag--inline). */
 .yg-tag { position: absolute; transform: translate(-50%, calc(-100% - 6px)); display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 17px; border-radius: 6px 10px 10px 6px; font: 600 13px/1.2 var(--yg-font); white-space: nowrap; background: var(--yg-forest); color: #FFFFFF; border: 0; box-shadow: 0 2px 8px rgba(30, 41, 34, .28); text-decoration: none; cursor: pointer; }
 .yg-tag::before { content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--yg-land); }
-.yg-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid var(--yg-forest); }
+.yg-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid var(--d-groen, var(--yg-forest)); }
 .yg-tag:hover { color: #FFFFFF; }
-.yg-tag--route { background: var(--yg-terra); color: var(--yg-ink); }
+.yg-tag--route { background: var(--yg-terra); color: var(--d-inkt, var(--yg-ink)); }
 .yg-tag--route::after { border-top-color: var(--yg-terra); }
 .yg-tag--route::before { background: var(--yg-ink); }
-.yg-tag--oprit { background: var(--yg-amber); color: var(--yg-ink); }
+.yg-tag--oprit { background: var(--yg-amber); color: var(--d-inkt, var(--yg-ink)); }
 .yg-tag--oprit::after { border-top-color: var(--yg-amber); }
 .yg-tag--oprit::before { background: var(--yg-ink); }
 .yg-tag--route:hover, .yg-tag--oprit:hover { color: var(--yg-ink); }
@@ -224,10 +224,10 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-tag--kerst { background: var(--yg-kerst); }
 .yg-tag--kerst::after { border-top-color: var(--yg-kerst); }
 .yg-tag--kerst::before { background: #F6D6D8; }
-.yg-chip.yg-chip--kerst[aria-pressed="true"] { border-color: var(--yg-kerst); background: #FBEAEB; }
+.yg-chip.yg-chip--kerst[aria-pressed="true"] { border-color: var(--yg-kerst); background: var(--d-rood, #FBEAEB); }
 .yg-tag--beurs::after { border-top-color: var(--yg-plum); }
 .yg-tag--beurs::before { background: #E6D5EE; }
-.yg-tag.is-selected { background: var(--yg-ink); color: #FFFFFF; z-index: 3; box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px var(--yg-ink); }
+.yg-tag.is-selected { background: var(--yg-ink); color: var(--d-opinkt, #FFFFFF); z-index: 3; box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px var(--yg-ink); }
 .yg-tag.is-selected::after { border-top-color: var(--yg-ink); }
 .yg-tag.is-selected::before { background: #FFFFFF; }
 .yg-tag svg { position: static; width: 12px; height: 12px; flex: none; }
@@ -237,8 +237,8 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 
 /* Groep (ver uitgezoomd): bolletje met aantal, kleur van de soort die het meest voorkomt. */
 .yg-groep { position: absolute; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #FFFFFF; color: #FFFFFF; font: 700 13px/1 var(--yg-font); font-variant-numeric: tabular-nums; cursor: pointer; background: var(--yg-forest); box-shadow: 0 0 0 5px rgba(58, 107, 74, .25), 0 2px 6px rgba(30, 41, 34, .28); }
-.yg-groep--route { background: var(--yg-terra); color: var(--yg-ink); box-shadow: 0 0 0 5px rgba(224, 123, 57, .25), 0 2px 6px rgba(30, 41, 34, .28); }
-.yg-groep--oprit { background: var(--yg-amber); color: var(--yg-ink); box-shadow: 0 0 0 5px rgba(242, 168, 48, .3), 0 2px 6px rgba(30, 41, 34, .28); }
+.yg-groep--route { background: var(--yg-terra); color: var(--d-inkt, var(--yg-ink)); box-shadow: 0 0 0 5px rgba(224, 123, 57, .25), 0 2px 6px rgba(30, 41, 34, .28); }
+.yg-groep--oprit { background: var(--yg-amber); color: var(--d-inkt, var(--yg-ink)); box-shadow: 0 0 0 5px rgba(242, 168, 48, .3), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--beurs { background: var(--yg-plum); box-shadow: 0 0 0 5px rgba(122, 78, 140, .25), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--kerst { background: var(--yg-kerst); box-shadow: 0 0 0 5px rgba(180, 38, 47, .22), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--winkel { background: var(--yg-wood); border-radius: 7px; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 5px rgba(138, 90, 43, .25), 0 2px 6px rgba(30, 41, 34, .28); }
@@ -261,17 +261,17 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 
 /* Genummerde stop in Mijn rondje (de volgorde is echt een volgorde). */
 .yg-stop { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--yg-forest); color: #FFFFFF; font-weight: 700; font-size: 14px; border: 3px solid #FFFFFF; box-shadow: 0 3px 10px rgba(30, 41, 34, .3); }
-.yg-stop--oprit { background: var(--yg-amber); color: var(--yg-ink); }
-.yg-stop--route { background: var(--yg-terra); color: var(--yg-ink); }
+.yg-stop--oprit { background: var(--yg-amber); color: var(--d-inkt, var(--yg-ink)); }
+.yg-stop--route { background: var(--yg-terra); color: var(--d-inkt, var(--yg-ink)); }
 .yg-stop--winkel { background: var(--yg-wood); border-radius: 9px; }
 
 /* ── Labels ──────────────────────────────────────────────────────────── */
 .yg-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
-.yg-badge--open { background: #E4EFE3; color: var(--yg-forest-dark); }
-.yg-badge--soon { background: var(--yg-wood-tint); color: #5C4420; }
+.yg-badge--open { background: var(--d-groenvlak, #E4EFE3); color: var(--d-groen2, var(--yg-forest-dark)); }
+.yg-badge--soon { background: var(--yg-wood-tint); color: var(--d-houttekst, #5C4420); }
 .yg-badge--shop { background: var(--yg-wood); color: #FFFFFF; }
-.yg-badge--oliebol { background: #F6E3C4; color: #6B3F12; }
-.yg-trust { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--yg-forest-dark); }
+.yg-badge--oliebol { background: var(--d-hout, #F6E3C4); color: var(--d-houttekst, #6B3F12); }
+.yg-trust { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-trust svg { width: 13px; height: 13px; }
 .yg-live { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--yg-live); box-shadow: 0 0 0 4px rgba(70, 160, 60, .22); }
 
@@ -307,7 +307,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-hero__map .yg-kaart { position: absolute !important; inset: 0; }
 .yg-hero__open { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 500; box-shadow: 0 6px 18px rgba(30, 41, 34, .3); border-radius: 999px; }
 .yg-card { padding: 20px 16px 16px; display: grid; gap: 12px; }
-.yg-card__live { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; color: var(--yg-forest-dark); }
+.yg-card__live { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-card .yg-h1 { font-size: clamp(30px, 4.2vw, 46px); }
 .yg-field { display: grid; gap: 4px; }
 .yg-field label, .yg-field .yg-label { font-size: 14px; font-weight: 600; }
@@ -317,12 +317,12 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-input:focus-within { box-shadow: 0 0 0 3px rgba(47, 111, 219, .35); }
 .yg-seg { display: flex; gap: 6px; }
 .yg-seg button { flex: 1; border: 1px solid var(--yg-line-strong); background: var(--yg-paper); border-radius: 10px; padding: 9px 4px; font-size: 14px; cursor: pointer; }
-.yg-seg button[aria-pressed="true"] { border: 1.5px solid var(--yg-forest); background: var(--yg-land); font-weight: 600; }
-.yg-error { margin: 0; font-size: 14px; color: #9B2C1F; }
+.yg-seg button[aria-pressed="true"] { border: 1.5px solid var(--d-groen, var(--yg-forest)); background: var(--yg-land); font-weight: 600; }
+.yg-error { margin: 0; font-size: 14px; color: var(--d-roodtekst, #9B2C1F); }
 .yg-plek { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 14px; }
 .yg-plek label { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; min-height: 32px; }
 .yg-plek input { width: 18px; height: 18px; margin: 0; accent-color: var(--yg-forest); }
-.yg-plek button { border: 0; background: none; padding: 6px 0; font: inherit; font-weight: 600; color: var(--yg-forest); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.yg-plek button { border: 0; background: none; padding: 6px 0; font: inherit; font-weight: 600; color: var(--d-groen, var(--yg-forest)); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (min-width: 960px) {
   .yg-hero { height: 620px; }
   .yg-hero__map { position: absolute; inset: 0; margin: 0; border-radius: 0; height: auto; }
@@ -333,8 +333,8 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 }
 
 /* Pijltjes onder de kaart: laten zien dat er meer komt, klik schuift naar "Zo werkt". */
-.yg-verder { position: relative; z-index: 700; display: grid; place-items: center; width: 48px; height: 48px; margin: 16px auto -16px; border-radius: 999px; background: var(--yg-paper); color: var(--yg-forest); border: 1px solid var(--yg-line-strong); box-shadow: 0 6px 18px rgba(30, 41, 34, .18); animation: yg-verder 2.2s ease-in-out infinite; }
-.yg-verder:hover { color: var(--yg-forest-dark); border-color: var(--yg-forest); }
+.yg-verder { position: relative; z-index: 700; display: grid; place-items: center; width: 48px; height: 48px; margin: 16px auto -16px; border-radius: 999px; background: var(--yg-paper); color: var(--d-groen, var(--yg-forest)); border: 1px solid var(--yg-line-strong); box-shadow: 0 6px 18px rgba(30, 41, 34, .18); animation: yg-verder 2.2s ease-in-out infinite; }
+.yg-verder:hover { color: var(--d-groen2, var(--yg-forest-dark)); border-color: var(--d-groen, var(--yg-forest)); }
 .yg-verder:focus-visible { outline: 3px solid rgba(47, 111, 219, .5); outline-offset: 2px; }
 .yg-verder svg { width: 24px; height: 24px; }
 @keyframes yg-verder { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
@@ -343,14 +343,14 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 
 /* Nieuw binnen (13 dec 2026): zin in de zoekkaart en label op de kaartjes. */
 .yg-card__live { flex-wrap: wrap; }
-.yg-card__nieuw { padding: 2px 10px; border-radius: 999px; background: #FFF1CC; color: var(--yg-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
-.yg-card__nieuw:hover { background: var(--yg-amber); color: var(--yg-ink); }
+.yg-card__nieuw { padding: 2px 10px; border-radius: 999px; background: var(--d-geel, #FFF1CC); color: var(--yg-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.yg-card__nieuw:hover { background: var(--yg-amber); color: var(--d-inkt, var(--yg-ink)); }
 .yg-card__nieuw::after { content: " \2193"; }
-.yg-nieuw { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: var(--yg-paper); color: var(--yg-forest-dark); font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(30, 41, 34, .25); }
+.yg-nieuw { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: var(--yg-paper); color: var(--d-groen2, var(--yg-forest-dark)); font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(30, 41, 34, .25); }
 /* Overdekt of buiten (13 dec 2026): klein label achter de plaats, en naast de soort op de verkooppagina. */
-.yg-lt { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; background: var(--yg-land); color: var(--yg-forest-dark); }
-.yg-lt--binnen, .yg-lt--beide { background: #E4ECF7; color: #1F3F6E; }
-.yg-badge--lt { background: #E4ECF7; color: #1F3F6E; }
+.yg-lt { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; background: var(--yg-land); color: var(--d-groen2, var(--yg-forest-dark)); }
+.yg-lt--binnen, .yg-lt--beide { background: var(--d-blauw, #E4ECF7); color: var(--d-blauwtekst, #1F3F6E); }
+.yg-badge--lt { background: var(--d-blauw, #E4ECF7); color: var(--d-blauwtekst, #1F3F6E); }
 /* Op de telefoon is het beeld klein (lijstje): daar zegt de kop al dat het nieuw is. */
 @media (max-width: 759px) { .yg-nieuw { display: none; } }
 @media (min-width: 960px) { #nieuw-lijst { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -369,7 +369,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 960px) { .yg-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
 .yg-tile { background: var(--yg-tint); border-radius: var(--yg-radius-m); padding: 18px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--yg-ink); }
-.yg-tile:hover { color: var(--yg-ink); background: #EAF0E6; }
+.yg-tile:hover { color: var(--yg-ink); background: var(--d-land2, #EAF0E6); }
 .yg-tile strong { font-size: 18px; }
 .yg-tile span:last-child { font-size: 15px; color: var(--yg-muted); }
 .yg-tile .yg-big { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
@@ -390,7 +390,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-layers { position: absolute; z-index: 600; left: -6px; right: -6px; top: -6px; display: flex; gap: 6px; padding: 18px; overflow-x: auto; scrollbar-width: none; }
 .yg-layers::-webkit-scrollbar { display: none; }
 .yg-layers .yg-chip { flex: none; min-height: 36px; padding: 6px 11px; box-shadow: 0 2px 8px rgba(30, 41, 34, .16); border-color: var(--yg-paper); }
-.yg-layers .yg-chip[aria-pressed="false"] { background: rgba(255, 255, 255, .92); color: var(--yg-muted); }
+.yg-layers .yg-chip[aria-pressed="false"] { background: rgba(var(--d-glas, 255, 255, 255), .92); color: var(--yg-muted); }
 .yg-layers .yg-chip[aria-pressed="false"] .yg-mark { opacity: .35; }
 /* Op de telefoon staat de kaart boven de zoekkaart: de pins zie je meteen,
    met de locatieknop er direct onder. */
@@ -444,17 +444,29 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-item__img .yg-badge { position: absolute; left: 8px; top: 8px; display: none; }
 .yg-item__n { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 6px; background: rgba(30, 41, 34, .82); color: #FFFFFF; font-size: 12px; font-weight: 600; }
 .yg-item__txt { min-width: 0; display: grid; gap: 2px; }
-/* Sfeerbeeld: geen foto van deze verkoop zelf, dat zeggen we erbij. */
-.yg-sfeer { position: absolute; left: 6px; bottom: 6px; padding: 1px 6px; border-radius: 5px; background: rgba(30, 41, 34, .7); color: #FFFFFF; font-size: 11px; font-weight: 500; }
-.yg-gal__big .yg-sfeer { left: 12px; bottom: 12px; font-size: 13px; padding: 2px 8px; }
-.yg-item__day { font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); }
+/* Sfeerbeeld: geen foto van deze verkoop zelf. Klein (i) op het beeld, tik voor uitleg
+   (site.js, sfeerInfo). .yg-infohoek ligt precies over het beeld van een kaartje. */
+.yg-grid > li, .yg-strip > li { position: relative; }
+.yg-infohoek { position: absolute; left: 0; top: 10px; width: 96px; aspect-ratio: 4 / 3; pointer-events: none; }
+.yg-info { position: absolute; left: 0; bottom: 0; width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.yg-info::before { content: "i"; position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(30, 41, 34, .72); color: #FFFFFF; font: 700 13px/1 var(--yg-font); }
+.yg-info:hover::before, .yg-info[aria-expanded="true"]::before { background: #1E2922; }
+.yg-info:focus-visible { outline: 0; }
+.yg-info:focus-visible::before { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
+.yg-gal__big .yg-info, .pl-beeld .yg-info { width: 48px; height: 48px; }
+.yg-gal__big .yg-info::before, .pl-beeld .yg-info::before { left: 12px; bottom: 12px; width: 26px; height: 26px; font-size: 16px; }
+.yg-infowolk { position: fixed; z-index: 1090; width: max-content; max-width: min(300px, calc(100vw - 20px)); padding: 12px 14px; border-radius: 12px; background: var(--yg-paper); color: var(--yg-ink); border: 1px solid var(--yg-line-strong); box-shadow: 0 10px 30px rgba(30, 41, 34, .25); font-size: 14px; line-height: 1.4; }
+.yg-infowolk:focus { outline: 0; }
+.yg-infowolk p { margin: 2px 0 6px; color: var(--yg-muted); }
+.yg-infowolk a { display: inline-block; padding: 4px 0; font-weight: 600; }
+.yg-item__day { font-size: 13px; font-weight: 600; color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-item__day--oprit { color: var(--yg-amber-text); }
 .yg-item__day--route { color: var(--yg-terra-text); }
 .yg-item__day--beurs { color: var(--yg-plum-text); }
 .yg-item strong { font-size: 16px; font-weight: 600; line-height: 1.3; }
 .yg-item .yg-meta { line-height: 1.35; }
-.yg-badge--oprit { background: var(--yg-amber); color: var(--yg-ink); }
-.yg-badge--route { background: var(--yg-terra); color: var(--yg-ink); }
+.yg-badge--oprit { background: var(--yg-amber); color: var(--d-inkt, var(--yg-ink)); }
+.yg-badge--route { background: var(--yg-terra); color: var(--d-inkt, var(--yg-ink)); }
 .yg-badge--markt { background: var(--yg-forest); color: #FFFFFF; }
 .yg-badge--beurs { background: var(--yg-plum); color: #FFFFFF; }
 @media (min-width: 760px) {
@@ -463,6 +475,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
   .yg-grid .yg-item:hover, .yg-strip .yg-item:hover { background: none; }
   .yg-grid .yg-item:hover strong, .yg-strip .yg-item:hover strong { text-decoration: underline; }
   .yg-item__img { border-radius: var(--yg-radius-m); }
+  .yg-grid .yg-infohoek, .yg-strip .yg-infohoek { top: 0; width: 100%; }
   .yg-item__img .yg-badge { display: inline-flex; }
 }
 @media (min-width: 1100px) { .yg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -472,12 +485,13 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-strip > li { flex: 0 0 72%; scroll-snap-align: start; }
 .yg-strip .yg-item { grid-template-columns: none; margin: 0; padding: 0; gap: 8px; }
 .yg-strip .yg-item__img { aspect-ratio: 1 / 1; }
+.yg-strip .yg-infohoek { top: 0; width: 100%; aspect-ratio: 1 / 1; }
 .yg-strip .yg-item__img .yg-badge { display: inline-flex; }
 @media (min-width: 760px) {
   .yg-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; overflow: visible; }
-  .yg-strip .yg-item__img { aspect-ratio: 4 / 3; }
+  .yg-strip .yg-item__img, .yg-strip .yg-infohoek { aspect-ratio: 4 / 3; }
 }
-.yg-post { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 14px 16px; border: 1px dashed var(--yg-amber); border-radius: var(--yg-radius-m); background: #FFF8E8; }
+.yg-post { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 14px 16px; border: 1px dashed var(--yg-amber); border-radius: var(--yg-radius-m); background: var(--d-geel, #FFF8E8); }
 .yg-post p { margin: 0; flex: 1 1 320px; color: var(--yg-ink); }
 
 /* Organisatoren, met Cedrik die zwaait. */
@@ -497,7 +511,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-plekmeld__beelden img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
 .yg-plekmeld__txt { display: grid; gap: 10px; justify-items: start; }
 .yg-plekmeld__txt .yg-h2 { margin: 0; }
-.yg-plekmeld__txt p { margin: 0; color: var(--yg-ink-soft, #55625A); }
+.yg-plekmeld__txt p { margin: 0; color: var(--d-zacht, #55625A); }
 @media (min-width: 760px) { .yg-plekmeld { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); padding: 24px; gap: 28px; } }
 
 /* ── Verkooppagina ───────────────────────────────────────────────────── */
@@ -519,7 +533,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-gal__big { position: relative; aspect-ratio: 4 / 3; border-radius: var(--yg-radius-l); overflow: hidden; background: var(--yg-tint); }
 .yg-gal__big img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .yg-gal--tekening .yg-gal__big img { object-fit: cover; }
-.yg-gal__nav { position: absolute; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 10px rgba(30, 41, 34, .2); display: grid; place-items: center; cursor: pointer; color: var(--yg-ink); }
+.yg-gal__nav { position: absolute; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(var(--d-glas, 255, 255, 255), .94); box-shadow: 0 2px 10px rgba(30, 41, 34, .2); display: grid; place-items: center; cursor: pointer; color: var(--yg-ink); }
 .yg-gal__nav svg { width: 20px; height: 20px; }
 .yg-gal__nav--prev { left: 12px; }
 .yg-gal__nav--next { right: 12px; }
@@ -540,7 +554,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-det__h1 { margin: 0; font-size: clamp(26px, 3vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 .yg-det__when { display: flex; gap: 14px; align-items: center; }
 .yg-det__when p, .yg-det__where p { margin: 0; }
-.yg-det__date { flex: none; display: grid; justify-items: center; width: 58px; padding: 6px 0 8px; border-radius: 12px; background: var(--yg-land); font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); line-height: 1.1; }
+.yg-det__date { flex: none; display: grid; justify-items: center; width: 58px; padding: 6px 0 8px; border-radius: 12px; background: var(--yg-land); font-size: 13px; font-weight: 600; color: var(--d-groen2, var(--yg-forest-dark)); line-height: 1.1; }
 .yg-det__date strong { font-size: 26px; color: var(--yg-ink); }
 .yg-det .yg-label { display: block; font-size: 13px; font-weight: 600; color: var(--yg-muted); }
 .yg-det__where { display: grid; gap: 2px; }
@@ -559,7 +573,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-routebalk__open { padding: 12px 6px 12px 18px; border-radius: 999px 0 0 999px; }
 .yg-routebalk__hulp { justify-content: center; width: 48px; padding: 0 6px 0 0; border-radius: 0 999px 999px 0; }
 .yg-routebalk__hulp i { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; font: 700 14px/1 var(--yg-font); }
-.yg-routebalk__hulp[aria-expanded="true"] i { border-color: var(--yg-amber); background: var(--yg-amber); color: var(--yg-ink); }
+.yg-routebalk__hulp[aria-expanded="true"] i { border-color: var(--yg-amber); background: var(--yg-amber); color: var(--d-inkt, var(--yg-ink)); }
 .yg-routebalk svg { width: 20px; height: 20px; }
 .yg-route-open .yg-routebalk { display: none; }
 /* Ruimte onderaan zodat de routeknop niets van de pagina afdekt. */
@@ -580,14 +594,14 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-routelijst__btns { display: flex; gap: 2px; }
 .yg-routelijst__btns button { padding: 0; width: 36px; height: 36px; border: 1px solid var(--yg-line-strong); border-radius: 8px; background: var(--yg-paper); font-size: 16px; cursor: pointer; }
 .yg-routelijst__btns button:disabled { opacity: .35; cursor: default; }
-.yg-routepaneel__let { margin: 0; padding: 10px 12px; border-radius: 10px; background: #FFF8E8; border: 1px dashed var(--yg-amber); font-size: 14px; }
+.yg-routepaneel__let { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--d-geel, #FFF8E8); border: 1px dashed var(--yg-amber); font-size: 14px; }
 .yg-routepaneel__apps { display: flex; flex-wrap: wrap; gap: 8px; }
 .yg-routepaneel__apps .yg-btn { flex: 1 0 auto; min-width: 52px; }
 .yg-routepaneel__apps .yg-stop { width: 26px; height: 26px; font-size: 12px; border-width: 2px; box-shadow: none; }
 .yg-routepaneel__waze { display: grid; gap: 6px; }
 .yg-routepaneel__waze .yg-label { font-size: 14px; font-weight: 600; }
 .yg-routepaneel .yg-btn--ghost { align-self: flex-start; }
-.yg-routeknop[aria-pressed="true"] { background: var(--yg-land); border-color: var(--yg-forest); color: var(--yg-forest-dark); }
+.yg-routeknop[aria-pressed="true"] { background: var(--yg-land); border-color: var(--d-groen, var(--yg-forest)); color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-stop--markt { background: var(--yg-forest); }
 .yg-stop--beurs { background: var(--yg-plum); }
 .yg-stop--start { background: var(--yg-paper); color: var(--yg-ink); border-color: var(--yg-ink); }
@@ -624,15 +638,15 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-routelijst li.is-geweest .yg-routelijst__txt strong { text-decoration: line-through; }
 .yg-routelijst__greep { display: grid; place-items: center; height: 44px; color: var(--yg-muted); font-size: 14px; letter-spacing: -3px; cursor: grab; touch-action: none; user-select: none; }
 .yg-routelijst__greep:active { cursor: grabbing; }
-.yg-routelijst__let { margin-top: 2px; font-size: 13px; font-weight: 600; color: #9B2C1F; }
-.yg-routelijst__btns button[aria-pressed="true"] { background: var(--yg-land); border-color: var(--yg-forest); color: var(--yg-forest-dark); }
+.yg-routelijst__let { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--d-roodtekst, #9B2C1F); }
+.yg-routelijst__btns button[aria-pressed="true"] { background: var(--yg-land); border-color: var(--d-groen, var(--yg-forest)); color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-rt-som { margin: -6px 0 0; font-size: 13px; }
 .yg-rt-delen { display: grid; gap: 6px; }
 .yg-rt-delen .yg-label { font-size: 14px; font-weight: 600; }
 .yg-rt-link { width: 100%; padding: 10px; border: 1px solid var(--yg-line-strong); border-radius: 10px; font-size: 14px; }
 .yg-mijnroutes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .yg-mijnroutes li { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--yg-line); border-radius: 12px; }
-.yg-mijnroutes li[aria-current="true"] { border-color: var(--yg-forest); background: var(--yg-tint); }
+.yg-mijnroutes li[aria-current="true"] { border-color: var(--d-groen, var(--yg-forest)); background: var(--yg-tint); }
 .yg-mijnroutes__open { display: grid; gap: 2px; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: var(--yg-ink); cursor: pointer; }
 .yg-mijnroutes__open strong { font-size: 16px; }
 .yg-mijnroutes__btns { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -641,7 +655,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-mijnroutes__naam { display: flex; gap: 6px; }
 .yg-mijnroutes__naam input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--yg-line-strong); border-radius: 10px; font: inherit; font-size: 16px; }
 .yg-rt-pin { background: none; border: 0; }
-.yg-rt-tijd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 3px; font-size: 13px; color: var(--yg-forest-dark); font-weight: 600; }
+.yg-rt-tijd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 3px; font-size: 13px; color: var(--d-groen2, var(--yg-forest-dark)); font-weight: 600; }
 .yg-rt-tijd select { min-height: 32px; padding: 2px 6px; border: 1px solid var(--yg-line-strong); border-radius: 8px; background: var(--yg-paper); color: var(--yg-ink); font: inherit; font-size: 13px; font-weight: 500; }
 .yg-rt-som--echt { display: grid; gap: 2px; margin: -6px 0 0; font-size: 15px; }
 .yg-rt-som--echt .yg-meta { font-size: 13px; font-weight: 400; }
@@ -649,7 +663,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-rt-terug { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--yg-tint); font-size: 14px; }
 .yg-rt-terug .yg-btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
 /* Gast bij stop 4: eerst inloggen (route.js, GRATIS). */
-.yg-rt-grens { display: grid; gap: 10px; margin: 0; padding: 14px; border-radius: 12px; background: var(--yg-wood-tint); border: 1px solid #E2CFAE; }
+.yg-rt-grens { display: grid; gap: 10px; margin: 0; padding: 14px; border-radius: 12px; background: var(--yg-wood-tint); border: 1px solid var(--d-lijn2, #E2CFAE); }
 .yg-rt-grens p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--yg-ink); }
 .yg-rt-grens__btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .yg-rt-grens__btns .yg-btn { min-height: 40px; }
@@ -663,9 +677,9 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-grens__btns { display: grid; gap: 8px; }
 .yg-grens__btns .yg-btn { justify-content: center; min-height: 48px; }
 /* Live gemeld door de verkoper (kaart.js). Tekst zegt het; het stipje helpt. */
-.yg-gemeld { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--yg-forest-dark); }
+.yg-gemeld { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-gemeld::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--yg-live); }
-.yg-gemeld--bijna_leeg { color: #8A4A12; }
+.yg-gemeld--bijna_leeg { color: var(--d-houttekst, #8A4A12); }
 .yg-gemeld--bijna_leeg::before { background: var(--yg-terra); }
 .yg-gemeld--gesloten { color: var(--yg-muted); }
 .yg-gemeld--gesloten::before { background: var(--yg-muted); }
@@ -710,7 +724,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 
 /* Op de startpagina is de winkellaag een bijzaak: kleiner en rustiger. */
 .yg-chip--klein { min-height: 32px; padding: 4px 10px; font-size: 13px; }
-.yg-layers .yg-chip--klein[aria-pressed="false"] { background: rgba(255, 255, 255, .85); }
+.yg-layers .yg-chip--klein[aria-pressed="false"] { background: rgba(var(--d-glas, 255, 255, 255), .85); }
 .yg-hero .yg-vast--winkel, .yg-hero .yg-oliebol { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
 .yg-hero .yg-groep--winkel { opacity: .8; }
 .yg-hero .yg-groep--oliebol { --gloei: 184, 116, 44; }
@@ -775,7 +789,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-mapctl svg { width: 18px; height: 18px; max-width: none; flex: none; }
 .yg-greep__terug svg { width: 20px; height: 20px; max-width: none; flex: none; } /* Safari: max-width:100% in een grid-knop werd 0 breed */
 .yg-mapctl button { padding: 0; width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--yg-paper); box-shadow: 0 3px 10px rgba(30, 41, 34, .16); font-size: 22px; display: grid; place-items: center; cursor: pointer; color: var(--yg-ink); }
-.yg-legend { position: absolute; z-index: 600; left: 12px; bottom: 24px; max-width: calc(100% - 24px); background: rgba(255, 255, 255, .95); border-radius: 12px; padding: 8px 12px; display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; box-shadow: 0 2px 10px rgba(30, 41, 34, .15); }
+.yg-legend { position: absolute; z-index: 600; left: 12px; bottom: 24px; max-width: calc(100% - 24px); background: rgba(var(--d-glas, 255, 255, 255), .95); border-radius: 12px; padding: 8px 12px; display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; box-shadow: 0 2px 10px rgba(30, 41, 34, .15); }
 .yg-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .yg-popup .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 10px 30px rgba(30, 41, 34, .25); }
 .yg-popup .leaflet-popup-content { margin: 14px 16px; font-family: var(--yg-font); font-size: 14px; line-height: 1.4; min-width: 220px; }
@@ -804,7 +818,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-deelmenu { position: fixed; z-index: 3100; min-width: 200px; display: grid; padding: 6px; background: var(--yg-paper); border: 1px solid var(--yg-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(30, 41, 34, .2); }
 .yg-deelmenu a, .yg-deelmenu button { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 15px; color: var(--yg-ink); text-decoration: none; cursor: pointer; }
 .yg-deelmenu a:hover, .yg-deelmenu button:hover, .yg-deelmenu a:focus-visible, .yg-deelmenu button:focus-visible { background: var(--yg-land); }
-.yg-toast { position: fixed; z-index: 3200; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 12px); padding: 10px 16px; border-radius: 999px; background: var(--yg-ink); color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility .2s; pointer-events: none; }
+.yg-toast { position: fixed; z-index: 3200; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 12px); padding: 10px 16px; border-radius: 999px; background: var(--yg-ink); color: var(--d-opinkt, #FFFFFF); font-size: 14px; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility .2s; pointer-events: none; }
 .yg-toast.is-open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .yg-toast { transition: none; } }
 
@@ -858,7 +872,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-faq details { border-bottom: 1px solid var(--yg-line); }
 .yg-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 12px 0; font-weight: 600; font-size: 16px; cursor: pointer; list-style: none; }
 .yg-faq summary::-webkit-details-marker { display: none; }
-.yg-faq summary::after { content: '+'; flex: none; font-size: 22px; font-weight: 400; color: var(--yg-forest); }
+.yg-faq summary::after { content: '+'; flex: none; font-size: 22px; font-weight: 400; color: var(--d-groen, var(--yg-forest)); }
 .yg-faq details[open] summary::after { content: '\2212'; }
 .yg-faq p { margin: 0 0 16px; color: var(--yg-muted); }
 .yg-orgp-hero + .yg-section { padding-top: 32px; }
@@ -875,16 +889,16 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 }
 .yg-sv { display: block; padding: 12px; border: 1px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); color: var(--yg-ink); text-decoration: none; }
 .yg-sv:hover { border-color: var(--yg-line-strong); }
-.yg-sv:focus-visible { outline: 3px solid var(--yg-forest); outline-offset: 2px; }
+.yg-sv:focus-visible { outline: 3px solid var(--d-groen, var(--yg-forest)); outline-offset: 2px; }
 .yg-sv__lbl { display: block; margin-bottom: 8px; font-size: 11px; color: var(--yg-muted); }
 .yg-sv__rij { display: flex; gap: 10px; align-items: center; }
 .yg-sv__logo { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; object-fit: contain; background: var(--yg-land); font-weight: 800; font-size: 17px; color: #FFFFFF; }
 .yg-sv__naam { display: block; font-weight: 700; font-size: 14px; line-height: 1.25; }
-.yg-sv__url { display: block; font-size: 12px; color: var(--yg-forest); text-decoration: underline; overflow-wrap: anywhere; }
+.yg-sv__url { display: block; font-size: 12px; color: var(--d-groen, var(--yg-forest)); text-decoration: underline; overflow-wrap: anywhere; }
 .yg-sv__tekst { display: block; margin-top: 8px; font-size: 12.5px; line-height: 1.4; color: var(--yg-muted); }
 .yg-sv--leeg { border: 1.5px dashed var(--yg-line-strong); background: transparent; text-align: center; }
-.yg-sv--leeg .yg-sv__naam { color: var(--yg-forest); }
-.yg-sv__knop { display: inline-block; margin-top: 10px; padding: 6px 14px; border: 1.5px solid var(--yg-forest); border-radius: 999px; color: var(--yg-forest); font-weight: 600; font-size: 12px; }
+.yg-sv--leeg .yg-sv__naam { color: var(--d-groen, var(--yg-forest)); }
+.yg-sv__knop { display: inline-block; margin-top: 10px; padding: 6px 14px; border: 1.5px solid var(--d-groen, var(--yg-forest)); border-radius: 999px; color: var(--d-groen, var(--yg-forest)); font-weight: 600; font-size: 12px; }
 .yg-sponsor-item__img { display: grid; place-items: center; }
 .yg-sponsor-item__img .yg-sv__logo { width: 52px; height: 52px; font-size: 20px; }
 .yg-sponsor-item__lbl { color: var(--yg-muted); font-weight: 500; }
@@ -896,7 +910,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 
 /* ── Account en standhouders (account.html, mijn-kraam.html, standhouder.html, verkooppagina) ── */
 .yg-acc { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--yg-line-strong); border-radius: var(--yg-radius-s); background: var(--yg-paper); color: var(--yg-ink); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; flex: none; }
-.yg-acc:hover { border-color: var(--yg-forest); }
+.yg-acc:hover { border-color: var(--d-groen, var(--yg-forest)); }
 .yg-acc svg { width: 20px; height: 20px; flex: none; }
 @media (max-width: 959px) { .yg-acc { width: 44px; padding: 0; justify-content: center; } .yg-acc span { display: none; } }
 /* Smalle telefoon: de kop is al vol; Inloggen staat dan in het menu. */
@@ -911,7 +925,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-card { background: var(--yg-paper); border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); padding: 18px; margin: 0 0 18px; }
 .ygf-veld { display: block; margin: 0 0 14px; }
 .ygf-veld > span, .ygf-label, .ygf-groep legend { display: block; font-size: 14px; font-weight: 600; margin: 0 0 5px; padding: 0; }
-.ygf-veld input:not([type=checkbox]):not([type=file]), .ygf-veld textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; background: var(--yg-paper); color: inherit; }
+.ygf-veld input:not([type=checkbox]):not([type=file]), .ygf-veld textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 10px; font: inherit; font-size: 16px; background: var(--yg-paper); color: inherit; }
 .ygf-veld textarea { resize: vertical; }
 .ygf-rij { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 @media (max-width: 520px) { .ygf-rij { grid-template-columns: 1fr; } }
@@ -919,10 +933,10 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ygf-chip { position: relative; }
 .ygf-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.ygf-chip > span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1.5px solid #D5DCD2; border-radius: 999px; font-size: 15px; background: var(--yg-paper); }
+.ygf-chip > span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 999px; font-size: 15px; background: var(--yg-paper); }
 .ygf-chips--klein .ygf-chip > span { min-height: 34px; padding: 4px 11px; font-size: 14px; }
-.ygf-chip input:checked + span { border-color: var(--yg-forest); background: var(--yg-land); font-weight: 600; }
-.ygf-chip input:checked + span::before { content: "✓"; margin-right: 6px; color: var(--yg-forest); }
+.ygf-chip input:checked + span { border-color: var(--d-groen, var(--yg-forest)); background: var(--yg-land); font-weight: 600; }
+.ygf-chip input:checked + span::before { content: "✓"; margin-right: 6px; color: var(--d-groen, var(--yg-forest)); }
 .ygf-chip input:focus-visible + span { outline: 3px solid var(--yg-focus); outline-offset: 1px; }
 .ygf-vink { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 16px; font-size: 15px; }
 .ygf-vink input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--yg-forest); }
@@ -930,22 +944,22 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-klein { font-size: 13px; color: var(--yg-muted); }
 .yg-btn.ygf-klein { font-size: 14px; color: inherit; min-height: 40px; padding: 8px 14px; }
 .yg-btn--primary.ygf-klein { color: #FFFFFF; }
-.ygf-link { background: none; border: 0; padding: 8px 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--yg-forest); text-decoration: underline; cursor: pointer; }
+.ygf-link { background: none; border: 0; padding: 8px 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--d-groen, var(--yg-forest)); text-decoration: underline; cursor: pointer; }
 .ygf-melding { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin: 0 0 16px; }
 .ygf-melding a { color: inherit; }
-.ygf-melding--ok { background: #EAF5EE; color: #1F4A2D; }
-.ygf-melding--fout { background: #FBEEEE; color: #7A2222; }
-.ygf-melding--info { background: #FFF6E3; color: #5A4210; }
+.ygf-melding--ok { background: var(--d-groenvlak, #EAF5EE); color: var(--d-groentekst, #1F4A2D); }
+.ygf-melding--fout { background: var(--d-rood, #FBEEEE); color: var(--d-roodtekst, #7A2222); }
+.ygf-melding--info { background: var(--d-geel, #FFF6E3); color: var(--d-geeltekst, #5A4210); }
 .ygf-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1.5px solid var(--yg-line); }
 .ygf-tabs button { background: none; border: 0; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--yg-muted); border-bottom: 3px solid transparent; margin-bottom: -1.5px; cursor: pointer; }
-.ygf-tabs button[aria-selected="true"] { color: var(--yg-ink); border-bottom-color: var(--yg-forest); }
+.ygf-tabs button[aria-selected="true"] { color: var(--yg-ink); border-bottom-color: var(--d-groen, var(--yg-forest)); }
 .ygf-tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0 0 22px; }
 .ygf-tegel { display: block; padding: 16px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); color: inherit; text-decoration: none; }
-.ygf-tegel:hover { border-color: var(--yg-forest); }
+.ygf-tegel:hover { border-color: var(--d-groen, var(--yg-forest)); }
 .ygf-tegel strong { display: block; font-size: 17px; margin: 0 0 4px; }
 .ygf-tegel small { color: var(--yg-muted); font-size: 14px; }
 .acc-nu { margin: 0 0 22px; }
-.acc-nu .acc-plekken__lijst li { background: #FDF1E7; border-color: #F0D3BA; }
+.acc-nu .acc-plekken__lijst li { background: var(--d-oranje, #FDF1E7); border-color: var(--d-lijn2, #F0D3BA); }
 .acc-rollen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 0 0 22px; }
 .acc-rollen > .ygf-card { display: flex; flex-direction: column; margin: 0; }
 .acc-rollen .ygf-h3 { margin-top: 0; }
@@ -962,16 +976,16 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .acc-links { margin-bottom: 0; }
 .acc-links li:last-child { padding-bottom: 0; }
 .ygf-card > .ygf-h3:first-child { margin-top: 0; }
-.acc-links a { font-weight: 600; color: var(--yg-forest); }
+.acc-links a { font-weight: 600; color: var(--d-groen, var(--yg-forest)); }
 .acc-plekken { margin: 0 0 22px; }
 .acc-plekken__lijst { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .acc-plekken__lijst li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--yg-line); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
 .acc-plekken__lijst li > span:first-child { flex: 1 1 auto; min-width: 0; }
 .acc-plekken__lijst strong { display: block; font-size: 15px; }
 .acc-plekken__lijst small { color: var(--yg-muted); font-size: 13px; }
-.acc-stand { flex: none; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #F3EFE4; color: #6B5A2E; }
-.acc-stand--ok { background: #EAF5EE; color: #1F4A2D; }
-.acc-stand--nee { background: #FBEEEE; color: #7A2222; }
+.acc-stand { flex: none; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--d-geel, #F3EFE4); color: var(--d-geeltekst, #6B5A2E); }
+.acc-stand--ok { background: var(--d-groenvlak, #EAF5EE); color: var(--d-groentekst, #1F4A2D); }
+.acc-stand--nee { background: var(--d-rood, #FBEEEE); color: var(--d-roodtekst, #7A2222); }
 .ygf-voordelen { margin: 0 0 20px; padding-left: 20px; display: grid; gap: 8px; }
 .ygf-uitklap > summary { cursor: pointer; list-style: none; }
 .ygf-uitklap > summary::-webkit-details-marker { display: none; }
@@ -994,7 +1008,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .ygf-markt.is-uit strong { color: var(--yg-muted); text-decoration: line-through; }
 .ygf-markt .yg-btn { flex: none; }
 .ygf-label { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
-.ygf-label--fout { background: #FBEEEE; color: #7A2222; }
+.ygf-label--fout { background: var(--d-rood, #FBEEEE); color: var(--d-roodtekst, #7A2222); }
 .ygf-dagen { border: 0; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .ygf-dagen legend { font-size: 13px; font-weight: 600; margin-bottom: 4px; padding: 0; }
 .ygf-dagen .ygf-chip > span { min-height: 32px; padding: 3px 10px; font-size: 13px; }
@@ -1016,7 +1030,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-shp__kop { display: flex; gap: 18px; align-items: center; margin: 0 0 16px; }
 .yg-shp__logo { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--yg-paper); box-shadow: 0 4px 16px rgba(30, 41, 34, .14); background: var(--yg-land); }
 .yg-shp h1 { margin: 0 0 4px; font-size: clamp(26px, 5vw, 36px); line-height: 1.1; }
-.yg-shp__ok { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--yg-forest); }
+.yg-shp__ok { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--d-groen, var(--yg-forest)); }
 .yg-shp__lede { font-size: 18px; margin: 0 0 14px; }
 .yg-shp section { margin: 26px 0 0; }
 .yg-shp h2 { font-size: 20px; margin: 0 0 10px; }
@@ -1048,7 +1062,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-kr__kop:hover strong { text-decoration: underline; }
 .yg-kr__oms { margin: 0; }
 .yg-kr__volgende { display: flex; gap: 12px; align-items: center; margin: 0; padding-top: 10px; border-top: 1px solid var(--yg-line); font-size: 14px; }
-.yg-kr__volgende a { color: var(--yg-forest); font-weight: 600; }
+.yg-kr__volgende a { color: var(--d-groen, var(--yg-forest)); font-weight: 600; }
 
 /* Omslagfoto (standhouders) */
 .ygf-cover { aspect-ratio: 3 / 1; border-radius: 12px; overflow: hidden; background: var(--yg-land); border: 1.5px solid var(--yg-line); display: grid; place-items: center; font-size: 13px; color: var(--yg-muted); margin: 0 0 8px; }
@@ -1078,7 +1092,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-bordje > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .yg-bordje strong { display: block; font-weight: 700; }
 .yg-bordje small { display: block; font-size: 13px; text-decoration: underline; }
-.yg-bordje:hover { background: #EADAC0; }
+.yg-bordje:hover { background: var(--d-hout2, #EADAC0); }
 /* In het kaartje op de kaart: geen bordje, alleen een rustige regel. */
 .yg-popup p.yg-popup__org { margin: -4px 0 10px; font-size: 13px; color: var(--yg-muted); }
 .yg-popup .yg-popup__org a { color: var(--yg-ink); font-weight: 600; text-decoration: underline; }
@@ -1095,7 +1109,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-speldkeuze > span { display: grid; justify-items: center; align-content: start; gap: 4px; height: 100%; min-height: 86px; padding: 8px 4px 7px; border: 2px solid var(--yg-line-strong); border-radius: 12px; background: var(--yg-paper); }
 .yg-speldkeuze svg, .yg-speldkeuze i { width: 38px; height: 38px; display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--yg-muted); }
 .yg-speldkeuze em { font-style: normal; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
-.yg-speldkeuze input:checked + span { border-color: var(--yg-forest); box-shadow: 0 0 0 2px var(--yg-forest); }
+.yg-speldkeuze input:checked + span { border-color: var(--d-groen, var(--yg-forest)); box-shadow: 0 0 0 2px var(--d-groen, var(--yg-forest)); }
 .yg-speldkeuze input:focus-visible + span { outline: 3px solid var(--yg-focus); outline-offset: 3px; }
 
 /* /account: organisator (organisatoren.sql) */
@@ -1115,7 +1129,7 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .acc-markt__cijfers { display: flex; gap: 12px; font-size: 13px; color: var(--yg-muted); font-variant-numeric: tabular-nums; }
 .acc-markt__cijfers b { color: var(--yg-ink); }
 .acc-markt__acties { grid-column: 1 / -1; display: flex; gap: 16px; }
-.acc-org__profiel summary { cursor: pointer; font-weight: 600; color: var(--yg-forest); padding: 6px 0; }
+.acc-org__profiel summary { cursor: pointer; font-weight: 600; color: var(--d-groen, var(--yg-forest)); padding: 6px 0; }
 .acc-org__profiel[open] summary { margin-bottom: 10px; }
 .acc-org__fac { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 14px; }
 .acc-org__fac .ygf-vink { margin: 4px 0 8px; }
@@ -1128,20 +1142,20 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-org__feiten dt { font-size: 13px; font-weight: 600; color: var(--yg-muted); margin: 0 0 2px; }
 .yg-org__feiten dd { margin: 0; white-space: pre-line; }
 .yg-org .yg-shp__agenda li.is-af a > span:last-child > strong { text-decoration: line-through; }
-.yg-org__af { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #FBEEEE; color: #7A2222; }
+.yg-org__af { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--d-rood, #FBEEEE); color: var(--d-roodtekst, #7A2222); }
 #acc-claim, #markten { scroll-margin-top: 84px; }
 /* Rondleiding routeplanner: tip boven de knop "Jouw route" op de kaart */
-.yg-routebalk__coach { position: absolute; right: 0; bottom: calc(100% + 10px); margin: 0; width: max-content; max-width: min(240px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 12px; background: var(--yg-amber); color: var(--yg-ink); font: 600 14px/1.35 var(--yg-font); text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(30, 41, 34, .2); }
+.yg-routebalk__coach { position: absolute; right: 0; bottom: calc(100% + 10px); margin: 0; width: max-content; max-width: min(240px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 12px; background: var(--yg-amber); color: var(--d-inkt, var(--yg-ink)); font: 600 14px/1.35 var(--yg-font); text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(30, 41, 34, .2); }
 .yg-routebalk__coach[hidden] { display: none; }
 .yg-routebalk__coach::after { content: ''; position: absolute; right: 80px; top: 100%; border: 7px solid transparent; border-top-color: var(--yg-amber); }
 
 .acc-speld svg { width: 34px; height: 34px; vertical-align: -6px; }
 /* Uitleg in stappen (site/stappen.js): opzij vegen, bolletjes of Vorige en Volgende */
-.yg-stappen { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 2px solid var(--yg-forest); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
+.yg-stappen { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 2px solid var(--d-groen, var(--yg-forest)); border-radius: var(--yg-radius-m); background: var(--yg-paper); }
 .yg-stappen:focus { outline: none; }
 .yg-stappen__top { display: flex; align-items: center; gap: 10px; }
 .yg-stappen__top img { flex: none; width: 48px; height: 48px; object-fit: contain; }
-.yg-stappen__tel { flex: 1; margin: 0; font-size: 14px; font-weight: 600; color: var(--yg-forest-dark); }
+.yg-stappen__tel { flex: 1; margin: 0; font-size: 14px; font-weight: 600; color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-stappen__bol { display: flex; }
 .yg-stappen__bol button { display: grid; place-items: center; min-width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .yg-stappen__bol i { width: 10px; height: 10px; border-radius: 999px; background: var(--yg-line-strong); transition: width .2s ease-out; }
@@ -1152,8 +1166,64 @@ main#inhoud-start > .yg-section:last-child { padding-bottom: 0; margin-top: 48px
 .yg-stappen__stap { display: grid; flex: 0 0 100%; gap: 10px; justify-items: start; min-width: 0; box-sizing: border-box; padding: 3px 3px 4px; scroll-snap-align: start; scroll-snap-stop: always; }
 .yg-stappen h2 { margin: 0; font-size: 18px; line-height: 1.25; }
 .yg-stappen ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--yg-ink); }
-.yg-stappen li::marker { font-weight: 700; color: var(--yg-forest-dark); }
+.yg-stappen li::marker { font-weight: 700; color: var(--d-groen2, var(--yg-forest-dark)); }
 .yg-stappen__voet { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .yg-stappen__voet [hidden] { display: none; }
-.yg-stappen__over { min-height: 44px; margin-left: auto; padding: 0 4px; border: 0; background: none; color: var(--yg-forest-dark); font: 600 14px/1.2 var(--yg-font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.yg-stappen__over { min-height: 44px; margin-left: auto; padding: 0 4px; border: 0; background: none; color: var(--d-groen2, var(--yg-forest-dark)); font: 600 14px/1.2 var(--yg-font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .yg-stappen__baan, .yg-stappen__bol i { transition: none; } }
+
+/* ── Landenfilter bij Nieuw (startpagina) ────────────────────────────── */
+.yg-landen { display: flex; gap: 2px; margin-left: auto; padding: 3px; border-radius: 999px; background: var(--yg-land); }
+.yg-landen button { min-height: 32px; min-width: 40px; padding: 4px 11px; border: 0; border-radius: 999px; background: none; color: var(--yg-muted); font: 600 13px/1.2 var(--yg-font); cursor: pointer; white-space: nowrap; }
+.yg-landen button:hover { color: var(--yg-ink); }
+.yg-landen button[aria-pressed="true"] { background: var(--yg-paper); color: var(--d-groen2, var(--yg-forest-dark)); box-shadow: 0 1px 3px rgba(30, 41, 34, .2); }
+@media (max-width: 759px) { .yg-landen { margin-left: 0; } .yg-landen button { min-height: 38px; min-width: 44px; } }
+
+/* ── Knop voor dag en nacht (site.js, nachtKnop) ─────────────────────── */
+.yg-nacht { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--yg-line-strong); border-radius: var(--yg-radius-s); background: var(--yg-paper); color: var(--yg-ink); cursor: pointer; }
+.yg-nacht:hover { border-color: var(--d-groen, var(--yg-forest)); }
+.yg-nacht svg, .yg-nacht-menu svg { width: 20px; height: 20px; flex: none; }
+.yg-nacht span { display: none; }
+.yg-zon, html[data-thema="nacht"] .yg-maan { display: none; }
+html[data-thema="nacht"] .yg-zon { display: inline; }
+.yg-nacht-menu { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--yg-line); background: none; color: var(--yg-ink); font: 500 17px/1.5 var(--yg-font); text-align: left; cursor: pointer; }
+.yg-nacht-menu::after { content: ""; margin-left: auto; width: 44px; height: 26px; border-radius: 999px; background: radial-gradient(circle at 13px 50%, #FFFFFF 9px, transparent 10px) #8A958D; }
+.yg-nacht-menu[aria-pressed="true"]::after { background: radial-gradient(circle at 31px 50%, #FFFFFF 9px, transparent 10px) var(--yg-forest); }
+@media (max-width: 959px) { .yg-nacht:not(.yg-nacht--altijd) { display: none; } }
+/* Met de knop erbij past "Inloggen" als tekst pas vanaf 1360 naast het hele menu. */
+@media (min-width: 1200px) and (max-width: 1359px) { .yg-acc { width: 44px; padding: 0; justify-content: center; } .yg-acc span { display: none; } }
+
+/* ── Nachtstand ──────────────────────────────────────────────────────────
+   Zelfde kleurnamen, donkere waarden. De --d-namen bestaan alleen hier: overdag
+   valt var(--d-x, kleur) terug op de gewone kleur. Pins houden hun kleur. */
+html[data-thema="nacht"] {
+  color-scheme: dark;
+  --yg-forest: #3F7551; --yg-forest-dark: #2C5440;
+  --yg-terra-text: #F3A06C; --yg-amber-text: #F0BE62; --yg-plum-text: #D2ACE2; --yg-wood-text: #DDB78E; --yg-wood-tint: #34291C;
+  --yg-ink: #ECF1EA; --yg-muted: #A8B5AB; --yg-line: #2C3830; --yg-line-strong: #435047;
+  --yg-land: #243029; --yg-tint: #1C2520; --yg-paper: #141B17; --yg-focus: #7FAEFF; --yg-live: #5CC451;
+  --yg-shadow-float: 0 6px 20px rgba(0, 0, 0, .5);
+  --d-groen: #8CC79A; --d-groen2: #A7D8B2; --d-inkt: #1E2922; --d-opinkt: #141B17; --d-glas: 24, 32, 27;
+  --d-geel: #372D16; --d-oranje: #3A271A; --d-rood: #43211F; --d-groenvlak: #1F3A29; --d-blauw: #20304A; --d-hout: #3A2C1B; --d-hout2: #453522; --d-land: #243029; --d-land2: #2C3A31;
+  --d-geeltekst: #F0CF8A; --d-roodtekst: #F5ADA6; --d-groentekst: #B4E2BF; --d-blauwtekst: #ACCBF5; --d-houttekst: #E7C59C; --d-lijn: #2C3830; --d-lijn2: #435047; --d-zacht: #A8B5AB;
+}
+html[data-thema="nacht"] body { background: var(--yg-paper); }
+html[data-thema="nacht"] img[src*="/img/sfeer/"] { filter: brightness(.82) saturate(.95); }
+html[data-thema="nacht"] .leaflet-container { background: #232A26; }
+/* De donkere kaart van CARTO is bijna zwart: iets lichter, dan lees je de plaatsnamen. */
+html[data-thema="nacht"] .leaflet-tile-pane { filter: brightness(1.75) contrast(.88) saturate(.7); }
+html[data-thema="nacht"] :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip) { background: var(--yg-paper); color: var(--yg-ink); }
+html[data-thema="nacht"] .leaflet-container .leaflet-control-attribution { background: rgba(20, 27, 23, .8); color: var(--yg-muted); }
+html[data-thema="nacht"] .leaflet-container .leaflet-control-attribution a { color: var(--d-groen); }
+html[data-thema="nacht"] .yg-btn--dark:hover { background: #FFFFFF; color: var(--d-opinkt); }
+html[data-thema="nacht"] :is(.yg-routebalk, .yg-toast) { background: #2F3D35; color: #FFFFFF; }
+html[data-thema="nacht"] .yg-routebalk button:hover { background: #3B4B42; }
+html[data-thema="nacht"] .yg-me { border-color: #1E2922; }
+html[data-thema="nacht"] :is(.yg-me::after, .yg-tag--route::before, .yg-tag--oprit::before) { background: #1E2922; }
+/* Een kraam met een eigen stijl heeft een eigen licht of donker vlak: daar blijven de dagkleuren gelden. */
+html[data-thema="nacht"] .yg-kst.is-stijl .yg-shp {
+  --yg-ink: #1E2922; --yg-muted: #55625A; --yg-line: #E1E7DE; --yg-line-strong: #D3DACF; --yg-land: #EEF2EA; --yg-tint: #F3F6F1; --yg-paper: #FFFFFF;
+  --yg-forest: #3A6B4A; --yg-forest-dark: #2A5038; --yg-wood-tint: #F1E6D3; --yg-wood-text: #6B4520; --d-groen: initial; --d-groen2: initial; --d-opinkt: initial; color-scheme: light;
+  --d-blauw: initial; --d-blauwtekst: initial; --d-geel: initial; --d-geeltekst: initial; --d-glas: initial; --d-groentekst: initial; --d-groenvlak: initial; --d-hout: initial; --d-hout2: initial; --d-houttekst: initial; --d-inkt: initial; --d-land: initial; --d-land2: initial; --d-lijn: initial; --d-lijn2: initial; --d-oranje: initial; --d-rood: initial; --d-roodtekst: initial; --d-zacht: initial;
+}
+html[data-thema="nacht"] .yg-kst.is-stijl:not(.is-donker) .yg-shp { color: #1E2922; }

@@ -100,7 +100,7 @@ const TEKST = {
 };
 
 const LOCATIE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
-const ZOEK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2922" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>';
+const ZOEK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>';
 
 export function maakOverzicht(h, template) {
   const { esc, BASE_URL, fillLanding, soortVan, dagEnTijd, sfeerbeeld, LT_LABEL, dagNL, plusDagen, cityFromAddress } = h;
@@ -109,8 +109,8 @@ export function maakOverzicht(h, template) {
   // haalt de gegevens pas op als iemand erop tikt (data-luie, site/overzicht.js).
   function kaartje(s, cls) {
     const soort = soortVan(s), f = (s.photos || []).filter(Boolean)[0], plaats = cityFromAddress(s.address, s.city);
-    return `<li data-id="${esc(s.id)}" data-srt="${soort}" data-van="${esc(s.date)}" data-tot="${esc(s.tot)}"><a class="yg-item" href="/v/${esc(s.id)}"><span class="yg-item__img"><img src="${esc(f || sfeerbeeld(soort, s.category, s.event_subtype))}" alt="" width="320" height="240" loading="lazy" decoding="async"><span class="yg-badge yg-badge--${soort}">${SOORT[soort]}</span>${f ? '' : '<span class="yg-sfeer" data-i18n="img.stock">Sfeerbeeld</span>'}</span>` +
-      `<span class="yg-item__txt"><span class="yg-item__day yg-item__day--${soort}">${esc(dagEnTijd(s))}</span><strong>${esc(s.title)}</strong><span class="yg-meta">${esc(plaats)}${s.locatie ? ` <span class="yg-lt yg-lt--${s.locatie}">${LT_LABEL[s.locatie]}</span>` : ''}</span></span></a>` +
+    return `<li data-id="${esc(s.id)}" data-srt="${soort}" data-van="${esc(s.date)}" data-tot="${esc(s.tot)}"><a class="yg-item" href="/v/${esc(s.id)}"><span class="yg-item__img"><img src="${esc(f || sfeerbeeld(soort, s.category, s.event_subtype))}" alt="" width="320" height="240" loading="lazy" decoding="async"><span class="yg-badge yg-badge--${soort}">${SOORT[soort]}</span></span>` +
+      `<span class="yg-item__txt"><span class="yg-item__day yg-item__day--${soort}">${esc(dagEnTijd(s))}</span><strong>${esc(s.title)}</strong><span class="yg-meta">${esc(plaats)}${s.locatie ? ` <span class="yg-lt yg-lt--${s.locatie}">${LT_LABEL[s.locatie]}</span>` : ''}</span></span></a>${f ? '' : `<span class="yg-infohoek"><button type="button" class="yg-info" data-info="verkoop" data-id="${esc(s.id)}" data-soort="${soort}" data-i18n-aria="sf.knop" aria-expanded="false" aria-label="Sfeerbeeld: uitleg"></button></span>`}` +
       `<button type="button" class="yg-btn yg-btn--outline yg-routeknop" data-luie="${esc(s.id)}" aria-label="+ Route: ${esc(s.title)}">+ Route</button></li>`;
   }
 

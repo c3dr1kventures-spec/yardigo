@@ -19,7 +19,7 @@ const AUTOMAAT_TITEL = {
   groente: 'Groenteautomaat', fruit: 'Fruitautomaat', aardbeien: 'Aardbeienautomaat', honing: 'Honingautomaat',
   bloemen: 'Bloemenautomaat', planten: 'Plantenautomaat', brandhout: 'Brandhoutautomaat',
 };
-const OSM_BRON = '<p style="font-size:13px;color:#55625A">Gegevens: © OpenStreetMap-bijdragers (ODbL). Klopt er iets niet? Pas het aan op openstreetmap.org.</p>';
+const OSM_BRON = '<p style="font-size:13px;color:var(--d-zacht,#55625A)">Gegevens: © OpenStreetMap-bijdragers (ODbL). Klopt er iets niet? Pas het aan op openstreetmap.org.</p>';
 
 export const PLEK_MIN = { weekmarkt: 1, boerderijwinkel: 2, minibieb: 3, vintage: 2 };
 const PLEK_KM = 10;

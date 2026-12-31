@@ -20,19 +20,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
+<script src="/site/thema.js"></script>
 <link rel="stylesheet" href="/site/site.css">
 <!-- site.js telt het bezoek mee en kiest de taal; de teksten van deze pagina staan hieronder. -->
 <script src="/site/site.js" defer></script>
 <style>
   .pm-wrap { max-width: 620px; margin: 0 auto; padding: 28px 16px 64px; }
   .pm-wrap h1 { font-size: clamp(26px, 5vw, 34px); margin: 0 0 8px; }
-  .pm-lede { color: var(--yg-ink-soft, #55625A); margin: 0 0 22px; }
-  .pm-card { background: #FFFFFF; border: 1.5px solid #E3E8E0; border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+  .pm-lede { color: var(--d-zacht, #55625A); margin: 0 0 22px; }
+  .pm-card { background: var(--yg-paper); border: 1.5px solid var(--d-lijn, #E3E8E0); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
   .pm-veld { display: block; margin: 0 0 14px; }
   .pm-veld > span, .pm-soort legend { display: block; font-size: 14px; font-weight: 600; margin: 0 0 5px; padding: 0; }
-  .pm-veld small { font-weight: 400; color: #525C56; }
-  .pm-veld input, .pm-veld textarea, .pm-veld select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; background: #FFFFFF; color: inherit; }
-  .pm-veld select { -webkit-appearance: none; appearance: none; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231E2922' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right: 36px; }
+  .pm-veld small { font-weight: 400; color: var(--d-zacht, #525C56); }
+  .pm-veld input, .pm-veld textarea, .pm-veld select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 10px; font: inherit; font-size: 16px; background: var(--yg-paper); color: inherit; }
+  .pm-veld select { -webkit-appearance: none; appearance: none; background: var(--yg-paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231E2922' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right: 36px; }
   .pm-veld input:focus-visible, .pm-veld textarea:focus-visible, .pm-veld select:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
   .pm-rij { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 480px) { .pm-rij { grid-template-columns: 1fr; } }
@@ -41,39 +42,39 @@
   @media (max-width: 380px) { .pm-keuzes { grid-template-columns: 1fr; } }
   .pm-keuze { position: relative; }
   .pm-keuze input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .pm-keuze > span { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font-size: 15px; font-weight: 500; }
-  .pm-keuze input:checked + span { border-color: var(--yg-forest, #3A6B4A); background: var(--yg-land, #EEF3EC); font-weight: 600; }
+  .pm-keuze > span { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 10px; font-size: 15px; font-weight: 500; }
+  .pm-keuze input:checked + span { border-color: var(--d-groen, var(--yg-forest)); background: var(--yg-land); font-weight: 600; }
   .pm-keuze input:focus-visible + span { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
   .pm-melding { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin: 0 0 18px; }
-  .pm-melding--ok { background: #EAF5EE; color: #1F4A2D; }
-  .pm-melding--fout { background: #FBEEEE; color: #7A2222; }
-  .pm-klein { font-size: 13px; color: #525C56; }
+  .pm-melding--ok { background: var(--d-groenvlak, #EAF5EE); color: var(--d-groentekst, #1F4A2D); }
+  .pm-melding--fout { background: var(--d-rood, #FBEEEE); color: var(--d-roodtekst, #7A2222); }
+  .pm-klein { font-size: 13px; color: var(--d-zacht, #525C56); }
   .pm-tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 22px; }
   @media (min-width: 640px) { .pm-tegels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .pm-tegel { display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1.5px solid #E3E8E0; border-radius: 14px; background: #FFFFFF; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color .15s, transform .15s; }
-  .pm-tegel:hover { border-color: var(--yg-forest, #3A6B4A); transform: translateY(-2px); }
+  .pm-tegel { display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1.5px solid var(--d-lijn, #E3E8E0); border-radius: 14px; background: var(--yg-paper); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .pm-tegel:hover { border-color: var(--d-groen, var(--yg-forest)); transform: translateY(-2px); }
   .pm-tegel:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 2px; }
   .pm-tegel img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
   .pm-tegel strong { display: block; padding: 10px 12px 2px; font-size: 15px; line-height: 1.25; }
-  .pm-tegel small { display: block; padding: 0 12px 12px; font-size: 13px; color: #525C56; line-height: 1.35; }
+  .pm-tegel small { display: block; padding: 0 12px 12px; font-size: 13px; color: var(--d-zacht, #525C56); line-height: 1.35; }
   .pm-kies-kop { font-size: 19px; margin: 0 0 12px; }
-  .pm-terug { background: none; border: 0; padding: 0; margin: 0 0 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--yg-forest, #3A6B4A); cursor: pointer; text-decoration: underline; }
+  .pm-terug { background: none; border: 0; padding: 0; margin: 0 0 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--d-groen, var(--yg-forest)); cursor: pointer; text-decoration: underline; }
   .pm-wrap--breed { max-width: 860px; }
   .pm-groep { margin: 0 0 30px; }
   .pm-groep__kop { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 4px; }
   .pm-groep__kop h2 { font-size: 19px; margin: 0; }
-  .pm-groep__uit { margin: 0 0 12px; font-size: 14px; color: #525C56; }
+  .pm-groep__uit { margin: 0 0 12px; font-size: 14px; color: var(--d-zacht, #525C56); }
   .pm-tegel--sale small { padding-bottom: 8px; }
-  .pm-tegel__actie { display: block; margin: auto 12px 12px; font-size: 13px; font-weight: 700; color: var(--yg-forest, #3A6B4A); }
-  .pm-account { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin: 0 0 22px; border-radius: 12px; background: var(--yg-land, #EEF3EC); font-size: 14px; }
-  .pm-account a { color: var(--yg-forest, #3A6B4A); font-weight: 700; }
+  .pm-tegel__actie { display: block; margin: auto 12px 12px; font-size: 13px; font-weight: 700; color: var(--d-groen, var(--yg-forest)); }
+  .pm-account { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin: 0 0 22px; border-radius: 12px; background: var(--yg-land); font-size: 14px; }
+  .pm-account a { color: var(--d-groen, var(--yg-forest)); font-weight: 700; }
   .pm-account__wie { flex: 1 1 auto; }
-  .pm-kraam { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid #E3E8E0; border-radius: 14px; background: #FFFFFF; color: inherit; text-decoration: none; }
-  .pm-kraam:hover { border-color: var(--yg-forest, #3A6B4A); }
+  .pm-kraam { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--d-lijn, #E3E8E0); border-radius: 14px; background: var(--yg-paper); color: inherit; text-decoration: none; }
+  .pm-kraam:hover { border-color: var(--d-groen, var(--yg-forest)); }
   .pm-kraam:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 2px; }
   .pm-kraam strong { display: block; font-size: 15px; }
-  .pm-kraam strong + span { display: block; font-size: 13px; color: #525C56; }
-  .pm-kraam__pijl { margin-left: auto; font-size: 24px; line-height: 1; color: var(--yg-forest, #3A6B4A); }
+  .pm-kraam strong + span { display: block; font-size: 13px; color: var(--d-zacht, #525C56); }
+  .pm-kraam__pijl { margin-left: auto; font-size: 24px; line-height: 1; color: var(--d-groen, var(--yg-forest)); }
   .pm-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>

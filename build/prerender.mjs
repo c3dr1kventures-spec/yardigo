@@ -310,7 +310,7 @@ function renderVerkoopHtml(shell, sale, listings) {
   h = vervangVerplicht(h, '<div class="yg-det__grid" id="inhoud" hidden>', '<div class="yg-det__grid" id="inhoud">', 'inhoud');
   h = vervangVerplicht(h, 'id="galerij" aria-label=""', `id="galerij" aria-label="${esc(sale.title)}"`, 'galerij');
   h = vervangVerplicht(h, '<img id="groot" src="" alt=""', `<img id="groot" src="${esc(beeld)}" alt="${fotos.length ? esc('Foto 1 van ' + fotos.length + ', ' + sale.title) : ''}"`, 'foto');
-  if (!fotos.length) h = vervangVerplicht(h, '<span class="yg-sfeer" id="sfeer" hidden', '<span class="yg-sfeer" id="sfeer"', 'sfeer');
+  if (!fotos.length) h = vervangVerplicht(h, 'id="sfeer" data-info="verkoop" hidden', `id="sfeer" data-info="verkoop" data-id="${esc(sale.id)}" data-soort="${soort}"`, 'sfeer');
   if (fotos.length < 2) {
     h = h.replace('id="vorige"', 'id="vorige" hidden').replace('id="volgende"', 'id="volgende" hidden').replace('<span class="yg-item__n yg-num" id="teller"></span>', '<span class="yg-item__n yg-num" id="teller" hidden></span>');
   }
@@ -343,8 +343,8 @@ function renderVerkoopHtml(shell, sale, listings) {
     h = vervangVerplicht(h, '<section class="yg-section" id="dag" hidden', '<section class="yg-section" id="dag"', 'dag');
     h = vervangVerplicht(h, '<ul class="yg-grid" id="dag-lijst"></ul>', '<ul class="yg-grid" id="dag-lijst">' + dag.map(l => {
       const s2 = soortVan(l), f = (l.photos || [])[0];
-      return `<li><a class="yg-item" href="/v/${esc(l.id)}"><span class="yg-item__img"><img src="${esc(f || sfeerbeeld(s2, l.category, l.event_subtype))}" alt="" width="320" height="240" loading="lazy"><span class="yg-badge yg-badge--${s2}">${SOORT_LABEL[s2]}</span>${f ? '' : '<span class="yg-sfeer">Sfeerbeeld</span>'}</span>` +
-        `<span class="yg-item__txt"><span class="yg-item__day yg-item__day--${s2}">${esc(dagEnTijd(l))}</span><strong>${esc(l.title)}</strong><span class="yg-meta">${esc(cityFromAddress(l.address, l.city))}, ${Math.round(distKm(sale, l))} km</span></span></a></li>`;
+      return `<li><a class="yg-item" href="/v/${esc(l.id)}"><span class="yg-item__img"><img src="${esc(f || sfeerbeeld(s2, l.category, l.event_subtype))}" alt="" width="320" height="240" loading="lazy"><span class="yg-badge yg-badge--${s2}">${SOORT_LABEL[s2]}</span></span>` +
+        `<span class="yg-item__txt"><span class="yg-item__day yg-item__day--${s2}">${esc(dagEnTijd(l))}</span><strong>${esc(l.title)}</strong><span class="yg-meta">${esc(cityFromAddress(l.address, l.city))}, ${Math.round(distKm(sale, l))} km</span></span></a>${f ? '' : `<span class="yg-infohoek"><button type="button" class="yg-info" data-info="verkoop" data-id="${esc(l.id)}" data-soort="${s2}" data-i18n-aria="sf.knop" aria-expanded="false" aria-label="Sfeerbeeld: uitleg"></button></span>`}</li>`;
     }).join('') + '</ul>', 'dag-lijst');
   }
   return h;
@@ -1094,7 +1094,7 @@ function renderKringloopHtml(template, g, groepen, listings) {
   if (g.omgeving.length) extra += `<section><h2>Ook binnen ${KRINGLOOP_KM} km van ${esc(g.plaats)}</h2>${winkelKaartjesHtml(g.omgeving, true)}</section>`;
   if (verkopen.length) extra += `<section><h2>Maak er een dag van: verkopen in de buurt</h2><p>Garagesales, rommelroutes en rommelmarkten binnen 15 km in de komende twee weken.</p>${saleCardsHtml(verkopen, g.plaats)}</section>`;
   extra += kringloopMeldHtml(g.plaats);
-  extra += '<p style="font-size:13px;color:#55625A">Winkelgegevens: © OpenStreetMap-bijdragers (ODbL). Klopt er iets niet? Pas het aan op openstreetmap.org.</p>';
+  extra += '<p style="font-size:13px;color:var(--d-zacht,#55625A)">Winkelgegevens: © OpenStreetMap-bijdragers (ODbL). Klopt er iets niet? Pas het aan op openstreetmap.org.</p>';
   let nearbyHtml = '';
   if (buren.length) {
     nearbyHtml = '<section><h2>Kringloopwinkels in andere plaatsen in de buurt</h2><div class="nearby-grid">'

@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="/site/thema.js"></script>
 <link rel="stylesheet" href="/site/site.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="/site/site.js" defer></script>
@@ -24,41 +25,41 @@
   .pl-wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 64px; }
   .pl-terug { display: block; width: fit-content; margin: 0 0 14px; font-size: 14px; }
   .pl-wrap h1 { font-size: clamp(26px, 5vw, 34px); margin: 8px 0 6px; }
-  .pl-adres { margin: 0 0 18px; color: #55625A; font-size: 16px; }
-  .pl-kaart { position: relative; height: 240px; border-radius: 14px; overflow: hidden; background: var(--yg-land, #EEF3EC); margin: 0 0 18px; }
+  .pl-adres { margin: 0 0 18px; color: var(--d-zacht, #55625A); font-size: 16px; }
+  .pl-kaart { position: relative; height: 240px; border-radius: 14px; overflow: hidden; background: var(--yg-land); margin: 0 0 18px; }
   .pl-kaart .yg-kaart { position: absolute !important; inset: 0; }
-  .pl-feiten { display: grid; gap: 12px; margin: 0 0 20px; padding: 16px; border: 1.5px solid #E3E8E0; border-radius: 14px; background: #FFFFFF; }
+  .pl-feiten { display: grid; gap: 12px; margin: 0 0 20px; padding: 16px; border: 1.5px solid var(--d-lijn, #E3E8E0); border-radius: 14px; background: var(--yg-paper); }
   .pl-feit { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; font-size: 15px; }
   .pl-feit dt { font-weight: 600; margin: 0; }
   .pl-feit dd { margin: 0; overflow-wrap: anywhere; }
   @media (max-width: 480px) { .pl-feit { grid-template-columns: 1fr; gap: 2px; } }
   .pl-uitleg { margin: 0 0 18px; font-size: 16px; }
-  .pl-bron { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid #E3E8E0; font-size: 13px; color: #525C56; }
+  .pl-bron { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--d-lijn, #E3E8E0); font-size: 13px; color: var(--d-zacht, #525C56); }
   .pl-bron p { margin: 0 0 6px; }
-  .pl-check { margin: 24px 0 0; padding: 16px; border-radius: 14px; background: var(--yg-land, #EEF3EC); }
+  .pl-check { margin: 24px 0 0; padding: 16px; border-radius: 14px; background: var(--yg-land); }
   .pl-check h2 { font-size: 17px; margin: 0 0 4px; }
-  .pl-check p { margin: 0 0 12px; font-size: 14px; color: #3F4A43; }
+  .pl-check p { margin: 0 0 12px; font-size: 14px; color: var(--d-zacht, #3F4A43); }
   .pl-check .yg-btns { margin: 0; }
   .pl-check form { margin-top: 12px; }
-  .pl-check textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; margin: 0 0 10px; background: #FFFFFF; }
+  .pl-check textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 10px; font: inherit; font-size: 16px; margin: 0 0 10px; background: var(--yg-paper); }
   .pl-check textarea:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
   .pl-bij { margin: 24px 0 0; }
   .pl-bij h2 { font-size: 19px; margin: 0 0 10px; }
-  .pl-beeld { position: relative; margin: 0 0 14px; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; max-height: 320px; background: #EEF3EC; }
+  .pl-beeld { position: relative; margin: 0 0 14px; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; max-height: 320px; background: var(--d-land, #EEF3EC); }
   .pl-beeld img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pl-fotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
-  .pl-fotos a { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #EEF3EC; }
+  .pl-fotos a { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--d-land, #EEF3EC); }
   .pl-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pl-tips { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
-  .pl-tips li { padding: 12px 14px; border: 1.5px solid #E3E8E0; border-radius: 12px; background: #FFFFFF; font-size: 15px; }
-  .pl-tips small { display: block; margin-top: 4px; color: #525C56; font-size: 13px; }
-  .pl-bij__leeg { margin: 0 0 12px; font-size: 15px; color: #3F4A43; }
-  .pl-bij__info { margin: 10px 0 0; font-size: 13px; color: #525C56; }
+  .pl-tips li { padding: 12px 14px; border: 1.5px solid var(--d-lijn, #E3E8E0); border-radius: 12px; background: var(--yg-paper); font-size: 15px; }
+  .pl-tips small { display: block; margin-top: 4px; color: var(--d-zacht, #525C56); font-size: 13px; }
+  .pl-bij__leeg { margin: 0 0 12px; font-size: 15px; color: var(--d-zacht, #3F4A43); }
+  .pl-bij__info { margin: 10px 0 0; font-size: 13px; color: var(--d-zacht, #525C56); }
   .pl-bij__status { margin: 10px 0 0; font-size: 15px; font-weight: 600; }
   .pl-bij__status:empty { display: none; }
-  .pl-bij form { margin: 12px 0 0; padding: 14px; border-radius: 14px; background: var(--yg-land, #EEF3EC); }
+  .pl-bij form { margin: 12px 0 0; padding: 14px; border-radius: 14px; background: var(--yg-land); }
   .pl-bij form img { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; margin: 0 0 10px; }
-  .pl-bij textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid #D5DCD2; border-radius: 10px; font: inherit; font-size: 16px; margin: 0 0 10px; background: #FFFFFF; }
+  .pl-bij textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid var(--d-lijn2, #D5DCD2); border-radius: 10px; font: inherit; font-size: 16px; margin: 0 0 10px; background: var(--yg-paper); }
   .pl-bij textarea:focus-visible { outline: 3px solid var(--yg-focus, #F2A830); outline-offset: 1px; }
   .pl-bij__akkoord { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; margin: 0 0 12px; font-size: 14px; }
   .pl-bij__akkoord input { width: 20px; height: 20px; margin: 1px 0 0; }
@@ -286,7 +287,7 @@
         '<a class="pl-terug" href="' + E(opKaart) + '">' + E(tt('terug')) + '</a>' +
         (!winkel && K.vandaagMarkt(p) ? '<span class="yg-badge yg-badge--open">' + E(YG.t('plek.vandaag')) + '</span> ' : '') +
         '<figure class="pl-beeld"><img src="' + E(K.plekBeeld(p.soort, winkel)) + '" alt="" width="800" height="600" decoding="async">' +
-          '<span class="yg-sfeer">' + E(YG.t('img.stock')) + '</span></figure>' +
+          '<button type="button" class="yg-info" data-info="plek" aria-expanded="false" aria-label="' + E(YG.t('sf.knop')) + '"></button></figure>' +
         '<span class="yg-badge yg-badge--shop">' + E(soort) + '</span>' +
         '<h1>' + E(titel) + '</h1>' +
         (adres ? '<p class="pl-adres">' + E(adres) + '</p>' : '') +
