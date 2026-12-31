@@ -199,11 +199,22 @@ scenario('Nachtstand: licht toestel blijft licht, knop staat in het menu', async
   await ga('/'); assert.equal(await p.getAttribute('html', 'data-thema'), null); await p.click('.yg-menu-btn'); await p.click('.yg-nacht-menu'); assert.equal(await p.getAttribute('html', 'data-thema'), 'nacht');
 });
 scenario('/app: kaart en routelijn wisselen mee met de nachtstand', { route: DRIE }, async ({ p, ga }) => {
-  await ga('/app'); await p.waitForFunction(() => document.querySelector('#map .leaflet-tile') && document.querySelector('#map path[stroke-dasharray]'), null, { timeout: 15000 });
+  await ga('/app'); await p.waitForTimeout(1500); await ga('/app'); await p.waitForFunction(() => document.querySelector('#map .leaflet-tile') && document.querySelector('#map path[stroke-dasharray]'), null, { timeout: 15000 });
   const bron = () => p.evaluate(() => [...new Set([...document.querySelectorAll('#map .leaflet-tile')].map(i => i.src.split('/')[4]))].join()), lijn = () => p.getAttribute('#map path[stroke-dasharray]', 'stroke');
   assert.equal(await bron(), 'voyager'); assert.equal(await lijn(), '#1E2922');
   await p.evaluate(() => toggleDark()); await p.waitForFunction(() => document.querySelector('#map .leaflet-tile')); assert.equal(await bron(), 'dark_all'); assert.equal(await lijn(), '#ECF1EA');
   await ga('/app'); await p.waitForFunction(() => document.querySelector('#map .leaflet-tile'), null, { timeout: 15000 }); assert.equal(await bron(), 'dark_all', 'ook na opnieuw openen');
+});
+scenario('/app op de computer: zoekbalk en filters vallen nooit over elkaar', { breed: 1280 }, async ({ p, ga }) => {
+  await ga('/app'); await p.waitForTimeout(1500); await ga('/app'); await zicht(p, '#btn-afstand'); // eerste bezoek: de app laadt zichzelf één keer opnieuw
+  for (const wissen of [false, true]) for (const w of [1024, 1100, 1200, 1280, 1440, 1920]) {
+    await p.setViewportSize({ width: w, height: 850 });
+    const r = await p.evaluate(aan => { document.querySelector('#filter-bar .filter-reset-btn').style.display = aan ? '' : 'none';
+      const z = document.querySelector('.search-row .s-wrap').getBoundingClientRect(), ks = [...document.querySelectorAll('#filter-bar>*')].map(e => e.getBoundingClientRect()).filter(k => k.width);
+      return { zoek: z.width, botst: ks.some(k => k.left < z.right && k.right > z.left && k.top < z.bottom && k.bottom > z.top), over: document.documentElement.scrollWidth > innerWidth }; }, wissen);
+    assert.ok(!r.botst && !r.over && r.zoek >= 180, w + ' ' + wissen + ' ' + JSON.stringify(r));
+  }
+  await p.click('#filter-bar .cat-picker-btn'); await zicht(p, '#filter-bar .cat-picker-menu'); assert.ok(await p.evaluate(() => { const m = document.querySelector('#filter-bar .cat-picker-menu').getBoundingClientRect(); return !!document.elementFromPoint(m.left + 30, m.bottom - 20).closest('.cat-picker-menu'); }), 'menu ligt boven de kaart');
 });
 // Vier tegelijk: ongeveer een halve minuut, zonder de computer vol te zetten.
 describe('scenario\'s', { concurrency: 4 }, () => { for (const [naam, o, doe] of lijst) test(naam, o, doe); });
