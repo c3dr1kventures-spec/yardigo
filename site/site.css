@@ -775,7 +775,7 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-mapctl svg { width: 18px; height: 18px; max-width: none; flex: none; }
 .yg-greep__terug svg { width: 20px; height: 20px; max-width: none; flex: none; } /* Safari: max-width:100% in een grid-knop werd 0 breed */
 .yg-mapctl button { padding: 0; width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--yg-paper); box-shadow: 0 3px 10px rgba(30, 41, 34, .16); font-size: 22px; display: grid; place-items: center; cursor: pointer; color: var(--yg-ink); }
-.yg-legend { position: absolute; z-index: 600; left: 12px; bottom: 24px; background: rgba(255, 255, 255, .95); border-radius: 12px; padding: 8px 12px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; box-shadow: 0 2px 10px rgba(30, 41, 34, .15); }
+.yg-legend { position: absolute; z-index: 600; left: 12px; bottom: 24px; max-width: calc(100% - 24px); background: rgba(255, 255, 255, .95); border-radius: 12px; padding: 8px 12px; display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; box-shadow: 0 2px 10px rgba(30, 41, 34, .15); }
 .yg-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .yg-popup .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 10px 30px rgba(30, 41, 34, .25); }
 .yg-popup .leaflet-popup-content { margin: 14px 16px; font-family: var(--yg-font); font-size: 14px; line-height: 1.4; min-width: 220px; }
