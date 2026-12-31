@@ -99,7 +99,7 @@
     'home.orgTitle': 'Organiseer je iets? Zet het op de kaart.', 'home.orgTxt': 'Gratis, en meestal dezelfde dag online. Een foto van je affiche is genoeg.',
     'home.cities': 'Rommelmarkten per plaats', 'home.locFail': 'Je locatie is niet beschikbaar. Typ een plaats.', 'home.placeFail': 'Die plaats kennen we niet. Probeer een andere naam of een postcode.',
     'map.inView': '{n} verkopen in dit gebied', 'map.resize': 'Sleep om de kaart groter of kleiner te maken', 'map.resetSplit': 'Kaart en lijst terugzetten', 'map.meldPlek': 'Mis je een plek? Meld hem aan', 'map.noneInView': 'Hier is in deze periode niets. Zoom uit of kies een andere dag.',
-    'map.view': 'Bekijk', 'map.zoomIn': 'Inzoomen', 'map.zoomOut': 'Uitzoomen', 'map.legend': 'Kleiner of verder weg',
+    'map.view': 'Bekijk', 'map.zoomIn': 'Inzoomen', 'map.zoomOut': 'Uitzoomen', 'map.now': 'Nu bezig', 'map.until': 'tot {t}', 'map.poster': 'Met affiche of foto',
     'map.alsoDays': '{d}', 'map.approx': 'Locatie bij benadering', 'map.backHome': 'Terug naar de startpagina',
     'map.filters': 'Filters', 'map.list': 'Lijst', 'map.map': 'Kaart', 'time.until': 'tot', 'time.and': 'en', 'unit.km': 'km'
   });
@@ -120,7 +120,7 @@
     'home.orgTitle': 'Organising something? Put it on the map.', 'home.orgTxt': 'Free, and usually online the same day. A photo of your poster is enough.',
     'home.cities': 'Flea markets by town', 'home.locFail': 'Your location is not available. Type a town.', 'home.placeFail': 'We do not know that place. Try another name or a postcode.',
     'map.inView': '{n} sales in this area', 'map.resize': 'Drag to make the map bigger or smaller', 'map.resetSplit': 'Reset map and list', 'map.meldPlek': 'Missing a place? Add it', 'map.noneInView': 'Nothing here in this period. Zoom out or pick another day.',
-    'map.view': 'View', 'map.zoomIn': 'Zoom in', 'map.zoomOut': 'Zoom out', 'map.legend': 'Smaller or further away',
+    'map.view': 'View', 'map.zoomIn': 'Zoom in', 'map.zoomOut': 'Zoom out', 'map.now': 'On right now', 'map.until': 'until {t}', 'map.poster': 'With poster or photo',
     'map.alsoDays': '{d}', 'map.approx': 'Approximate location', 'map.backHome': 'Back to the home page',
     'map.filters': 'Filters', 'map.list': 'List', 'map.map': 'Map', 'time.until': 'to', 'time.and': 'and', 'unit.km': 'km'
   });
@@ -141,7 +141,7 @@
     'home.orgTitle': 'Vous organisez quelque chose ? Mettez-le sur la carte.', 'home.orgTxt': 'Gratuit, et en ligne le jour même le plus souvent. Une photo de votre affiche suffit.',
     'home.cities': 'Brocantes par ville', 'home.locFail': 'Votre position n’est pas disponible. Tapez une ville.', 'home.placeFail': 'Nous ne connaissons pas ce lieu. Essayez un autre nom ou un code postal.',
     'map.inView': '{n} ventes dans cette zone', 'map.resize': 'Faites glisser pour agrandir ou réduire la carte', 'map.resetSplit': 'Rétablir la carte et la liste', 'map.meldPlek': 'Il manque un lieu ? Signalez-le', 'map.noneInView': 'Rien ici pour cette période. Dézoomez ou choisissez un autre jour.',
-    'map.view': 'Voir', 'map.zoomIn': 'Zoomer', 'map.zoomOut': 'Dézoomer', 'map.legend': 'Plus petit ou plus loin',
+    'map.view': 'Voir', 'map.zoomIn': 'Zoomer', 'map.zoomOut': 'Dézoomer', 'map.now': 'En cours', 'map.until': 'jusqu’à {t}', 'map.poster': 'Avec affiche ou photo',
     'map.alsoDays': '{d}', 'map.approx': 'Position approximative', 'map.backHome': 'Retour à l’accueil',
     'map.filters': 'Filtres', 'map.list': 'Liste', 'map.map': 'Carte', 'time.until': 'à', 'time.and': 'et', 'unit.km': 'km'
   });
@@ -162,7 +162,7 @@
     'home.orgTitle': 'Du veranstaltest etwas? Bring es auf die Karte.', 'home.orgTxt': 'Kostenlos und meist am selben Tag online. Ein Foto deines Plakats genügt.',
     'home.cities': 'Flohmärkte nach Ort', 'home.locFail': 'Dein Standort ist nicht verfügbar. Gib einen Ort ein.', 'home.placeFail': 'Diesen Ort kennen wir nicht. Versuch einen anderen Namen oder eine Postleitzahl.',
     'map.inView': '{n} Verkäufe in diesem Gebiet', 'map.resize': 'Ziehen, um die Karte größer oder kleiner zu machen', 'map.resetSplit': 'Karte und Liste zurücksetzen', 'map.meldPlek': 'Fehlt ein Ort? Melde ihn', 'map.noneInView': 'Hier ist in diesem Zeitraum nichts. Zoom heraus oder wähl einen anderen Tag.',
-    'map.view': 'Ansehen', 'map.zoomIn': 'Vergrößern', 'map.zoomOut': 'Verkleinern', 'map.legend': 'Kleiner oder weiter weg',
+    'map.view': 'Ansehen', 'map.zoomIn': 'Vergrößern', 'map.zoomOut': 'Verkleinern', 'map.now': 'Läuft gerade', 'map.until': 'bis {t}', 'map.poster': 'Mit Plakat oder Foto',
     'map.alsoDays': '{d}', 'map.approx': 'Ungefährer Standort', 'map.backHome': 'Zurück zur Startseite',
     'map.filters': 'Filter', 'map.list': 'Liste', 'map.map': 'Karte', 'time.until': 'bis', 'time.and': 'und', 'unit.km': 'km'
   });

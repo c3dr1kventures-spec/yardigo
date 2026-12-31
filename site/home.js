@@ -259,7 +259,7 @@
       '<button type="button" class="yg-btn yg-btn--outline yg-popup__deel" aria-haspopup="true" aria-label="' + K.esc(YG.t('det.share')) + '" title="' + K.esc(YG.t('det.share')) + '">' +
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>' +
       '</div>';
-    popup = L.popup({ className: 'yg-popup', offset: [0, -30], maxWidth: 320, autoPanPadding: [20, 20] })
+    popup = L.popup({ className: 'yg-popup', offset: [0, -16], maxWidth: 320, autoPanPadding: [20, 20] })
       .setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
     // Deelknop (site/delen.js); listener na het neerzetten, geen onclick in de HTML.
     var deel = popup.getElement() && popup.getElement().querySelector('.yg-popup__deel');
@@ -329,17 +329,17 @@
       opKlik: openPopup,
       opKraam: function (k) {
         sluitPopup();
-        popup = L.popup({ className: 'yg-popup', offset: [0, -8], maxWidth: 300, autoPanPadding: [20, 20] })
+        popup = L.popup({ className: 'yg-popup', offset: [0, -10], maxWidth: 300, autoPanPadding: [20, 20] })
           .setLatLng([k.lat, k.lng]).setContent(K.kraamPopupHtml(k)).openOn(kaart.map);
       },
       opWinkel: function (w) {
         sluitPopup();
-        popup = L.popup({ className: 'yg-popup', offset: [0, -8], maxWidth: 300, autoPanPadding: [20, 20] })
+        popup = L.popup({ className: 'yg-popup', offset: [0, -10], maxWidth: 300, autoPanPadding: [20, 20] })
           .setLatLng([w.lat, w.lng]).setContent(K.winkelPopupHtml(w)).openOn(kaart.map);
       },
       opPlek: function (p) {
         sluitPopup();
-        popup = L.popup({ className: 'yg-popup', offset: [0, -8], maxWidth: 300, autoPanPadding: [20, 20] })
+        popup = L.popup({ className: 'yg-popup', offset: [0, -10], maxWidth: 300, autoPanPadding: [20, 20] })
           .setLatLng([p.lat, p.lng]).setContent(K.plekPopupHtml(p)).openOn(kaart.map);
       },
       opWijs: function (id, aan) { document.querySelectorAll('.yg-item[data-id="' + id + '"]').forEach(function (a) { a.classList.toggle('is-hot', aan); }); }

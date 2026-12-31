@@ -5,10 +5,10 @@
 // privacyregels; geen eigen query's op tabellen. Type-indeling gelijk aan
 // mapSupabaseToSale in index.html: markt (evenement), route (buurt),
 // oprit (particulier).
-// Kaart: Leaflet met de CARTO-tegels van de app. Verkopen staan er als
-// prijskaartje met dag en tijd; raken twee kaartjes elkaar, dan wordt de
-// minst belangrijke een stip (zoals Airbnb). Belangrijk = dichtbij het
-// gekozen punt, daarna het vroegst.
+// Kaart: Leaflet met de CARTO-tegels van de app. Elke verkoop is een pin die
+// zegt wat het is, met dag en tijd ernaast als daar plek voor is. Liggen twee
+// pins op elkaar, dan wordt de minst belangrijke kleiner. Belangrijk = dichtbij
+// het gekozen punt, daarna het vroegst.
 // Vereist: site.js (window.YG) en Leaflet (window.L).
 // ═══════════════════════════════════════════════════════════════════════
 (function () {
@@ -118,7 +118,7 @@
       begin: item.time_start, eind: item.time_end, benadering: !!item.location_approx,
       bevestigd: item.placed_by === 'user' || !!item.claimed_by_user_id,
       foto: (item.images && item.images[0]) || null, fotos: item.photo_count || 0,
-      sub: (item.category === 'kofferbakverkoop' ? 'kofferbak ' : '') + String(item.event_subtype || '').toLowerCase(),
+      sub: (item.category === 'kofferbakverkoop' ? 'kofferbak ' : '') + String(item.event_subtype || (item.category === 'vlooienmarkt' ? 'vlooienmarkt' : '')).toLowerCase(),
       nieuw: item.created_at || null,  // wanneer op de kaart gezet: blok 'Nieuw binnen' op de startpagina
       groep: item.neighborhood_group_id || null,   // adres in een georganiseerde rommelroute
       kort: item.short_code || null    // korte deellink yardigo.nl/s/<code> (site/delen.js)
@@ -563,60 +563,143 @@
   // Pins, labels en kaartjes met een echte foto: groot tonen bij hoveren (zie onder).
   function grootAttr(v) { return v.foto ? ' data-groot="' + esc(v.foto) + '"' : ''; }
 
-  // Kleine lijnicoontjes op de pins: welke soort verkoop of plek het is.
-  // Markticonen zijn dezelfde tekeningen als YG_KIND_ICON_PATHS in app.html.
-  var ICOON = {
-    huis: '<path d="M3 11 L12 4 L21 11 V20 H3 Z"/>',
-    route: '<circle cx="5.5" cy="5.5" r="2.3"/><circle cx="18.5" cy="18.5" r="2.3"/><path d="M8 5.5h7.5a3.25 3.25 0 0 1 0 6.5h-7a3.25 3.25 0 0 0 0 6.5H16"/>',
-    kraam: '<path d="M3.5 9.5 5.5 4h13l2 5.5"/><path d="M3.5 9.5c0 1.5 1.1 2.6 2.5 2.6s2.5-1.1 2.5-2.6c0 1.5 1.1 2.6 2.5 2.6h2c1.4 0 2.5-1.1 2.5-2.6 0 1.5 1.1 2.6 2.5 2.6s2.5-1.1 2.5-2.6"/><path d="M5.5 12.1V20M18.5 12.1V20M4 20h16"/>',
-    boek: '<path d="M3.5 5.5c2.8-1.4 5.8-1.2 8.5.8 2.7-2 5.7-2.2 8.5-.8v13c-2.8-1.4-5.8-1.2-8.5.8-2.7-2-5.7-2.2-8.5-.8z"/><path d="M12 6.3v13"/>',
-    boom: '<path d="M12 3l4.5 5.5h-2.7l3.7 4.7h-2.7L19 18H5l4.2-4.8H6.5l3.7-4.7H7.5z"/><path d="M12 18v3"/>',
-    auto: '<path d="M3 16.5V13l1.8-4.5h9.4l3.8 4H21v4"/><path d="M3 16.5h1.8M9.2 16.5h5.6M19.2 16.5H21"/><circle cx="7" cy="16.8" r="2"/><circle cx="17" cy="16.8" r="2"/>',
-    vaas: '<path d="M9 3.5h6M10 3.5v2.8C7.6 7.6 6.5 9.8 6.5 12.6c0 4.2 2.4 7.9 5.5 7.9s5.5-3.7 5.5-7.9c0-2.8-1.1-5-3.5-6.3V3.5"/>',
-    vlag: '<path d="M2.5 5.5c6 3.6 13 3.6 19 0"/><path d="M5 6.9l1.4 5.3 2.1-4.4M10.6 8.2l1.4 5.3 1.4-5.3M15.5 7.8l2.1 4.4L19 6.9"/><path d="M4 20h16M7 20v-3M17 20v-3"/>',
-    beer: '<circle cx="12" cy="13.5" r="6.2"/><circle cx="6.6" cy="6.8" r="2.2"/><circle cx="17.4" cy="6.8" r="2.2"/>',
-    hanger: '<path d="M12 8.5V7.6c1.2-.3 2-1.3 2-2.5a2 2 0 0 0-4 0"/><path d="M12 8.5 3.2 15.6c-.6.5-.3 1.4.5 1.4h16.6c.8 0 1.1-.9.5-1.4z"/>',
-    kringloop: '<path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M17.7 3v3.6h-3.6"/><path d="M6.3 21v-3.6h3.6"/>',
-    hart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
-    stoel: '<path d="M7 3h10v8H7z"/><path d="M5 11h14v3H5z"/><path d="M7 14v7M17 14v7"/>',
-    fiets: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h7l2.5 7M9 9l3.5 7H5.5M15 6h2.5"/>',
-    plaat: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',
-    ticket: '<path d="M3.5 7.5h17v3a2 2 0 0 0 0 3v3h-17v-3a2 2 0 0 0 0-3z"/><path d="M14.5 7.5v9"/>',
-    kaarten: '<rect x="3.5" y="6" width="10" height="14" rx="1.5" transform="rotate(-10 8.5 13)"/><rect x="10" y="4.5" width="10" height="14" rx="1.5" transform="rotate(8 15 11.5)"/>',
-    trein: '<rect x="5.5" y="3.5" width="13" height="13" rx="3"/><path d="M5.5 10.5h13M8 20.5l2-4M16 20.5l-2-4"/>',
-    zegel: '<path d="M5 4h14v16H5z"/><path d="M8.5 15.5l2.5-3.5 2 2.5 1.5-2 1.5 3"/>',
-    wol: '<circle cx="11" cy="12" r="7.5"/><path d="M5 8.5c4 0 8 2 10 6.5M4.5 13c3.5-.5 7 .5 9.5 5M18.5 12c1.5 2.5 2.5 5 2.5 8"/>',
-    steen: '<path d="M6.5 4.5h11l3.5 5-9 10.5L3 9.5z"/><path d="M3 9.5h18"/>',
-    game: '<path d="M7 8h10a4 4 0 0 1 4 4.5l-.6 3.3a2.2 2.2 0 0 1-3.9.9L15 14.5H9l-1.5 2.2a2.2 2.2 0 0 1-3.9-.9L3 12.5A4 4 0 0 1 7 8z"/><path d="M7.5 10.5v3M6 12h3"/>',
-    doos: '<path d="M3.5 8 12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>',
-    blad: '<path d="M12 21v-8"/><path d="M12 13C12 8 15 5 20 5c0 5-3 8-8 8z"/><path d="M12 16c0-3.5-2.5-6-7-6 0 3.5 2.5 6 7 6z"/>',
-    automaat: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h5M8 11h5M16 7v4M8 17h8"/>',
-    cadeau: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11"/><path d="M12 9C10 5 6.5 5 6.5 7s3 2 5.5 2 5.5 0 5.5-2-3.5-2-5.5 2"/>'
+  // ── Kaartpins (31 dec 2026, tekeningen uit het pinpakket v3.2 van Christian) ──
+  // Elk symbool staat op een raster van 24 bij 24: @ is de voorgrond, ~ de kleur
+  // van de pin. De vorm zegt de soort (huis = garagesale, huizen = route, kraam =
+  // markt, rond = beurs, schild = winkel), het symbool zegt welke precies.
+  // Deze lijst is de enige bron: ook de app en de legenda gebruiken hem
+  // (node scripts/maak-pins.mjs maakt er de kleine plaatjes van).
+  var P_WIT = '#FFFFFF', P_INKT = '#1E2922';
+  function pv(d, k) { return '<path fill="' + (k || '@') + '" fill-rule="evenodd" d="' + d + '"/>'; }
+  function pl(d, w, k) { return '<path fill="none" stroke="' + (k || '@') + '" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + (w || 2.3) + '" d="' + d + '"/>'; }
+  function pr(x, y, r, k) { return '<circle fill="' + (k || '@') + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }
+  function pd(x, y, w, h, r, k) { return '<rect fill="' + (k || '@') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '"/>'; }
+  var P_HART = 'M12 21C9 18 2 14 2 8.7C2 3.2 8.3 1 12 5.5C15.7 1 22 3.2 22 8.7C22 14 15 18 12 21Z';
+  var P_BEER = pr(5.1, 6.1, 3.8) + pr(18.9, 6.1, 3.8) + pr(12, 12.7, 8.9) + pr(8.5, 11, 1.25, '~') + pr(15.5, 11, 1.25, '~') + pd(8.1, 13.3, 7.8, 5.6, 2.8, '~') + pr(12, 15.2, 1.3);
+  var SYMBOOL = {
+    bord: pd(10, 1.6, 3.2, 20.8, .68) + '<g transform="rotate(-8 12.65 9)">' + pv('M3.65 4.6 H17.4 Q17.95 4.6 18.4 5.05 L22.25 8.5 Q22.8 9 22.25 9.5 L18.4 12.95 Q17.95 13.4 17.4 13.4 H3.65 Q2.75 13.4 2.75 12.5 V5.5 Q2.75 4.6 3.65 4.6 Z') + '</g>',
+    route: pr(2.5, 15.4, 2.6) + pr(10.8, 9, 2.6) + pl('M2.5 15.4H14.4Q17.85 15.4 17.85 12.2T14.4 9H7.2Q4.1 9 4.1 6T7.2 3H20M17 0.2 20.5 3 17 6', 2.2),
+    kraam: pv('M4 3H20L22.5 9.3Q22 13 18 10.5Q15 13.2 12 10.5Q9 13.2 6 10.5Q2 13 1.5 9.3Z') + pl('M8.8 4.8 8.2 8.4M15.2 4.8 15.8 8.4', 1.9, '~') + pd(3.5, 10, 2.5, 9) + pd(18, 10, 2.5, 9) + pd(3, 16, 18, 5, 1),
+    tafel: pv('M5 2H10L12.1 8.6H2.9Z') + pd(6.4, 8, 2.3, 5) + pd(4.5, 11, 6, 2.1, .5) + pv('M14.4 6.2H20.4L19.4 8.3Q23 11.6 19.1 13H15.7Q11.8 11.6 15.4 8.3Z') + pd(1.2, 14.4, 21.6, 2.7, .6) + pd(3.3, 16, 2.7, 5.5, .4) + pd(18, 16, 2.7, 5.5, .4),
+    auto: pl('M16 9 20.8 4.1H15.5') + pv('M1 13 5 11 8 6H14L18 11 22 12V17H1ZM7.6 11H15L12.8 8H9.6Z') + pr(6, 17.4, 2.8) + pr(17, 17.4, 2.8) + pr(6, 17.4, 1, '~') + pr(17, 17.4, 1, '~'),
+    vlaggen: pl('M1.7 3.8 22.2 9', 2.1) + pv('M1.3 4 7.7 5.3 2.5 13.8ZM8.6 6 15.2 7.3 9.5 16.9ZM16.1 7.6 22.8 9.4 17.2 19Z'),
+    boom: pv('M12 1 19 9H16L21 14H17.7L22 18.5H13.8V22H10.2V18.5H2L6.3 14H3L8 9H5Z'),
+    boeken: pd(4.3, 2.1, 16.9, 5.3, 2.2) + pd(8.7, 3.8, 13.4, 1.9, .75, '~') + pd(1.7, 9.1, 17.4, 5.6, 2.15) + pd(.8, 10.9, 14.4, 2, .75, '~') + pd(3.2, 16.35, 18.9, 5.5, 2.2) + pd(7.7, 18.1, 15.4, 2, .9, '~'),
+    vaas: pv('M7 2H17L15.4 6C15.4 8.5 20.1 10.1 20.1 14.2C20.1 17.1 18 19.5 16.4 21H7.6C6 19.5 3.9 17.1 3.9 14.2C3.9 10.1 8.6 8.5 8.6 6Z') + pl('M6.5 7H17.5', 1.8, '~'),
+    mand: pl('M5.5 10 10 3.5M18.5 10 14 3.5', 2.6) + pd(1.3, 9, 21.4, 3.4, 1.3) + pv('M3 11H21L18.9 20.4H5.1Z') + pl('M9 14.2V17.7M15 14.2V17.7', 2.1, '~'),
+    beer: P_BEER,
+    tent: pv('M11 1H13L20 3.4 13 5.3V7L22.5 13H1.5L11 7Z') + pv('M3 14.5H21V21.3H15.8L12 14.5 8.2 21.3H3Z') + pl('M6.5 14.6V21.4M17.5 14.6V21.4', 1.45, '~'),
+    lamp: pv('M7 3H17L21.5 14H2.5Z') + pd(10.3, 13, 3.4, 6) + pd(5.5, 18.3, 13, 3, 1.5),
+    bril: pl('M2 11 4.5 5H7.5M22 11 19.5 5H16.5M10 12H14', 2.2) + pr(6, 14, 5.1) + pr(18, 14, 5.1) + pl('M4 14 6 12M16 14 18 12', 1.7, '~'),
+    kroon: pv('M2 5 7.7 10.1 12 2.7 16.3 10.1 22 5 19 16.4H5Z', '#FF9F20') + pd(5.2, 18.3, 13.6, 2.7, 1, '#FF9F20'),
+    appel: pv('M12 8C16 5 23 7 21 14C19 21 16.5 23 12 20.6C7.5 23 5 21 3 14C1 7 8 5 12 8ZM12.3 6C12.8 2.2 16.1 1 19.3 1.5 18.5 5 15.7 6.7 12.3 6Z') + pl('M12 9 9 3', 2),
+    palet: pv('M12 2C-.7 2-2 19 9.9 21.7C17 23 12 16 17.2 16C25.8 16 22.5 2 12 2Z') + pr(6.6, 12.5, 1.65, '~') + pr(10, 7.4, 1.65, '~') + pr(16.2, 8.3, 1.65, '~'),
+    maan: pv('M12 2A10 10 0 1 0 22 14A8.8 8.8 0 0 1 12 2Z') + pv('M18 1.8 19.3 5.7 23 7 19.3 8.3 18 12.2 16.7 8.3 13 7 16.7 5.7Z'),
+    kaartje: pv('M2 3Q2 2 3 2H12L22 12 12 22 2 12Z') + pr(7, 7, 2.1, '~'),
+    vitrine: pd(2.5, 2.5, 8, 8, 1.3) + pr(17.5, 6.6, 4.2) + pv('M6.5 12 11.5 17 6.5 22 1.5 17Z') + pd(13.5, 13.3, 8, 8, 1.3),
+    kaarten: '<g transform="rotate(-16 8 11)">' + pd(2.1, 3.7, 10.7, 15.2, 1.35) + '</g>' + pd(5.8, .4, 14.3, 18.2, 2.1, '~') + pd(7.5, 1.9, 11.3, 15.9, 1.2) + pr(14.5, 14.7, 9, '~') + pr(14.5, 14.7, 7.4) + pd(6.7, 13.6, 15.6, 2.2, 0, '~') + pr(14.5, 14.7, 3.7, '~') + pr(14.5, 14.7, 1.75),
+    plaat: pr(12, 12, 10.4) + pr(12, 12, 4.15, '~') + pr(12, 12, 1.35) + pl('M4.6 11A7.6 7.6 0 0 1 11 4.6', 1.6, '~'),
+    steentje: pd(2, 7, 20, 12, 1.45) + pd(4, 3.8, 5.5, 5, .9) + pd(14.5, 3.8, 5.5, 5, .9) + pl('M3 11H21', 1.85, '~'),
+    trein: pd(4.3, 1.8, 15.4, 16.3, 3) + pd(7, 5, 10, 5.5, 1, '~') + pr(8, 14.2, 1.3, '~') + pr(16, 14.2, 1.3, '~') + pl('M8.5 17 5 21.5M15.5 17 19 21.5', 2.45),
+    zegel: pd(3, 2, 18, 20, 1) + [5, 10, 15, 20].map(function (y) { return pr(3, y, 1.35, '~') + pr(21, y, 1.35, '~'); }).join('') + [7, 12, 17].map(function (x) { return pr(x, 2, 1.3, '~') + pr(x, 22, 1.3, '~'); }).join('') + pr(12, 10, 3.2, '~') + pv('M6.7 17.1Q7.3 13 12 13T17.3 17.1Z', '~'),
+    tekstwolk: pv('M12 2C-.7 2-1.6 15 5.5 17.4L4.1 22 11.5 18.9C26.4 19.7 25.8 2 12 2Z') + [7, 12, 17].map(function (x) { return pr(x, 10.5, 1.37, '~'); }).join(''),
+    schaar: pl('M8 15 20 3M16 15 4 3', 2.65) + [6, 18].map(function (x) { return pr(x, 17.4, 4.3) + pr(x, 17.4, 1.9, '~'); }).join(''),
+    klok: pv('M4 20V10A8 8 0 1 1 20 10V20Z') + pr(12, 10.7, 5.5, '~') + pl('M12 7.4V11L15 12.5', 1.9) + pd(1.7, 18.3, 20.6, 3, 1),
+    edelsteen: pv('M6 3.5H18L23 10 12 21.5 1 10Z') + pl('M1 10H23M12 2 8.3 10 12 22 15.7 10Z', 1.65, '~'),
+    romper: pv('M8 2A4 4 0 0 0 16 2L22.5 6 19.3 11 17.6 9.5V16Q14 16.8 14 21.4H10Q10 16.8 6.4 16V9.5L4.7 11 1.5 6Z') + pr(12, 17.9, 1, '~'),
+    shirt: pv('M8 3Q12 10 16 3L22.8 7 20 12.6 17.7 11V21H6.3V11L4 12.6 1.2 7Z'),
+    game: pv('M6 5H18Q21 5 22 11L23 16Q23 22 18.7 19L15.5 16H8.5L5.3 19Q1 22 1 16L2 11Q3 5 6 5Z') + pl('M5 10.8H10M7.5 8.3V13.3', 2, '~') + pr(16, 12, 1.2, '~') + pr(18.5, 9.3, 1.2, '~'),
+    ticket: pv('M1 5H23V9A3 3 0 0 0 23 15V19H1V15A3 3 0 0 0 1 9Z') + pl('M15.2 5V7M15.2 11V13M15.2 17V19', 1.9, '~'),
+    kringloop: pl('M3.3 10A9 9 0 0 1 19 6.3M20.7 14A9 9 0 0 1 5 17.7', 3.2) + pv('M20.8 1.4 21.3 10.1 13 8.7ZM3.2 22.6 2.7 13.9 11 15.3Z'),
+    hanger: pl('M9.3 6.9A2.8 2.8 0 1 1 12 9.5V11L2.6 17.2Q1 19.4 4 19.4H20Q23 19.4 21.4 17.2L12 11', 2.5),
+    hart: pv(P_HART),
+    stoel: pd(5.4, 1.8, 13.2, 9.4, 2) + pd(3, 12.4, 18, 3.8, 1.3) + pd(4.4, 15, 3, 7, .9) + pd(16.6, 15, 3, 7, .9),
+    fiets: pr(5.4, 15.8, 4.9) + pr(5.4, 15.8, 2.6, '~') + pr(18.6, 15.8, 4.9) + pr(18.6, 15.8, 2.6, '~') + pl('M5.4 15.8 9 8.6H15.6L18.6 15.8M9 8.6 12.2 15.8H5.4M7.4 5.6H10.4M14.4 5H17', 2),
+    schuur: pv('M1.1 11 5.3 4.8 12 2 18.7 4.8 22.9 11H20.7V20.7H3.3V11Z') + pd(6.7, 10, 10.6, 10.8, 0, '~') + pl('M7.3 10.9 16.7 20M16.7 10.9 7.3 20', 1.85) + pd(10, 5.6, 4, 2, .5, '~'),
+    automaat: pd(4, 1.5, 16, 21, 2) + pd(6.5, 4.3, 7, 9, 1, '~') + pd(15.7, 5.4, 2.1, 4, 1, '~') + pd(7.5, 16.4, 9, 3, 1, '~') + pl('M10 4V13.8M6.3 8.8H14', 1.75),
+    boek: pv('M1.5 4Q6 2.6 10.8 5.2V20.5Q6 17.8 1.5 19ZM22.5 4Q18 2.6 13.2 5.2V20.5Q18 17.8 22.5 19Z'),
+    kastje: pd(3.2, 2, 17.6, 18, 1.8) + pd(4.5, 18, 3, 4, 1) + pd(16.5, 18, 3, 4, 1) + '<g transform="translate(4 2.2) scale(.67)">' + pv(P_HART, '~') + '</g>' + pl('M4 16.5H20', 1.7, '~'),
+    oliebollen: pr(12, 5.7, 3.8) + pr(6.2, 11, 3.4) + pr(17.8, 11, 3.4) + pv('M1.8 15.7H22.2L18 21H6Z'),
+    honing: '<path fill="@" fill-rule="evenodd" d="M6.7 1.3L11.29 3.95L11.29 9.25L6.7 11.9L2.11 9.25L2.11 3.95Z"/><path fill="@" fill-rule="evenodd" d="M17.3 1.3L21.89 3.95L21.89 9.25L17.3 11.9L12.71 9.25L12.71 3.95Z"/><path fill="@" fill-rule="evenodd" d="M12 10.5L16.59 13.15L16.59 18.45L12 21.1L7.41 18.45L7.41 13.15Z"/><path fill="~" fill-rule="evenodd" d="M12 13.6L13.91 14.7L13.91 16.9L12 18L10.09 16.9L10.09 14.7Z"/><path fill="~" fill-rule="evenodd" d="M6.7 4.4L8.61 5.5L8.61 7.7L6.7 8.8L4.79 7.7L4.79 5.5Z"/><path fill="@" fill-rule="evenodd" d="M19.6 14.6C18.385 16.895 17.44 17.975 17.44 19.189999999999998A2.16 2.16 0 1 0 21.76 19.189999999999998C21.76 17.975 20.815 16.895 19.6 14.6Z"/>',
+    sleutel: pv('M13.5 3.1Q16 1.1 19 2L14.9 6.1 18 9.2 22 5.1Q23.8 12.4 15 13.6L7.2 21.3A3.3 3.3 0 0 1 2.7 16.5L10.6 8.7Q10.4 5.2 13.5 3.1Z') + pr(5.5, 18.6, 1.15, '~')
   };
-  function icoon(naam) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICOON[naam] || ICOON.kraam) + '</svg>';
-  }
-  // Zelfde volgorde als saleSubKey() in app.html.
-  var SUB_ICOON = [['kofferbak', 'auto'], ['kerst', 'boom'], ['boek', 'boek'], ['antiek', 'vaas'], ['curiosa', 'vaas'], ['braderie', 'vlag'],
-    ['kinder', 'beer'], ['speelgoed', 'beer'], ['kleding', 'hanger']];
-  var BEURS_ICOON = [['kaarten', 'kaarten'], ['platen', 'plaat'], ['speelgoed', 'beer'], ['kinder', 'beer'], ['modeltrein', 'trein'],
-    ['postzegel', 'zegel'], ['strip', 'boek'], ['hobby', 'wol'], ['antiek', 'vaas'], ['mineralen', 'steen'], ['kleding', 'hanger'],
-    ['game', 'game'], ['verzamel', 'doos']];
-  function verkoopIcoon(v) {
-    if (v.soort === 'oprit') return 'huis';
-    if (v.soort === 'route') return 'route';
-    if (v.soort === 'beurs') {
-      for (var j = 0; j < BEURS_ICOON.length; j++) if ((v.sub || '').indexOf(BEURS_ICOON[j][0]) > -1) return BEURS_ICOON[j][1];
-      return 'ticket';
+  // Vorm van de pin: pad op 36 bij 36 en waar het symbool erin staat.
+  var VORM = {
+    huis: ['M3.3 14.1 16.55 2.4Q18 1.2 19.45 2.4L32.7 14.1Q33.7 15 33.7 16.5V31.5Q33.7 34.1 31.1 34.1H4.9Q2.3 34.1 2.3 31.5V16.5Q2.3 15 3.3 14.1Z', 'translate(6.4 9.25) scale(.965)'],
+    huizen: ['M1.8 11.6Q1.8 10.6 2.7 9.6L8.7 3.5Q9.85 2.25 11.1 3.5L18 10.3 24.9 3.5Q26.15 2.25 27.3 3.5L33.3 9.6Q34.2 10.6 34.2 11.6V30.8Q34.2 33.4 31.6 33.4H4.4Q1.8 33.4 1.8 30.8Z', 'translate(5.7 12.3) scale(1.07)'],
+    kraam: ['M6.7 1.8H29.3Q30.6 1.8 31.2 3.1L34.25 10Q34.3 14.5 29.7 12.9V24.4H31.8Q33.4 24.4 33.4 26.1V26.5Q33.4 28 31.8 28H30.5V32.2Q30.5 34 28.6 34H7.4Q5.5 34 5.5 32.2V28H4.2Q2.6 28 2.6 26.5V26.1Q2.6 24.4 4.2 24.4H6.3V12.9Q1.7 14.5 1.75 10L4.8 3.1Q5.4 1.8 6.7 1.8Z', 'translate(7.92 8.32) scale(.84)'],
+    schild: ['M5 2.5H31Q33.2 2.5 33.2 4.7V18.2Q33.2 28.5 18 34.1Q2.8 28.5 2.8 18.2V4.7Q2.8 2.5 5 2.5Z', 'translate(6 4)'],
+    rond: ['M18 1.65A16.35 16.35 0 1 1 18 34.35A16.35 16.35 0 1 1 18 1.65Z', 'translate(6 6)']
+  };
+  // Soort pin: [vorm, kleur, kleur van het symbool]. Vorm 'los' = alleen het symbool, met witte rand.
+  var PINSOORT = {
+    oprit: ['huis', '#F2A830', P_INKT], route: ['huizen', '#E07B39', P_INKT], markt: ['kraam', '#3A6B4A', P_WIT], kerst: ['kraam', '#B4262F', P_WIT],
+    beurs: ['rond', '#7A4E8C', P_WIT], winkel: ['schild', '#8A5A2B', P_WIT], weekmarkt: ['kraam', '#1F7A8C', P_WIT], boer: ['schild', '#6F8A2B', P_INKT],
+    automaat: ['los', '#6F8A2B'], ruilkast: ['los', '#5562A8'], honing: ['los', '#C97F0A'], repair: ['rond', '#5562A8', P_WIT], oliebol: ['rond', '#C98A3A', P_INKT]
+  };
+  var pinKlaar = {}, pinNr = 0;
+  function pinSvg(soort, naam) {
+    var code = soort + '/' + naam, uit = pinKlaar[code];
+    if (!uit) {
+      var s = PINSOORT[soort], v = VORM[s[0]], teken = SYMBOOL[naam], binnen;
+      if (!v) {
+        var los = teken.replace(/@/g, s[1]).replace(/~/g, P_WIT);
+        binnen = '<g transform="translate(2.4 2.4) scale(1.3)"><g class="yg-rand" stroke="' + P_WIT + '" stroke-width="3.1" stroke-linejoin="round">' + los + '</g>' + los + '</g>';
+      } else {
+        var olie = soort === 'oliebol', vul = olie ? 'url(#yg-olie-0)' : s[1];
+        teken = teken.replace(/@/g, s[2]).replace(/~/g, s[1]);
+        if (olie) teken = '<g stroke="#FFF5D9" stroke-width="1.45" stroke-linejoin="round">' + teken + '</g>' + teken;
+        binnen = (olie ? '<defs><radialGradient id="yg-olie-0" cx="35%" cy="30%" r="95%"><stop offset=".18" stop-color="#F4D9A0"/><stop offset=".45" stop-color="#C98A3A"/><stop offset="1" stop-color="#8E5520"/></radialGradient></defs>' : '') +
+          '<path class="yg-rand" d="' + v[0] + '" fill="none" stroke="' + P_INKT + '" stroke-opacity=".44" stroke-width="3.1" stroke-linejoin="round"/>' +
+          '<path d="' + v[0] + '" fill="' + vul + '" stroke="' + P_WIT + '" stroke-width="1.85" stroke-linejoin="round"/><g transform="' + v[1] + '">' + teken + '</g>';
+      }
+      uit = pinKlaar[code] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true">' + binnen + '</svg>';
     }
-    for (var i = 0; i < SUB_ICOON.length; i++) if ((v.sub || '').indexOf(SUB_ICOON[i][0]) > -1) return SUB_ICOON[i][1];
-    return 'kraam';
+    // Elk verloop een eigen id: anders verdwijnt de kleur als de eerste pin van de kaart gaat.
+    return soort === 'oliebol' ? uit.replace(/yg-olie-0/g, 'yg-olie-' + (++pinNr)) : uit;
   }
-  var WINKEL_ICOON = { vintage: 'hanger', antiek: 'vaas', boeken: 'boek', platen: 'plaat', meubels: 'stoel', fietsen: 'fiets', kinder: 'beer', goede_doel: 'hart' };
-  var PLEK_ICOON = { markt: 'kraam', winkel: 'blad', automaat: 'automaat', minibieb: 'boek', weggeefkast: 'cadeau' };
+  function zoekSymbool(rij, sub, anders) {
+    for (var i = 0; i < rij.length; i++) if (sub.indexOf(rij[i][0]) > -1) return rij[i][1];
+    return anders;
+  }
+  var MARKT_SYMBOOL = [['kofferbak', 'auto'], ['kerst', 'boom'], ['boek', 'boeken'], ['antiek', 'vaas'], ['curiosa', 'lamp'], ['brocant', 'lamp'], ['braderie', 'vlaggen'],
+    ['vlooien', 'tafel'], ['snuffel', 'tafel'], ['kinder', 'beer'], ['speelgoed', 'beer'], ['vintage', 'bril'], ['kleding', 'shirt'], ['jaarmarkt', 'tent'],
+    ['vrijmarkt', 'kroon'], ['konings', 'kroon'], ['kleedjes', 'kroon'], ['streek', 'appel'], ['boeren', 'appel'], ['kunst', 'palet'], ['avond', 'maan'], ['nacht', 'maan'],
+    ['overig', 'kaartje'], ['anders', 'kaartje']];
+  var BEURS_SYMBOOL = [['kaarten', 'kaarten'], ['platen', 'plaat'], ['speelgoed', 'steentje'], ['kinder', 'romper'], ['modeltrein', 'trein'], ['postzegel', 'zegel'],
+    ['strip', 'tekstwolk'], ['hobby', 'schaar'], ['antiek', 'klok'], ['mineralen', 'edelsteen'], ['kleding', 'shirt'], ['game', 'game'], ['verzamel', 'vitrine']];
+  var WINKEL_SYMBOOL = { vintage: 'hanger', tweedehands: 'hanger', antiek: 'vaas', boeken: 'boeken', platen: 'plaat', meubels: 'stoel', fietsen: 'fiets', kinder: 'beer', goede_doel: 'hart' };
+  // Honing en Repair Café staan klaar voor als we die plekken hebben.
+  var PLEK_PIN = { markt: ['weekmarkt', 'mand'], winkel: ['boer', 'schuur'], automaat: ['automaat', 'automaat'], minibieb: ['ruilkast', 'boek'], weggeefkast: ['ruilkast', 'kastje'], honing: ['honing', 'honing'], repair: ['repair', 'sleutel'] };
+  function pinKleur(v) { return v.kerst ? 'kerst' : v.soort; }
+  function verkoopPin(v) {
+    if (v.soort === 'oprit') return pinSvg('oprit', 'bord');
+    if (v.soort === 'route') return pinSvg('route', 'route');
+    if (v.soort === 'beurs') return pinSvg('beurs', zoekSymbool(BEURS_SYMBOOL, v.sub || '', 'ticket'));
+    return v.kerst ? pinSvg('kerst', 'boom') : pinSvg('markt', zoekSymbool(MARKT_SYMBOOL, v.sub || '', 'kraam'));
+  }
+  // Wat iemand leest bij aanwijzen en wat een schermlezer voorleest.
+  function pinTitel(v) { return [v.titel, dagTekst(v), nuBezig(v) ? YG.t('map.now') : '', v.foto ? YG.t('map.poster') : ''].filter(Boolean).join(', '); }
   // Pin-HTML voor vaste plekken; ook gebruikt door de app (app.html).
-  function winkelPinHtml(w) { return '<span class="yg-vast yg-vast--winkel">' + icoon(WINKEL_ICOON[w.soort] || 'kringloop') + '</span>'; }
-  function plekPinHtml(p, laag) { return '<span class="yg-vast yg-vast--' + laag + '">' + icoon(PLEK_ICOON[p.soort]) + '</span>'; }
+  function winkelPinHtml(w) { return '<span class="yg-vast yg-vast--winkel">' + pinSvg('winkel', WINKEL_SYMBOOL[w.soort] || 'kringloop') + '</span>'; }
+  function plekPinHtml(p, laag) { var k = PLEK_PIN[p.soort] || PLEK_PIN.winkel; return '<span class="yg-vast yg-vast--' + laag + '">' + pinSvg(k[0], k[1]) + '</span>'; }
+  function kraamPinHtml() { return '<span class="yg-oliebol">' + pinSvg('oliebol', 'oliebollen') + '</span>'; }
+
+  // Nu bezig (groene stip die pulseert): de verkoper zegt het zelf, of anders
+  // is het vandaag en binnen de opgegeven tijden. Zonder tijden zeggen we niets.
+  function minuten(t) { return parseInt(t.slice(0, 2), 10) * 60 + parseInt(t.slice(3, 5), 10); }
+  function nuBezig(v) {
+    if (!isVandaag(v)) return false;
+    if (LIVE[v.id]) return LIVE[v.id] !== 'gesloten';
+    var n = nuMinuten();
+    return !!(v.begin && v.eind) && n >= minuten(v.begin) && n < minuten(v.eind);
+  }
+  var AFFICHE = '<svg class="yg-kpin__affiche" viewBox="0 0 14 16" aria-hidden="true"><g transform="rotate(7 7 8)"><rect x="1.8" y="1.6" width="10.4" height="12.8" rx="1.2" fill="#fff" stroke="#1E2922" stroke-width="1.3"/><rect x="3.7" y="3.5" width="6.6" height="5" rx=".5" fill="#E07B39"/><path d="M4.2 10.4H9.8M4.2 12.3H7.8" stroke="#1E2922" stroke-width="1.1" stroke-linecap="round"/></g></svg>';
+  function verkoopPinHtml(v, klein, gekozen, tijd, kant) {
+    return '<span class="yg-kpin yg-kpin--' + pinKleur(v) + (klein ? ' yg-kpin--klein' : '') + (gekozen ? ' is-selected' : '') + '"' + grootAttr(v) + '>' + verkoopPin(v) +
+      (v.foto ? AFFICHE : '') + (nuBezig(v) ? '<i class="yg-kpin__nu"></i>' : '') +
+      (tijd ? '<span class="yg-kpin__tijd yg-kpin__tijd--' + kant + ' yg-num">' + esc(tijd) + '</span>' : '') + '</span>';
+  }
 
   function kaartje(v) {
     var li = document.createElement('li');
@@ -691,6 +774,19 @@
       : v.dagen.length > 2 ? dagKort(v.dagen[0]) + '–' + dagKort(v.dagen[v.dagen.length - 1]) : dagKort(v.dagen[0]);
     return v.begin ? d + ' ' + uur(v.begin) : d;
   }
+  // Op de kaart zo kort mogelijk: "za 9:00", "za/zo 9:00". Nu bezig: "tot 16:00".
+  function kortLabel(v, metDatum) {
+    if (nuBezig(v) && v.eind) return YG.t('map.until', { t: uur(v.eind) });
+    if (metDatum) return label(v, true);
+    var d = dagKort(v.dagen[0]);
+    if (v.dagen.length > 1) d += (v.dagen.length === 2 ? '/' : '–') + dagKort(v.dagen[v.dagen.length - 1]);
+    return v.begin ? d + ' ' + uur(v.begin) : d;
+  }
+  var meetvlak = null;
+  function tekstBreed(t) {
+    if (!meetvlak) { meetvlak = document.createElement('canvas').getContext('2d'); meetvlak.font = '600 12px Geologica, sans-serif'; }
+    return Math.ceil(meetvlak.measureText(t).width) + 12;
+  }
   function tijden(v) { return v.begin ? uur(v.begin) + (v.eind ? ' ' + YG.t('time.until') + ' ' + uur(v.eind) : '') : ''; }
 
   // ── Plaats zoeken: PDOK voor NL (zoals de app), Nominatim voor BE ─────
@@ -761,10 +857,10 @@
     var groepen = null, groepenVan = null, versie = 0;
 
     // Ver uitgezoomd (zoals de app): verkopen dicht bij elkaar worden één
-    // bolletje met het aantal; een losse verkoop is een stip. Elke soort heeft
+    // bolletje met het aantal; een losse verkoop is een kleine pin. Elke soort heeft
     // eigen bolletjes in eigen kleur, zodat garagesales niet in het groen van de
     // markten verdwijnen. Klik op een bolletje zoomt in; vanaf GROEP_TOT_ZOOM
-    // staan de prijskaartjes.
+    // staan alle pins los.
     function groepIcoon(soort) {
       return function (cluster) {
         // Winkels kleiner: verkopen blijven het opvallendst.
@@ -786,8 +882,8 @@
       groepen = { winkel: nieuweGroep('winkel'), boer: nieuweGroep('boer'), weekmarkt: nieuweGroep('weekmarkt'), oliebol: nieuweGroep('oliebol'), markt: nieuweGroep('markt'), kerst: nieuweGroep('kerst'), beurs: nieuweGroep('beurs'), route: nieuweGroep('route'), oprit: nieuweGroep('oprit') };
       state.lijst.forEach(function (v) {
         var m = L.marker([v.lat, v.lng], {
-          icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-dot yg-dot--' + v.soort + (v.kerst ? ' yg-dot--kerst' : '') + '"' + grootAttr(v) + '></span>', iconSize: [0, 0] }),
-          title: v.titel, keyboard: true
+          icon: L.divIcon({ className: 'yg-pin', html: verkoopPinHtml(v, true, state.gekozen === v.id), iconSize: [0, 0] }),
+          title: pinTitel(v), keyboard: true, riseOnHover: true
         });
         meetPin(m, v.id);
         m.on('click', function () { if (opties.opKlik) opties.opKlik(v); });
@@ -806,7 +902,7 @@
     }
     function weg() { if (groepen) { Object.keys(groepen).forEach(function (k) { map.removeLayer(groepen[k]); }); groepen = null; groepenVan = null; } }
 
-    // Kringloopwinkel: vierkante bruine pin.
+    // Kringloopwinkel: bruin schild.
     function winkelPin(w) {
       var m = L.marker([w.lat, w.lng], {
         icon: L.divIcon({ className: 'yg-pin', html: winkelPinHtml(w), iconSize: [0, 0] }),
@@ -828,10 +924,10 @@
       return m;
     }
 
-    // Oliebollenkraam: ronde goudbruine bol met poedersuiker.
+    // Oliebollenkraam: ronde goudbruine pin met een schaal bollen.
     function kraamPin(k) {
       var m = L.marker([k.lat, k.lng], {
-        icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-oliebol"></span>', iconSize: [0, 0] }),
+        icon: L.divIcon({ className: 'yg-pin', html: kraamPinHtml(), iconSize: [0, 0] }),
         title: kraamTitel(k), keyboard: true, zIndexOffset: -50
       });
       meetPin(m, k.id);
@@ -842,10 +938,18 @@
     function prioriteit(a, b) {
       if (state.gekozen === a.id) return -1;
       if (state.gekozen === b.id) return 1;
+      if (nuBezig(a) !== nuBezig(b)) return nuBezig(a) ? -1 : 1;
       if (opties.voorrang && a.soort !== b.soort) return VOLGORDE[a.soort] - VOLGORDE[b.soort];
       if (state.midden) return afstand(state.midden, a) - afstand(state.midden, b);
       return (a.dagen[0] + (a.begin || '')).localeCompare(b.dagen[0] + (b.begin || ''));
     }
+
+    // Begint of stopt er iets, dan komt of gaat de groene stip vanzelf.
+    var bezig = '';
+    function wieBezig() { return state.lijst.filter(nuBezig).map(function (v) { return v.id; }).join(); }
+    function ververs() { var nu = wieBezig(); if (nu === bezig || !map._loaded) return; bezig = nu; versie++; teken(); }
+    document.addEventListener('yg-live', ververs);
+    setInterval(function () { if (!document.hidden) ververs(); }, 60000);
 
     var verborgen = false;   // Mijn route: alleen de stops, de rest even weg
     function teken() {
@@ -861,33 +965,35 @@
       if (!groeperen) ['boer', 'weekmarkt'].forEach(function (l) { state.plekken[l].forEach(function (p) { if (grens.contains([p.lat, p.lng])) plekPin(p, l).addTo(laag); }); });
       if (!opties.stil && map.getZoom() >= RUILKAST_ZOOM) state.plekken.ruilkast.forEach(function (p) { if (grens.contains([p.lat, p.lng])) plekPin(p, 'ruilkast').addTo(laag); });
       var maxKaartjes = opties.maxKaartjes || 40;
-      zichtbaar.forEach(function (v, i) {
+      // Eerst de pins (de belangrijkste groot), dan pas de tijden op de plekken die overblijven.
+      function raakt(x) { return bezet.some(function (b) { return x[0] < b[2] && x[2] > b[0] && x[1] < b[3] && x[3] > b[1]; }); }
+      function vak(p, r) { return [p.x - r, p.y - r, p.x + r, p.y + r]; }
+      if (!groeperen) state.winkels.concat(state.kramen, state.plekken.boer, state.plekken.weekmarkt).forEach(function (x) { if (grens.contains([x.lat, x.lng])) bezet.push(vak(map.latLngToContainerPoint([x.lat, x.lng]), 12)); });
+      var groot = [];
+      var plaats = zichtbaar.map(function (v) {
         var p = map.latLngToContainerPoint([v.lat, v.lng]);
-        var tekst = label(v, state.metDatum);
-        var w = tekst.length * 7.4 + 47;
-        var box = { x1: p.x - w / 2 - 4, x2: p.x + w / 2 + 4, y1: p.y - 38, y2: p.y + 2 };
-        var vrij = i < maxKaartjes && !bezet.some(function (b) { return box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1; });
-        var m;
-        if (vrij) {
-          bezet.push(box);
-          // Stip links: lichtgroen als er een echt affiche of eigen foto is (hover toont hem groot).
-          var cls = 'yg-tag' + (v.soort === 'route' ? ' yg-tag--route' : v.soort === 'oprit' ? ' yg-tag--oprit' : v.soort === 'beurs' ? ' yg-tag--beurs' : '') + (v.kerst ? ' yg-tag--kerst' : '') + (v.foto ? ' yg-tag--affiche' : '') + (state.gekozen === v.id ? ' is-selected' : '');
-          m = L.marker([v.lat, v.lng], {
-            icon: L.divIcon({ className: 'yg-pin', html: '<span class="' + cls + '"' + grootAttr(v) + '>' + icoon(verkoopIcoon(v)) + esc(tekst) + '</span>', iconSize: [0, 0] }),
-            keyboard: true, title: v.titel, riseOnHover: true, zIndexOffset: state.gekozen === v.id ? 1000 : 500 - i
-          });
-        } else {
-          m = L.circleMarker([v.lat, v.lng], {
-            radius: 6, weight: 2, color: '#FFFFFF', fillOpacity: 1,
-            fillColor: v.kerst ? '#B4262F' : v.soort === 'route' ? '#E07B39' : v.soort === 'oprit' ? '#F2A830' : v.soort === 'beurs' ? '#7A4E8C' : '#3A6B4A'
-          });
+        var klein = state.gekozen !== v.id && groot.some(function (g) { return Math.abs(g.x - p.x) < 26 && Math.abs(g.y - p.y) < 26; });
+        if (!klein) groot.push(p);
+        bezet.push(vak(p, klein ? 12 : 18));
+        return { p: p, r: klein ? 12 : 18, klein: klein };
+      });
+      zichtbaar.forEach(function (v, i) {
+        var q = plaats[i], p = q.p, tekst = '', kant = '';
+        if (i < maxKaartjes && !q.klein) {
+          var t = kortLabel(v, state.metDatum), w = tekstBreed(t), r = q.r + 2;
+          var kanten = { rechts: [p.x + r, p.y - 9, p.x + r + w, p.y + 9], links: [p.x - r - w, p.y - 9, p.x - r, p.y + 9], onder: [p.x - w / 2, p.y + r, p.x + w / 2, p.y + r + 18] };
+          Object.keys(kanten).some(function (n) { if (raakt(kanten[n])) return false; kant = n; tekst = t; bezet.push(kanten[n]); return true; });
         }
+        var gekozen = state.gekozen === v.id;
+        var m = L.marker([v.lat, v.lng], {
+          icon: L.divIcon({ className: 'yg-pin', html: verkoopPinHtml(v, q.klein, gekozen, tekst, kant), iconSize: [0, 0] }),
+          keyboard: true, title: pinTitel(v), riseOnHover: true, zIndexOffset: gekozen ? 1000 : 500 - i
+        });
         meetPin(m, v.id);
         m.on('click', function () { if (opties.opKlik) opties.opKlik(v); });
         m.on('mouseover', function () { if (opties.opWijs) opties.opWijs(v.id, true); });
         m.on('mouseout', function () { if (opties.opWijs) opties.opWijs(v.id, false); });
         m.addTo(laag);
-        if (!vrij && v.foto && m.getElement()) m.getElement().setAttribute('data-groot', v.foto);
         markers[v.id] = m;
       });
       tekenMidden();
@@ -910,7 +1016,7 @@
     return {
       map: map,
       zet: function (lijst, midden, extra) {
-        state.lijst = lijst; state.midden = midden || null; state.metDatum = !!(extra && extra.metDatum); versie++;
+        state.lijst = lijst; bezig = wieBezig(); state.midden = midden || null; state.metDatum = !!(extra && extra.metDatum); versie++;
         if (map._loaded) teken();
       },
       kies: function (id) { state.gekozen = id; teken(); },
@@ -918,9 +1024,8 @@
       kramen: function (lijst) { state.kramen = lijst || []; versie++; if (map._loaded) teken(); },
       plekken: function (laag, lijst) { state.plekken[laag] = lijst || []; versie++; if (map._loaded) teken(); },
       licht: function (id, aan) {
-        var m = markers[id]; if (!m) return;
-        if (m.getElement) { var e = m.getElement(); if (e && e.firstChild) e.firstChild.classList.toggle('is-selected', aan || state.gekozen === id); }
-        else m.setStyle({ radius: aan ? 9 : 6 });
+        var e = markers[id] && markers[id].getElement();
+        if (e && e.firstChild) e.firstChild.classList.toggle('is-selected', aan || state.gekozen === id);
       },
       verberg: function (aan) { verborgen = !!aan; if (map._loaded) teken(); },
       teken: teken
@@ -990,11 +1095,11 @@
     document.addEventListener('keydown', verberg);
   })();
 
-  window.YGKaart = { bordje: bordje, naarSite: naarSite, bordjes: bordjes, haalLijst: haalLijst, haalPas: haalPas,
+  window.YGKaart = { pinSvg: pinSvg, AFFICHE: AFFICHE, kraamPinHtml: kraamPinHtml, nuBezig: nuBezig, bordje: bordje, naarSite: naarSite, bordjes: bordjes, haalLijst: haalLijst, haalPas: haalPas,
     laad: laad, locaties: locaties, locatieTekst: locatieTekst, periode: periode, inPeriode: inPeriode, voegSamen: voegSamen, afstand: afstand,
     label: label, tijden: tijden, dagKort: dagKort, dagLang: dagLang, vandaagISO: vandaagISO, nuMinuten: nuMinuten,
     detail: detail, winkels: winkels, kramen: kramen, plekken: plekken, plekPopupHtml: plekPopupHtml, plekTitel: plekTitel,
-    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, isVintage: function (w) { return !!VINTAGE[w.soort]; }, stopKraam: stopKraam, liveStart: liveStart, liveVan: liveVan, liveTekst: liveTekst, livePlek: livePlek, liveVul: liveVul, isVandaag: isVandaag, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, icoon: icoon, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, meetZoek: meetZoek, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
+    plekSoort: plekSoort, plekBeeld: plekBeeld, plekLaag: plekLaag, plekLink: plekLink, winkelLink: winkelLink, marktdagenTekst: marktdagenTekst, aanbodTekst: aanbodTekst, winkelSoort: winkelSoort, isVintage: function (w) { return !!VINTAGE[w.soort]; }, stopKraam: stopKraam, liveStart: liveStart, liveVan: liveVan, liveTekst: liveTekst, livePlek: livePlek, liveVul: liveVul, isVandaag: isVandaag, stopPlek: stopPlek, vandaagMarkt: vandaagMarkt, kraamPopupHtml: kraamPopupHtml, kraamPeriode: kraamPeriode, kraamTitel: kraamTitel, kraamNu: kraamNu, stopVan: stopVan, stopWinkel: stopWinkel, routeKnop: routeKnop, winkelPopupHtml: winkelPopupHtml, winkelPinHtml: winkelPinHtml, plekPinHtml: plekPinHtml, openingstijden: openingstijden, inDuitsland: inDuitsland, kaartje: kaartje, beeldHtml: beeldHtml, dagTekst: dagTekst, soortTekst: soortTekst, link: link, plus: plus, beeld: beeld, VOLGORDE: VOLGORDE, zoekPlaats: zoekPlaats, meetZoek: meetZoek, bewaarPlek: bewaarPlek, bewaardePlek: bewaardePlek, vergeetPlek: vergeetPlek, onthoudPlek: onthoudPlek, maakKaart: maakKaart, esc: esc,
     NL_MIDDEN: NL_MIDDEN, SUPABASE_URL: SUPABASE_URL, SUPABASE_ANON_KEY: SUPABASE_ANON_KEY
   };
 })();

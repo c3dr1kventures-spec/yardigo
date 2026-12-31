@@ -69,15 +69,15 @@ test('kaart: korter dan een seconde of buiten beeld telt niet', async () => {
   const s = await open(`/kaart?lat=53.20&lng=6.56&p=Groningen&${MT}`);
   await s.p.waitForTimeout(2500); await s.stuurNu(); assert.equal(s.n('map_pin_impression'), 0); await s.ctx.close();
   const k = await open(`/kaart?lat=51.45&lng=5.48&p=Eindhoven&${MT}`);
-  await k.p.waitForSelector('.yg-tag:not(.yg-tag--inline)');
+  await k.p.waitForSelector('.yg-kpin');
   for (let i = 0; i < 6; i++) { await k.p.mouse.move(800, 400); await k.p.mouse.wheel(0, i % 2 ? -240 : 240); await k.p.waitForTimeout(350); }
   await k.stuurNu(); assert.equal(k.n('map_pin_impression'), 0); assert.equal(k.n('map_used') <= 1, true); await k.ctx.close();
 });
 
 test('kaart: klik op pin, rij, filter, laag, winkelroute en zoeken', async () => {
   const s = await open(`/kaart?lat=51.45&lng=5.48&p=Eindhoven&${MT}`);
-  await s.p.waitForSelector('.yg-tag:not(.yg-tag--inline)'); await s.p.waitForTimeout(400);
-  await s.p.click('#kaart .yg-tag'); await s.p.waitForTimeout(400); await s.stuurNu();
+  await s.p.waitForSelector('.yg-kpin'); await s.p.waitForTimeout(400);
+  await s.p.click('#kaart .yg-kpin'); await s.p.waitForTimeout(400); await s.stuurNu();
   assert.equal(s.n('map_pin_click', V2), 1); assert.equal(s.n('map_pin_impression', V2), 1);
   // Popup van de verkoop blijft open: klikken op een andere pin moet dan ook werken.
   await s.p.click('#winkels'); await s.p.waitForSelector('.yg-vast--winkel'); await s.p.waitForTimeout(300);

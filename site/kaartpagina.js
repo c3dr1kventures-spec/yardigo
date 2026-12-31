@@ -204,7 +204,7 @@
   function vastPopup(p) {
     sluitPopup();
     var html = p._laag === 'kramen' ? K.kraamPopupHtml(p) : p._laag === 'winkels' || p._laag === 'vintage' ? K.winkelPopupHtml(p) : K.plekPopupHtml(p);
-    popup = L.popup({ className: 'yg-popup', offset: [0, -8], autoPanPaddingTopLeft: [20, 20], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
+    popup = L.popup({ className: 'yg-popup', offset: [0, -11], autoPanPaddingTopLeft: [20, 20], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
       .setLatLng([p.lat, p.lng]).setContent(html).openOn(kaart.map);
   }
 
@@ -247,7 +247,7 @@
       deelKnop() + '</div></div>';
     // Eerst centreren, dan openen: het popupje schuift de kaart daarna zelf bij.
     if (centreer) kaart.map.panTo([v.lat, v.lng], { animate: false });
-    popup = L.popup({ className: 'yg-popup', offset: [0, -30], autoPanPaddingTopLeft: [20, klein ? 8 : 70], autoPanPaddingBottomRight: [20, klein ? 8 : 20], maxWidth: 300 }).setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
+    popup = L.popup({ className: 'yg-popup', offset: [0, -16], autoPanPaddingTopLeft: [20, klein ? 8 : 70], autoPanPaddingBottomRight: [20, klein ? 8 : 20], maxWidth: 300 }).setLatLng([v.lat, v.lng]).setContent(html).openOn(kaart.map);
     document.querySelectorAll('.yg-row.is-hot').forEach(function (x) { x.classList.remove('is-hot'); });
     var rij = document.querySelector('.yg-row[data-id="' + v.id + '"]');
     if (rij) { rij.classList.add('is-hot'); rij.scrollIntoView({ block: 'nearest' }); }
@@ -503,17 +503,17 @@
       naTekenen: lijst,
       opKraam: function (k) {
         sluitPopup();
-        popup = L.popup({ className: 'yg-popup', offset: [0, -8], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
+        popup = L.popup({ className: 'yg-popup', offset: [0, -11], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
           .setLatLng([k.lat, k.lng]).setContent(K.kraamPopupHtml(k)).openOn(kaart.map);
       },
       opWinkel: function (w) {
         sluitPopup();
-        popup = L.popup({ className: 'yg-popup', offset: [0, -8], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
+        popup = L.popup({ className: 'yg-popup', offset: [0, -11], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
           .setLatLng([w.lat, w.lng]).setContent(K.winkelPopupHtml(w)).openOn(kaart.map);
       },
       opPlek: function (p) {
         sluitPopup();
-        popup = L.popup({ className: 'yg-popup', offset: [0, -8], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
+        popup = L.popup({ className: 'yg-popup', offset: [0, -11], autoPanPaddingTopLeft: [20, 70], autoPanPaddingBottomRight: [20, 20], maxWidth: 300 })
           .setLatLng([p.lat, p.lng]).setContent(K.plekPopupHtml(p)).openOn(kaart.map);
       }
     });

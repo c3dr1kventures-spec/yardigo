@@ -10560,7 +10560,7 @@ function kramenAan(aan, start) {
   }) : L.layerGroup();
   _kramen.forEach(function(k) {
     L.marker([k.lat, k.lng], {
-      icon: L.divIcon({ className: 'yg-pin', html: '<span class="yg-oliebol"></span>', iconSize: [0, 0] }),
+      icon: L.divIcon({ className: 'yg-pin', html: YGKaart.kraamPinHtml(), iconSize: [0, 0] }),
       title: YGKaart.kraamTitel(k), zIndexOffset: -50
     }).bindPopup(function() { return kraamPopupApp(k); }, { className: 'yg-winkelpopup', minWidth: 230, maxWidth: 260, autoPanPaddingTopLeft: [16, 64], autoPanPaddingBottomRight: [16, 16] }).addTo(_kraamLaag);
   });

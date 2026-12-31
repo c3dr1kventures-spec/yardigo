@@ -163,18 +163,51 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-chip--day[aria-pressed="true"] { border-color: var(--yg-ink); background: var(--yg-ink); color: #FFFFFF; }
 .yg-chip .yg-count { font-weight: 500; opacity: .75; }
 
-/* Kleine merktekens per soort, voor chips, legenda en lijsten. */
-.yg-mark { display: inline-block; flex: none; }
-.yg-mark--markt { width: 16px; height: 10px; border-radius: 3px 5px 5px 3px; background: var(--yg-forest); }
-.yg-mark--route { width: 18px; height: 0; border-top: 3px dashed var(--yg-terra); }
-.yg-mark--oprit { width: 13px; height: 13px; background: var(--yg-amber); clip-path: polygon(50% 0, 100% 42%, 100% 100%, 0 100%, 0 42%); }
-.yg-mark--beurs { width: 13px; height: 11px; border-radius: 2px; background: var(--yg-plum); clip-path: polygon(0 0, 100% 0, 100% 35%, 85% 50%, 100% 65%, 100% 100%, 0 100%, 0 65%, 15% 50%, 0 35%); }
-.yg-mark--winkel { width: 12px; height: 12px; border-radius: 3px; background: var(--yg-wood); }
-.yg-mark--oliebol { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F4D9A0 0 18%, #C98A3A 45%, #8E5520 100%); box-shadow: inset 0 0 0 1px rgba(90, 50, 15, .35); }
+/* Kleine merktekens per soort, voor chips, legenda en lijsten: dezelfde pins als op
+   de kaart. De plaatjes maakt scripts/maak-pins.mjs uit site/kaart.js. */
+.yg-mark { display: inline-block; flex: none; width: 20px; height: 20px; margin: -2px 0; background: center / contain no-repeat; }
+.yg-mark--markt { background-image: url(img/pins/markt.svg); }
+.yg-mark--route { background-image: url(img/pins/route.svg); }
+.yg-mark--oprit { background-image: url(img/pins/oprit.svg); }
+.yg-mark--beurs { background-image: url(img/pins/beurs.svg); }
+.yg-mark--kerst { background-image: url(img/pins/kerst.svg); }
+.yg-mark--winkel { background-image: url(img/pins/winkel.svg); }
+.yg-mark--vintage { background-image: url(img/pins/vintage.svg); }
+.yg-mark--oliebol { background-image: url(img/pins/oliebol.svg); }
+.yg-mark--weekmarkt { background-image: url(img/pins/weekmarkt.svg); }
+.yg-mark--boer { background-image: url(img/pins/boer.svg); }
+.yg-mark--ruilkast { background-image: url(img/pins/ruilkast.svg); }
+.yg-mark--affiche { width: 14px; height: 16px; margin: 0; background-image: url(img/pins/affiche.svg); }
+.yg-mark--nu { width: 10px; height: 10px; margin: 0 3px; border-radius: 50%; background: #2FBF4A; box-shadow: 0 0 0 3px rgba(47, 191, 74, .28); }
 
 /* ── Kaartpins ───────────────────────────────────────────────────────── */
-/* Prijskaartje: verkoop met dag en tijd. Plaats met left/top op het punt;
-   het puntje onderaan wijst naar de locatie. */
+/* Verkoop: een pin die zegt wat het is. Het midden van de pin is de plek. */
+.yg-kpin { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; cursor: pointer; }
+.yg-kpin--klein { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+.yg-kpin > svg:first-child { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .14s ease-out; }
+.yg-kpin:hover > svg:first-child, .yg-kpin.is-selected > svg:first-child { transform: scale(1.18); }
+.yg-kpin.is-selected .yg-rand { stroke: var(--yg-ink); stroke-opacity: 1; stroke-width: 6; }
+.leaflet-marker-icon:focus-visible .yg-kpin { outline: 3px solid var(--yg-focus); outline-offset: 3px; border-radius: 8px; }
+/* Tijd ernaast, alleen als er plek is. */
+.yg-kpin__tijd { position: absolute; padding: 0 5px; border-radius: 5px; background: rgba(255, 255, 255, .92); color: var(--yg-ink); font: 600 12px/18px var(--yg-font); white-space: nowrap; }
+.yg-kpin__tijd--rechts { left: 100%; top: 50%; margin: -9px 0 0 3px; }
+.yg-kpin__tijd--links { right: 100%; top: 50%; margin: -9px 3px 0 0; }
+.yg-kpin__tijd--onder { left: 50%; top: 100%; margin-top: 3px; transform: translateX(-50%); }
+/* Affiche of eigen foto: een klein blaadje op de hoek (hover toont hem groot). */
+.yg-kpin__affiche { position: absolute; right: -4px; bottom: -3px; width: 14px; height: 16px; }
+.yg-kpin--klein .yg-kpin__affiche { width: 10.5px; height: 12px; }
+/* Nu bezig: groene stip die rustig pulseert. */
+.yg-kpin__nu { position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border: 2px solid #FFFFFF; border-radius: 50%; background: #2FBF4A; box-sizing: content-box; animation: yg-nu 2s ease-out infinite; }
+@keyframes yg-nu {
+  0% { box-shadow: 0 0 0 0 rgba(47, 191, 74, .75); }
+  70%, 100% { box-shadow: 0 0 0 11px rgba(47, 191, 74, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yg-kpin > svg:first-child { transition: none; }
+  .yg-kpin__nu { animation: none; box-shadow: 0 0 0 4px rgba(47, 191, 74, .35); }
+}
+
+/* Gekleurd kaartje met dag en tijd, in lijsten (.yg-tag--inline). */
 .yg-tag { position: absolute; transform: translate(-50%, calc(-100% - 6px)); display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 17px; border-radius: 6px 10px 10px 6px; font: 600 13px/1.2 var(--yg-font); white-space: nowrap; background: var(--yg-forest); color: #FFFFFF; border: 0; box-shadow: 0 2px 8px rgba(30, 41, 34, .28); text-decoration: none; cursor: pointer; }
 .yg-tag::before { content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--yg-land); }
 .yg-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid var(--yg-forest); }
@@ -191,8 +224,6 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-tag--kerst { background: var(--yg-kerst); }
 .yg-tag--kerst::after { border-top-color: var(--yg-kerst); }
 .yg-tag--kerst::before { background: #F6D6D8; }
-.yg-dot--kerst { background: var(--yg-kerst); }
-.yg-mark--kerst { width: 16px; height: 10px; border-radius: 3px 5px 5px 3px; background: var(--yg-kerst); }
 .yg-chip.yg-chip--kerst[aria-pressed="true"] { border-color: var(--yg-kerst); background: #FBEAEB; }
 .yg-tag--beurs::after { border-top-color: var(--yg-plum); }
 .yg-tag--beurs::before { background: #E6D5EE; }
@@ -200,19 +231,9 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-tag.is-selected::after { border-top-color: var(--yg-ink); }
 .yg-tag.is-selected::before { background: #FFFFFF; }
 .yg-tag svg { position: static; width: 12px; height: 12px; flex: none; }
-/* Echt affiche of eigen foto: de stip wordt lichtgroen met een wit randje (hover toont het affiche). */
-.yg-tag--affiche::before { left: 5px; width: 8px; height: 8px; margin-top: -4px; background: #B5EE4F; box-shadow: 0 0 0 1.5px #FFFFFF; }
 /* Statische variant (in lijsten): zelfde vorm, zonder positie en puntje. */
 .yg-tag--inline { position: static; transform: none; box-shadow: none; }
 .yg-tag--inline::after { display: none; }
-
-/* Stip: minder belangrijk of verder weg. */
-.yg-dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--yg-forest); border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(30, 41, 34, .3); }
-.yg-dot--route { background: var(--yg-terra); }
-.yg-dot--oprit { background: var(--yg-amber); }
-.yg-dot--beurs { background: var(--yg-plum); }
-/* Garagesales en rommelroutes iets groter: die gaan voor. */
-.yg-dot--oprit, .yg-dot--route { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; }
 
 /* Groep (ver uitgezoomd): bolletje met aantal, kleur van de soort die het meest voorkomt. */
 .yg-groep { position: absolute; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #FFFFFF; color: #FFFFFF; font: 700 13px/1 var(--yg-font); font-variant-numeric: tabular-nums; cursor: pointer; background: var(--yg-forest); box-shadow: 0 0 0 5px rgba(58, 107, 74, .25), 0 2px 6px rgba(30, 41, 34, .28); }
@@ -223,33 +244,18 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 .yg-groep--winkel { background: var(--yg-wood); border-radius: 7px; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 5px rgba(138, 90, 43, .25), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--oliebol { background: radial-gradient(circle at 34% 28%, #FFF3DC 0 10%, #F2D29A 22%, #D39A52 58%, #A8672C 100%); color: #3B2208; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 4px rgba(211, 154, 82, .3), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep:hover { transform: scale(1.08); }
-.leaflet-marker-icon:focus-visible .yg-groep, .leaflet-marker-icon:focus-visible .yg-dot { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
+.leaflet-marker-icon:focus-visible .yg-groep { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
 
 /* Winkel: vierkante pin. */
 .yg-shop { text-decoration: none; position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 3px; background: var(--yg-wood); border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(30, 41, 34, .35); }
 .yg-shop--label { width: auto; height: auto; margin: 0; transform: translate(-50%, calc(-100% - 6px)); padding: 4px 9px; border: 0; border-radius: 6px; color: #FFFFFF; font: 600 13px/1.2 var(--yg-font); white-space: nowrap; }
 
-/* Oliebollenkraam (seizoen): ronde bol met poedersuiker. */
-.yg-oliebol { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; cursor: pointer;
-  background: radial-gradient(circle at 34% 30%, #FFF6E6 0 9%, #F4D9A0 10% 20%, #C98A3A 48%, #8E5520 100%);
-  border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(30, 41, 34, .4); }
-.yg-oliebol:hover { transform: scale(1.12); }
-.leaflet-marker-icon:focus-visible .yg-oliebol { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
-/* Vaste plekken (PLAN-winterlagen): weekmarkt = kraampje, boer = blaadje, minibieb = klein boekje. Onder de verkopen. */
-/* Vaste plekken (kringloop, weekmarkt, boer, minibieb): klein vlak in de kleur van de laag met een wit icoontje
-   dat zegt wat het is (vintage = hanger, boeken = boek, automaat = kastje ...). Onder de verkopen. */
-.yg-vast { position: absolute; display: grid; place-items: center; width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 2px solid #FFFFFF; border-radius: 6px; color: #FFFFFF; cursor: pointer; box-shadow: 0 1px 4px rgba(30, 41, 34, .35); }
-.yg-vast svg { width: 12px; height: 12px; }
-.yg-vast--winkel { background: var(--yg-wood); }
-.yg-vast--weekmarkt { background: #1F7A8C; border-radius: 7px 7px 4px 4px; }
-.yg-vast--boer { background: #6F8A2B; border-radius: 50%; }
-.yg-vast--ruilkast { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-width: 1.5px; border-radius: 4px; background: #5562A8; }
-.yg-vast--ruilkast svg { width: 10px; height: 10px; }
-.yg-vast:hover { transform: scale(1.15); }
-.leaflet-marker-icon:focus-visible .yg-vast { outline: 3px solid var(--yg-focus); outline-offset: 2px; }
-.yg-mark--weekmarkt { width: 13px; height: 11px; border-radius: 4px 4px 2px 2px; background: #1F7A8C; }
-.yg-mark--boer { width: 12px; height: 12px; border-radius: 50% 0 50% 50%; background: #6F8A2B; }
-.yg-mark--ruilkast { width: 9px; height: 12px; border-radius: 2px; background: #5562A8; }
+/* Vaste plekken en oliebollenkramen: dezelfde pins, kleiner en onder de verkopen. */
+.yg-vast, .yg-oliebol { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; cursor: pointer; }
+.yg-vast--ruilkast { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+.yg-vast svg, .yg-oliebol svg { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .14s ease-out; }
+.yg-vast:hover svg, .yg-oliebol:hover svg { transform: scale(1.22); }
+.leaflet-marker-icon:focus-visible .yg-vast, .leaflet-marker-icon:focus-visible .yg-oliebol { outline: 3px solid var(--yg-focus); outline-offset: 2px; border-radius: 6px; }
 .yg-groep--weekmarkt { background: #1F7A8C; border-radius: 9px; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 4px rgba(31, 122, 140, .25), 0 2px 6px rgba(30, 41, 34, .28); }
 .yg-groep--boer { background: #6F8A2B; border-width: 2px; font-size: 11px; box-shadow: 0 0 0 4px rgba(111, 138, 43, .25), 0 2px 6px rgba(30, 41, 34, .28); }
 
@@ -705,32 +711,33 @@ button, .yg-btn, .yg-chip { touch-action: manipulation; }
 /* Op de startpagina is de winkellaag een bijzaak: kleiner en rustiger. */
 .yg-chip--klein { min-height: 32px; padding: 4px 10px; font-size: 13px; }
 .yg-layers .yg-chip--klein[aria-pressed="false"] { background: rgba(255, 255, 255, .85); }
-.yg-hero .yg-vast--winkel { width: 18px; height: 18px; margin: -9px 0 0 -9px; border-width: 1.5px; opacity: .85; }
-.yg-hero .yg-vast--winkel svg { width: 11px; height: 11px; }
+.yg-hero .yg-vast--winkel, .yg-hero .yg-oliebol { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
 .yg-hero .yg-groep--winkel { opacity: .8; }
-.yg-hero .yg-oliebol { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-width: 1.5px; }
 .yg-hero .yg-groep--oliebol { --gloei: 184, 116, 44; }
 
 /* Op de startpagina gloeien garagesales en rommelroutes zachtjes in hun eigen
    kleur: ze vallen net iets meer op dan markten, zonder te knipperen. Met
    'minder beweging' blijft alleen de stilstaande gloed over.
-   Geldt voor kaartjes, losse stippen en groepjes; --basis is de eigen schaduw. */
-.yg-hero .yg-tag--oprit, .yg-hero .yg-dot--oprit, .yg-hero .yg-groep--oprit { --gloei: 242, 168, 48; }
-.yg-hero .yg-tag--route, .yg-hero .yg-dot--route, .yg-hero .yg-groep--route { --gloei: 224, 123, 57; }
-.yg-hero .yg-tag { --basis: 0 2px 8px rgba(30, 41, 34, .28); }
-.yg-hero .yg-dot { --basis: 0 1px 4px rgba(30, 41, 34, .3); }
+   Geldt voor pins en groepjes; --basis is de eigen schaduw. */
+.yg-hero .yg-kpin--oprit, .yg-hero .yg-groep--oprit { --gloei: 242, 168, 48; }
+.yg-hero .yg-kpin--route, .yg-hero .yg-groep--route { --gloei: 224, 123, 57; }
+.yg-hero .yg-kpin--oprit::before, .yg-hero .yg-kpin--route::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--gloei), .75) 35%, rgba(var(--gloei), 0) 70%); animation: yg-pingloei 3.6s ease-in-out infinite; }
+.yg-hero .yg-kpin > svg:first-child { position: relative; }
 .yg-hero .yg-groep { --basis: 0 0 0 5px rgba(var(--gloei, 58, 107, 74), .28), 0 2px 6px rgba(30, 41, 34, .28); }
-.yg-hero .yg-tag--oprit:not(.is-selected), .yg-hero .yg-tag--route:not(.is-selected),
-.yg-hero .yg-dot--oprit, .yg-hero .yg-dot--route, .yg-hero .yg-groep--oprit, .yg-hero .yg-groep--route {
+.yg-hero .yg-groep--oprit, .yg-hero .yg-groep--route {
   box-shadow: var(--basis), 0 0 12px 3px rgba(var(--gloei), .5);
   animation: yg-gloei 3.6s ease-in-out infinite;
+}
+@keyframes yg-pingloei {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
 }
 @keyframes yg-gloei {
   0%, 100% { box-shadow: var(--basis), 0 0 10px 2px rgba(var(--gloei), .38); }
   50% { box-shadow: var(--basis), 0 0 20px 6px rgba(var(--gloei), .62); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .yg-hero .yg-tag, .yg-hero .yg-dot, .yg-hero .yg-groep { animation: none; }
+  .yg-hero .yg-kpin::before, .yg-hero .yg-groep { animation: none; }
 }
 
 /* ── Kaartpagina ─────────────────────────────────────────────────────── */
