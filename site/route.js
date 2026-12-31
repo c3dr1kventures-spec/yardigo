@@ -1171,7 +1171,10 @@
     if (!window.L || !map) return;
     kaartLaag = L.layerGroup().addTo(map);
     tekenKaart();
+    document.addEventListener('yg-thema', tekenKaart);
   }
+  // Site: thema.js. App: body.dark.
+  function donker() { return window.YGThema ? window.YGThema.nacht() : document.body.classList.contains('dark'); }
   function tekenKaart() {
     if (!kaartLaag) return;
     kaartLaag.clearLayers();
@@ -1181,7 +1184,7 @@
       L.polyline(reis.lijn, { color: '#FFFFFF', weight: 8, opacity: .9, interactive: false }).addTo(kaartLaag);
       L.polyline(reis.lijn, { color: '#2A5038', weight: 4, opacity: .9, interactive: false }).addTo(kaartLaag);
       if (pagina() && zicht) tekenStukken();
-    } else if (p.length > 1) L.polyline(p.map(function (s) { return [s.lat, s.lng]; }), { color: window.YGThema && window.YGThema.nacht() ? '#ECF1EA' : '#1E2922', weight: 3, opacity: .55, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(kaartLaag);
+    } else if (p.length > 1) L.polyline(p.map(function (s) { return [s.lat, s.lng]; }), { color: donker() ? '#ECF1EA' : '#1E2922', weight: 3, opacity: .55, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(kaartLaag);
     // Routeplanner: wat er ook langs de route open is, als kleine pin met een plusje.
     if (pagina() && zicht && tips) suggesties().forEach(function (x) {
       var c = x.stop;

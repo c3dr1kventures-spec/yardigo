@@ -217,6 +217,13 @@ body.dark .pop-body{background:var(--bg2);}
 body.dark .leaflet-popup-content-wrapper{background:var(--bg2) !important;border:1.5px solid var(--border) !important;box-shadow:0 8px 32px rgba(0,0,0,.4) !important;}
 body.dark .leaflet-popup-tip{background:var(--bg2) !important;}
 body.dark .leaflet-popup-close-button{color:var(--muted) !important;}
+/* Nachtkaart: de donkere tegels van CARTO zijn bijna zwart, iets lichter leest beter (zelfde als site.css). */
+body.dark .leaflet-container{background:#232A26;}
+body.dark .leaflet-tile-pane{filter:brightness(1.75) contrast(.88) saturate(.7);}
+body.dark .leaflet-bar a{background:var(--bg2);color:var(--text);border-bottom-color:var(--border);}
+body.dark .leaflet-bar a.leaflet-disabled{color:var(--muted);}
+body.dark .leaflet-control-attribution{background:rgba(26,20,16,.75);color:var(--text);}
+body.dark .leaflet-control-attribution a{color:#8CC79A;}
 body.dark #aAddr-dd,body.dark [id^="bv-dd-"]{background:var(--bg2) !important;border-color:var(--border) !important;}
 body.dark [id^="bv-dd-"] div,body.dark #aAddr-dd div{background:var(--bg2);color:var(--text);border-bottom-color:var(--border);}
 /* Adres-suggestie-rijen — eerste suggestie krijgt visueel een 'pak mij'-accent */
@@ -4813,6 +4820,8 @@ var YG_TILES = (function() {
       // Geen {s}-subdomeinen: CARTO documenteert de key-variant op de kale
       // host, en met HTTP/2 levert sharding toch niets meer op.
       url: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=' + encodeURIComponent(YG_CARTO_KEY),
+      // Donkere kaart voor de nachtstand, dezelfde als op de site.
+      nacht: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=' + encodeURIComponent(YG_CARTO_KEY),
       opts: { maxZoom: 19, detectRetina: true },
       attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>'
     };
@@ -4824,6 +4833,8 @@ var YG_TILES = (function() {
   };
 })();
 
+function ygTegelBron() { return YG_TILES.nacht && document.body.classList.contains('dark') ? YG_TILES.nacht : YG_TILES.url; }
+
 // Maakt een tegellaag. Geef withAttribution=false voor de mini-kaart, die
 // zijn attributie van de hoofdkaart erft binnen dezelfde pagina.
 function ygTileLayer(withAttribution) {
@@ -4831,14 +4842,19 @@ function ygTileLayer(withAttribution) {
   for (var k in YG_TILES.opts) o[k] = YG_TILES.opts[k];
   o.attribution = YG_TILES.attribution;
   if (withAttribution === false) o.attribution = '© OpenStreetMap';
-  return L.tileLayer(YG_TILES.url, o);
+  var laag = L.tileLayer(ygTegelBron(), o);
+  // Wisselt mee met de dag- en nachtstand, zolang de laag op een kaart staat.
+  function wissel() { laag.setUrl(ygTegelBron()); }
+  laag.on('add', function() { document.addEventListener('yg-thema', wissel); });
+  laag.on('remove', function() { document.removeEventListener('yg-thema', wissel); });
+  return laag;
 }
 
 // Losse tegel-URL voor de fallback-kaart, die zelf <img>-tags plaatst
 // en dus geen Leaflet-laag gebruikt.
 function ygTileUrl(z, x, y) {
   var sub = ['a','b','c','d'][Math.abs(x + y) % 4];
-  return YG_TILES.url
+  return ygTegelBron()
     .replace('{s}', sub)
     .replace('{z}', z).replace('{x}', x).replace('{y}', y)
     .replace('{r}', '');
@@ -17502,6 +17518,7 @@ function toggleDark() {
   var row = document.getElementById('dm-toggle-row');
   if (row) row.classList.toggle('off', !isDark);
   localStorage.setItem('yg-dark', isDark ? '1' : '0');
+  document.dispatchEvent(new Event('yg-thema'));
   if (map) setTimeout(function() { map.invalidateSize(); }, 50);
 }
 // Geeft de "leesbare" stadsnaam terug voor weergave. Skipt achteraan in het

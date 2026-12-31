@@ -198,6 +198,13 @@ scenario('Nachtstand: volgt het toestel, knop wint en blijft', { ctx: { colorSch
 scenario('Nachtstand: licht toestel blijft licht, knop staat in het menu', async ({ p, ga }) => {
   await ga('/'); assert.equal(await p.getAttribute('html', 'data-thema'), null); await p.click('.yg-menu-btn'); await p.click('.yg-nacht-menu'); assert.equal(await p.getAttribute('html', 'data-thema'), 'nacht');
 });
+scenario('/app: kaart en routelijn wisselen mee met de nachtstand', { route: DRIE }, async ({ p, ga }) => {
+  await ga('/app'); await p.waitForFunction(() => document.querySelector('#map .leaflet-tile') && document.querySelector('#map path[stroke-dasharray]'), null, { timeout: 15000 });
+  const bron = () => p.evaluate(() => [...new Set([...document.querySelectorAll('#map .leaflet-tile')].map(i => i.src.split('/')[4]))].join()), lijn = () => p.getAttribute('#map path[stroke-dasharray]', 'stroke');
+  assert.equal(await bron(), 'voyager'); assert.equal(await lijn(), '#1E2922');
+  await p.evaluate(() => toggleDark()); await p.waitForFunction(() => document.querySelector('#map .leaflet-tile')); assert.equal(await bron(), 'dark_all'); assert.equal(await lijn(), '#ECF1EA');
+  await ga('/app'); await p.waitForFunction(() => document.querySelector('#map .leaflet-tile'), null, { timeout: 15000 }); assert.equal(await bron(), 'dark_all', 'ook na opnieuw openen');
+});
 // Vier tegelijk: ongeveer een halve minuut, zonder de computer vol te zetten.
 describe('scenario\'s', { concurrency: 4 }, () => { for (const [naam, o, doe] of lijst) test(naam, o, doe); });
 test('route.html is gelijk aan kaart.html', () => { const l = f => readFileSync(resolve(REPO, f), 'utf8'); assert.equal(l('route.html'), maakRouteHtml(l('kaart.html'))); });
