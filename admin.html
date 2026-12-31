@@ -340,6 +340,40 @@ textarea.setting-input{min-height:72px;resize:vertical;}
 .funnel-arrow{font-size:10px;color:var(--muted);text-align:center;margin:-4px 0 2px 150px;}
 /* ── STAT ALERT ── */
 .stat-card.blue{border-color:#3B82F6;}.stat-card.blue .s-value{color:#3B82F6;}
+/* ── STARTPAGINA ── */
+#st-balk{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid #CFE0D5;background:#EEF5F0;color:#24523A;border-radius:14px;padding:13px 16px;margin-bottom:14px;font-size:15px;font-weight:700;line-height:1.4;}
+#st-balk.open{border-color:var(--terra);background:#FFF0E8;color:#8A3F0E;}
+#st-balk .st-tekst{flex:1;min-width:0;}
+#st-balk small{display:block;font-weight:500;font-size:12px;}
+#tab-start .stat-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px;}
+#tab-start .s-label{font-size:12px;text-transform:none;letter-spacing:0;color:#6B6459;}
+#tab-start .s-sub{font-size:12px;color:#6B6459;line-height:1.4;}
+#tab-start .s-value{font-variant-numeric:tabular-nums;}
+#tab-start .panel-title{font-size:14px;}
+#tab-start .panel-title span,#tab-start .feed-sub,#tab-start .feed-time{font-size:12px;color:#6B6459;}
+#tab-start .panel{min-width:0;}
+#st-dagen{height:150px;}
+#st-dagen .bar-col{min-width:0;}
+#st-dagen .bar-val{font-size:11px;font-variant-numeric:tabular-nums;}
+#st-dagen .bar-label{font-size:11px;color:#6B6459;line-height:1.25;}
+#st-dagen .nu .bar-label,#st-dagen .nu .bar-val{color:#A84F15;font-weight:800;}
+.st-rij{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bg2);}
+.st-rij:last-child{border-bottom:0;}
+.st-inhoud{flex:1;min-width:0;}
+.st-kop{font-size:13.5px;font-weight:600;overflow-wrap:anywhere;}
+.st-uitleg{font-size:12.5px;color:#6B6459;margin-top:2px;overflow-wrap:anywhere;}
+.st-wie{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:6px;background:#FFF0E8;color:#8A3F0E;}
+.st-wie.organisator{background:#E8F0FE;color:#1D4C9E;}
+.st-wie.standhouder{background:#EEF5F0;color:#24523A;}
+.st-knoppen{display:flex;gap:6px;flex-shrink:0;}
+.st-knoppen .btn{min-height:36px;display:inline-flex;align-items:center;text-decoration:none;}
+.st-werk{display:flex;flex-wrap:wrap;gap:8px;}
+.st-werk .btn{min-height:38px;}
+#tab-start a.feed-item{color:inherit;text-decoration:none;}
+@media(max-width:900px){
+  #tab-start .stat-grid{grid-template-columns:1fr 1fr;}
+  #tab-start .stat-card:first-child{grid-column:1/-1;}
+}
 @media(max-width:640px){
   .content{padding:12px 10px;}
   .nav{padding:0 10px;}
@@ -351,6 +385,10 @@ textarea.setting-input{min-height:72px;resize:vertical;}
   .stat-grid{grid-template-columns:1fr 1fr;gap:8px;}
   .topbar{padding:0 12px;}
   .dash-grid{grid-template-columns:1fr;}
+  .st-rij{flex-wrap:wrap;gap:8px;}
+  .st-inhoud{flex-basis:100%;}
+  #st-dagen{gap:3px;}
+  #st-dagen .bar-val,#st-dagen .bar-label{font-size:10px;}
   .photo-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
 }
 </style>
@@ -389,7 +427,7 @@ textarea.setting-input{min-height:72px;resize:vertical;}
   <!-- Bovenin de tabs voor het dagelijkse werk, de rest onder Meer. Wisselen:
        verplaats de regel; knoppen en tellers werken op data-tab en id. -->
   <div class="nav-balk"><div class="nav" id="nav">
-    <button type="button" class="nav-tab active" data-tab="dashboard">📊 Dashboard</button>
+    <button type="button" class="nav-tab active" data-tab="start">🏠 Start</button>
     <button type="button" class="nav-tab" data-tab="analytics">📈 Analytics</button>
     <button type="button" class="nav-tab" data-tab="curated">📥 Curated <span class="tab-badge" id="claims-badge" style="display:none">0</span></button>
     <button type="button" class="nav-tab" data-tab="listings">📋 Advertenties</button>
@@ -401,6 +439,7 @@ textarea.setting-input{min-height:72px;resize:vertical;}
   </div>
   <div class="meer-menu" id="meer-menu" hidden>
     <div class="meer-groep"><div class="meer-kop">Cijfers</div>
+      <button type="button" class="nav-tab" data-tab="dashboard">📊 Uitgebreid dashboard</button>
       <button type="button" class="nav-tab" data-tab="interesse">🧭 Interesse</button>
       <button type="button" class="nav-tab" data-tab="dekking">🗺️ Dekking</button>
     </div>
@@ -424,8 +463,22 @@ textarea.setting-input{min-height:72px;resize:vertical;}
 
   <div class="content">
 
+    <!-- ════ START (licht: één aanroep, admin-start.sql) ════ -->
+    <div class="tab-pane active" id="tab-start">
+      <div id="st-balk" role="status"><span class="st-tekst">Laden…</span></div>
+      <div class="stat-grid" id="st-cijfers"><div class="stat-card"><div class="spinner"></div></div></div>
+      <div class="panel"><div class="panel-title">Bezoekers per dag <span>laatste 14 dagen</span></div><div class="bar-chart" id="st-dagen"></div></div>
+      <div class="panel" id="st-meldingen-paneel" tabindex="-1" hidden><div class="panel-title">🔔 Meldingen <span id="st-meldingen-tel"></span></div><div id="st-meldingen"></div></div>
+      <div class="dash-grid">
+        <div class="panel"><div class="panel-title">Nieuwste verkopen</div><div id="st-verkopen"></div></div>
+        <div class="panel"><div class="panel-title">Nieuwste accounts</div><div id="st-accounts"></div></div>
+      </div>
+      <div class="panel" id="st-werk-paneel" hidden><div class="panel-title">Ligt nog klaar <span>automatisch gevonden, geen haast</span></div><div class="st-werk" id="st-werk"></div></div>
+      <div style="text-align:center;margin-top:4px"><button type="button" class="btn btn-ghost btn-sm" onclick="loadStart()">🔄 Vernieuw</button> <span id="st-tijd" style="font-size:12px;color:#6B6459;margin-left:6px"></span></div>
+    </div>
+
     <!-- ════ DASHBOARD ════ -->
-    <div class="tab-pane active" id="tab-dashboard">
+    <div class="tab-pane" id="tab-dashboard">
       <div class="stat-grid" id="stat-grid"><div class="stat-card"><div class="spinner"></div></div></div>
       <div class="dash-grid" id="dash-grid">
         <div class="panel"><div class="panel-title">Advertenties per week <span id="week-range"></span></div><div class="bar-chart" id="week-chart"><div class="spinner"></div></div></div>
@@ -1596,9 +1649,106 @@ function showApp(){
   var n=document.getElementById('admin-name'); if(n&&currentAdmin) n.textContent=currentAdmin.email;
   // Dit apparaat als 'intern' markeren: eigen bezoeken aan site en /app tellen niet mee
   try{ localStorage.setItem('yg-intern','1'); }catch(e){}
-  loadSettings().then(function(){loadDashboard();loadListings();loadUsers();});
-  controleerMeting();
-  loadErrors(); loadPlekken(); loadOliebollen(); loadClaimsQueue();   // tellers op de tabs
+  // Alleen de startpagina; al het andere laadt pas als je het opent (zie switchTab).
+  loadStart().then(controleerMeting);
+}
+
+// Zware lijsten één keer ophalen, na elkaar, en alleen als een onderdeel ze nodig heeft.
+var _lijst={};
+function zorgVoor(wat){
+  if(!_lijst[wat]) _lijst[wat]=(wat==='verkopen'?loadListings():loadUsers()).then(function(gelukt){ if(!gelukt) _lijst[wat]=null; return gelukt; });
+  return _lijst[wat];
+}
+async function zorgVoorAlles(){ var v=await zorgVoor('verkopen'), g=await zorgVoor('gebruikers'); return v&&g; }
+
+// ══════════════════════════════════════════════════
+// START (admin_start in admin-start.sql)
+// ══════════════════════════════════════════════════
+var ST_SOORT={
+  verkoop:          {kop:'Melding over een verkoop', af:true},
+  standhouder_fout: {kop:'Standhouder klopt niet', af:true},
+  plek_fout:        {kop:'Er klopt iets niet aan een plek', af:true},
+  claim:            {kop:'Wil een markt beheren', tab:'curated'},
+  standhouder:      {kop:'Nieuwe standhouder', hint:'Goedkeuren doe je in Telegram'},
+  plek:             {kop:'Nieuwe plek aangemeld', tab:'plekken'},
+  bijdrage:         {kop:'Foto of tip bij een plek', tab:'plekken'},
+  oliebollen:       {kop:'Oliebollenkraam aangemeld', tab:'oliebollen'}
+};
+var _stNr=0, _stTijd=0;
+function stGetal(n){ return Number(n||0).toLocaleString('nl-NL'); }
+function stTeller(id,n){ var b=document.getElementById(id); if(b){ b.textContent=n; b.style.display=n?'':'none'; } }
+async function loadStart(){
+  var nr=++_stNr, balk=document.getElementById('st-balk'), r;
+  try{ r=await sb.rpc('admin_start'); }catch(e){ r={error:e}; }
+  if(nr!==_stNr) return;
+  if(r.error||!r.data||!r.data.verkopen){
+    balk.className='open';
+    balk.innerHTML='<span class="st-tekst">Ophalen is niet gelukt<small>'+escapeHtml(r.error&&r.error.message||'geen antwoord')+'</small></span><button type="button" class="btn btn-ghost btn-sm" onclick="loadStart()">Probeer opnieuw</button>';
+    if(!_stTijd) document.getElementById('st-cijfers').innerHTML='';
+    return;
+  }
+  _stTijd=Date.now(); renderStart(r.data);
+}
+function renderStart(d){
+  var m=d.meldingen||[], w=d.werk||{}, dagen=d.dagen||[], nu=dagen[dagen.length-1]||{w:0,b:0};
+  var balk=document.getElementById('st-balk');
+  balk.className=m.length?'open':'';
+  balk.innerHTML=m.length
+    ?'<span class="st-tekst">🔔 '+m.length+' open melding'+(m.length===1?'':'en')+'<small>Nieuwste: '+escapeHtml(((ST_SOORT[m[0].soort]||{}).kop||'Melding')+', '+stGeleden(m[0].created_at))+'</small></span><button type="button" class="btn btn-terra btn-sm" onclick="stNaarMeldingen()">Bekijk</button>'
+    :'<span class="st-tekst">✅ Geen open meldingen</span>';
+
+  document.getElementById('st-cijfers').innerHTML=
+    statCard('Actieve komende verkopen',stGetal(d.komend),'Een rommelroute telt als één','accent')+
+    statCard('Nieuwe verkopen vandaag',stGetal(d.verkopen.vandaag),stGetal(d.verkopen.week)+' in 7 dagen, '+(d.verkopen.week_zelf?stGetal(d.verkopen.week_zelf):'geen')+' zelf geplaatst','')+
+    statCard('Nieuwe accounts vandaag',stGetal(d.accounts.vandaag),stGetal(d.accounts.week)+' in 7 dagen, '+stGetal(d.accounts.totaal)+' totaal','')+
+    statCard('Actief nu',stGetal(d.actief_nu),'Bezoekers in 30 minuten','')+
+    statCard('Weergaven vandaag',stGetal(nu.w),'Gisteren rond deze tijd '+stGetal(d.gisteren_nu),'');
+
+  var mx=Math.max.apply(null,[1].concat(dagen.map(function(x){return x.b;})));
+  document.getElementById('st-dagen').innerHTML=dagen.map(function(x,i){
+    var dt=new Date(x.d+'T12:00:00'), van=i===dagen.length-1;
+    return '<div class="bar-col'+(van?' nu':'')+'" title="'+escapeHtml(dt.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+': '+stGetal(x.b)+' bezoekers, '+stGetal(x.w)+' weergaven')+'">'
+      +'<div class="bar-val">'+stGetal(x.b)+'</div><div class="bar '+(van?'primary':'secondary')+'" style="height:'+Math.max(2,Math.round(x.b/mx*92))+'px"></div>'
+      +'<div class="bar-label">'+(van?'nu':dt.toLocaleDateString('nl-NL',{weekday:'short'}))+'<br>'+dt.getDate()+'</div></div>';
+  }).join('');
+
+  document.getElementById('st-meldingen-paneel').hidden=!m.length;
+  document.getElementById('st-meldingen-tel').textContent='nieuwste eerst';
+  document.getElementById('st-meldingen').innerHTML=m.map(function(x){
+    var s=ST_SOORT[x.soort]||{kop:'Melding'}, waar=[x.titel,x.plaats].filter(Boolean).join(', '), tekst=x.soort==='plek'?(PM_SOORT[x.tekst]||x.tekst):x.soort==='bijdrage'?(x.tekst==='foto'?'📷 Foto':'💬 Tip'):x.tekst;
+    return '<div class="st-rij"><div class="st-inhoud"><div class="st-kop"><span class="st-wie '+escapeHtml(x.wie)+'">'+escapeHtml(x.wie.charAt(0).toUpperCase()+x.wie.slice(1))+'</span>'+escapeHtml(s.kop+(waar?': '+waar:''))+'</div>'
+      +'<div class="st-uitleg">'+escapeHtml([tekst,stGeleden(x.created_at),s.hint].filter(Boolean).join(' · '))+'</div></div>'
+      +'<div class="st-knoppen">'+(x.link?'<a class="btn btn-ghost btn-sm" href="'+escapeHtml(x.link)+'" target="_blank" rel="noopener">Bekijk</a>':'')
+      +(s.af?'<button type="button" class="btn btn-ghost btn-sm" onclick="stAf(\''+escapeHtml(x.soort)+'\','+Number(x.id)+',this)">✓ Afgehandeld</button>':'')
+      +(s.tab?'<button type="button" class="btn btn-terra btn-sm" onclick="switchTab(\''+s.tab+'\')">Beoordelen</button>':'')+'</div></div>';
+  }).join('');
+
+  document.getElementById('st-verkopen').innerHTML=(d.laatste_verkopen||[]).map(function(l){
+    return '<a class="feed-item" href="/v/'+escapeHtml(l.id)+'" target="_blank" rel="noopener"><div class="feed-body"><div class="feed-title">'+escapeHtml(l.titel||'Zonder titel')+'</div>'
+      +'<div class="feed-sub">'+escapeHtml([l.plaats,l.datum?fmtDate(l.datum):'',l.zelf?'zelf geplaatst':'automatisch'].filter(Boolean).join(' · '))+'</div></div><div class="feed-time">'+stGeleden(l.created_at)+'</div></a>';
+  }).join('')||'<div class="st-uitleg">Nog geen verkopen.</div>';
+  document.getElementById('st-accounts').innerHTML=(d.laatste_accounts||[]).map(function(u){
+    return '<div class="feed-item" style="cursor:default"><div class="feed-body"><div class="feed-title">'+escapeHtml(u.naam||'Nog geen naam ingevuld')+'</div>'
+      +(u.plaats?'<div class="feed-sub">'+escapeHtml(u.plaats)+'</div>':'')+'</div><div class="feed-time">'+stGeleden(u.created_at)+'</div></div>';
+  }).join('')||'<div class="st-uitleg">Nog geen accounts.</div>';
+
+  var werk=[['curated','Gevonden verkopen beoordelen',w.gevonden],['moderation','Wachten op goedkeuring',w.moderatie],['plekken','Gevonden plekken beoordelen',w.plekken],['oliebollen','Oliebollenkramen nakijken',w.oliebollen],['errors','Foutmeldingen (7 dagen)',w.fouten]].filter(function(x){return x[2]>0;});
+  document.getElementById('st-werk-paneel').hidden=!werk.length;
+  document.getElementById('st-werk').innerHTML=werk.map(function(x){return '<button type="button" class="btn btn-ghost btn-sm" onclick="switchTab(\''+x[0]+'\')">'+x[1]+' <strong style="margin-left:5px">'+stGetal(x[2])+'</strong></button>';}).join('');
+
+  // Tellers in het menu, zonder de onderdelen zelf te laden.
+  var tel=function(a){return m.filter(function(x){return a.indexOf(x.soort)>=0;}).length;};
+  stTeller('claims-badge',tel(['claim'])); stTeller('pm-badge',tel(['plek','plek_fout','bijdrage'])+Number(w.plekken||0));
+  stTeller('ob-badge',w.oliebollen); stTeller('error-badge',w.fouten); stTeller('pending-badge',w.moderatie);
+  document.getElementById('st-tijd').textContent='Bijgewerkt om '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+}
+function stGeleden(d){ var t=fmtRelTime(d); return t==='Zojuist'?'zojuist':/min|uur|dag/.test(t)?t+' geleden':t; }
+function stNaarMeldingen(){ var p=document.getElementById('st-meldingen-paneel'); p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}); p.focus({preventScroll:true}); }
+async function stAf(soort,id,knop){
+  knop.disabled=true;
+  var r=soort==='plek_fout'?await sb.rpc('admin_plek_check_af',{p_id:id}):await sb.rpc('admin_melding_af',{p_soort:soort,p_id:id});
+  if(r.error){ knop.disabled=false; toast('❌ '+r.error.message); return; }
+  toast('✅ Afgehandeld'); loadStart();
 }
 
 // Bezoekersmeting bewaken (analytics-gezondheid.sql): rode balk als de telling
@@ -1644,6 +1794,7 @@ document.addEventListener('keydown',function(e){
 });
 new MutationObserver(telMeer).observe(document.getElementById('meer-menu'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style']});
 
+var LAADFOUT='<div class="empty"><div class="e-text">Laden is niet gelukt. Open dit onderdeel nog eens om het opnieuw te proberen.</div></div>';
 function switchTab(name){
   document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
   document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});
@@ -1653,9 +1804,14 @@ function switchTab(name){
   document.getElementById('meer-label').textContent=inMeer?el.firstChild.textContent.trim():'☰ Meer';
   meerOpen(false);
   document.getElementById('tab-'+name).classList.add('active');
-  if(name==='photos') renderPhotoGrid();
+  if(name==='start'&&Date.now()-_stTijd>60000) loadStart();
+  if(name==='dashboard') zorgVoorAlles().then(function(gelukt){ if(gelukt) loadDashboard(); else document.getElementById('stat-grid').innerHTML=LAADFOUT; });
+  if(name==='listings') zorgVoorAlles();
+  if(name==='users') zorgVoorAlles();
+  if(name==='photos') zorgVoor('verkopen').then(renderPhotoGrid);
   if(name==='log') renderLog();
-  if(name==='moderation') renderModerationTable();
+  if(name==='moderation') zorgVoor('verkopen').then(renderModerationTable);
+  if(name==='settings') loadSettings().then(function(){return zorgVoor('verkopen');}).then(updateSampleInfo);
   if(name==='errors') loadErrors();
   if(name==='analytics') loadAnalytics();
   if(name==='oliebollen') loadOliebollen();
@@ -1663,7 +1819,7 @@ function switchTab(name){
   if(name==='dekking') loadDekking();
   if(name==='interesse') loadInteresse();
   if(name==='broadcast') { bcRefreshCount(); annLoadList(); }
-  if(name==='reviews') loadReviews();
+  if(name==='reviews') zorgVoorAlles().then(loadReviews);
   if(name==='guestbook') loadGuestbookAdmin();
   if(name==='curated') {
     loadCurated(); loadClaimsQueue();
@@ -2651,10 +2807,12 @@ async function moderateListing(id,newStatus){
 // ══════════════════════════════════════════════════
 async function loadListings(){
   var{data,error}=await haalAlleListings();
+  if(error){ _alle=null; document.getElementById('listings-table-body').innerHTML=LAADFOUT; return false; }
   allListings=data||[];
   document.getElementById('listings-count').textContent=allListings.length+' totaal';
   renderListingsTable(allListings);
   updateSampleInfo();
+  return true;
 }
 
 function getDuplicates(){
@@ -2967,11 +3125,12 @@ async function loadUsers(){
   }
   if(error){
     document.getElementById('users-table-body').innerHTML='<div class="empty"><div class="e-icon">👥</div><div class="e-text">Gebruikersdata niet beschikbaar.<br><br><a href="https://supabase.com/dashboard/project/fwehqudhwzcnkcuypuqw/auth/users" target="_blank" style="color:var(--terra)">Bekijk via Supabase Auth →</a></div></div>';
-    document.getElementById('users-count').textContent='—'; return;
+    document.getElementById('users-count').textContent='—'; return false;
   }
   allUsers=data||[];
   document.getElementById('users-count').textContent=allUsers.length+' geregistreerd';
   renderUsersTable(allUsers);
+  return true;
 }
 
 function renderUsersTable(rows){
@@ -2989,10 +3148,10 @@ function renderUsersTable(rows){
       var checked=selectedUserIds.has(u.id)?'checked':'';
       return '<tr class="clickable-row" onclick="openUserDetail(\''+u.id+'\')">'
         +'<td class="check-col" onclick="event.stopPropagation()"><input type="checkbox" '+checked+' onchange="toggleUserSelect(\''+u.id+'\',this.checked)"></td>'
-        +'<td style="font-weight:600"><span style="width:28px;height:28px;border-radius:50%;background:var(--terra);color:white;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px">'+initials+'</span>'
-        +(u.display_name||u.name||'—')+'</td>'
+        +'<td style="font-weight:600"><span style="width:28px;height:28px;border-radius:50%;background:var(--terra);color:white;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px">'+escapeHtml(initials)+'</span>'
+        +escapeHtml(u.display_name||u.name||'—')+'</td>'
         +'<td>'+(badgeStrip||'<span style="color:var(--muted);font-size:11px">—</span>')+'</td>'
-        +'<td style="font-size:12px;color:var(--muted)">'+(u.email||'—')+'</td>'
+        +'<td style="font-size:12px;color:var(--muted)">'+escapeHtml(u.email||'—')+'</td>'
         +'<td style="font-weight:700;text-align:center">'+cnt+'</td>'
         +'<td style="font-size:11px;color:var(--muted);white-space:nowrap">'+fmtRelTime(u.created_at)+'</td>'
         +'<td>'+(isBlocked?'<span class="badge badge-blocked">🚫 Geblokkeerd</span>':'<span class="badge badge-active">✓ Actief</span>')+'</td>'

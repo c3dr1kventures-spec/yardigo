@@ -1,3 +1,4 @@
+-- LET OP: de nieuwste versie van de functie(s) analytics_gezondheid/analytics_summary staat in admin-start.sql (31 dec 2026).
 -- ═══════════════════════════════════════════════════════════════════════
 -- Bezoekers met terugwerkende kracht (14 nov 2026).
 --
